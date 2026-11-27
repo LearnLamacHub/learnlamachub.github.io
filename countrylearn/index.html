@@ -1400,6 +1400,26 @@ select:focus-visible {
         transition-duration: .01ms !important;
     }
 }
+
+/* Reparierte Suchkarten und interaktive Sternenpunkte */
+.hu-results-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px;color:var(--text-secondary);font-size:12px}
+.hu-search-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hu-search-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;min-height:210px;padding:20px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;color:var(--text);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.hu-search-card:hover{transform:translateY(-3px);border-color:var(--primary);box-shadow:var(--shadow)}
+.hu-search-meta{display:flex;justify-content:space-between;gap:10px;width:100%;font-size:11px;color:var(--text-secondary)}
+.hu-search-card strong{font-size:17px;line-height:1.35;letter-spacing:-.3px}
+.hu-search-date{font-size:11px;color:var(--primary);font-weight:600}
+.hu-search-excerpt{font-size:12px;line-height:1.65;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hu-search-open{margin-top:auto;font-size:12px;font-weight:700;color:var(--primary)}
+.hu-topic{padding:15px 0;border-top:1px solid var(--border)}
+.hu-topic h3{margin:0 0 7px;font-size:15px}
+.hu-topic p{margin:0;color:var(--text-secondary);font-size:13px;line-height:1.7}
+.hu-star-point{cursor:pointer;outline:none}
+.hu-star-point circle{fill:var(--primary);stroke:rgba(1,199,252,.25);stroke-width:7;filter:url(#starGlow);transition:r .15s,opacity .15s}
+.hu-star-point:hover circle,.hu-star-point:focus circle{stroke-width:12;opacity:1}
+.epoch-count{font-size:11px;color:var(--text-secondary)}
+@media(max-width:650px){.hu-search-grid{grid-template-columns:1fr}.hu-search-card{min-height:0}.hu-results-heading{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 
@@ -3795,483 +3815,307 @@ const universes = {    /* =====================================================
     })),    
     };
 
-    // ============================================================
-    // HISTORY UNIVERSE – PART 8/8
-    // FUNKTIONEN UND EVENT-HANDLER
-    // ============================================================
-
-    let HU_currentCountry = "fr";
-    let HU_currentEvents = [];
-    let HU_filteredEvents = [];
-    let HU_currentEventIndex = 0;
-    let HU_activeEpoch = "all";
-    let HU_currentSearch = "";
-    let HU_currentFavorite = false;
-
-    const HU_favorites = new Set(
-      JSON.parse(localStorage.getItem("hu_favorites") || "[]")
-    );
-
-    const HU_progress = new Set(
-      JSON.parse(localStorage.getItem("hu_progress") || "[]")
-    );
-
-    const HU_$ = id => document.getElementById(id);
-
-    function HU_save() {
-      localStorage.setItem("hu_favorites", JSON.stringify([...HU_favorites]));
-      localStorage.setItem("hu_progress", JSON.stringify([...HU_progress]));
-    }
-
-    function HU_escape(value) {
-      return String(value ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[c]);
-    }
-
-    function HU_countryName(id) {
-      const country = countries[id];
-      if (!country) return id.toUpperCase();
-
-      return typeof country === "string"
-        ? country
-        : country.name || country.title || id.toUpperCase();
-    }
-
-    function HU_eventKey(event) {
-      return `${HU_currentCountry}:${event.id}`;
-    }
-
-    function HU_getAllEvents() {
-      return universes[HU_currentCountry] || [];
-    }
-
-    function HU_updateProgress() {
-      const total = HU_getAllEvents().length;
-      const completed = HU_getAllEvents().filter(
-        event => HU_progress.has(HU_eventKey(event))
-      ).length;
-
-      const percentage = total
-        ? Math.round(completed / total * 100)
-        : 0;
-
-      if (HU$("progressText")) {
-        HU$("progressText").textContent =
-          `${completed} von ${total} Ereignissen gelesen`;
-      }
-
-      if (HU$("progressFill")) {
-        HU$("progressFill").style.width = `${percentage}%`;
-      }
-    }
-
-    function HU$(id) {
-      return document.getElementById(id);
-    }
-
-    // ------------------------------------------------------------
-    // SEITENNAVIGATION
-    // ------------------------------------------------------------
-
-    function showPage(page) {
-      document.querySelectorAll('[id^="page-"]').forEach(element => {
-        element.classList.remove("active");
-        element.hidden = true;
-      });
-
-      const target = HU$("page-" + page);
-
-      if (target) {
-        target.hidden = false;
-        target.classList.add("active");
-      }
-
-      document.querySelectorAll("[data-page]").forEach(link => {
-        link.classList.toggle(
-          "active",
-          link.dataset.page === page
-        );
-      });
-
-      if (page === "countries") filterCountries("");
-      if (page === "search") searchEvents();
-      if (page === "favorites") renderFavorites();
-
-      HU_updateProgress();
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function toggleMobileMenu() {
-      const nav = HU$("navLinks");
-      if (nav) nav.classList.toggle("open");
-    }
-
-    // ------------------------------------------------------------
-    // LÄNDERÜBERSICHT
-    // ------------------------------------------------------------
-
-    function filterCountries(query = "") {
-      const grid = HU$("countryGrid");
-      if (!grid) return;
-
-      const search = String(query).toLowerCase();
-
-      const entries = Object.entries(countries).filter(([id, country]) => {
-        const name = HU_countryName(id);
-        const description = typeof country === "object"
-          ? country.description || ""
-          : "";
-
-        return `${name} ${description} ${id}`
-          .toLowerCase()
-          .includes(search);
-      });
-
-      grid.innerHTML = entries.map(([id, country]) => {
-        const name = HU_countryName(id);
-        const count = (universes[id] || []).length;
-
-        const flag = typeof country === "object"
-          ? country.flag || "🌍"
-          : "🌍";
-
-        return `
-          <button class="country-card"
-            type="button"
-            onclick="selectCountry('${HU_escape(id)}')">
-            <span class="country-flag">${HU_escape(flag)}</span>
-            <span class="country-name">${HU_escape(name)}</span>
-            <span class="country-count">${count} historische Ereignisse</span>
-          </button>
-        `;
-      }).join("");
-
-      if (!entries.length) {
-        grid.innerHTML = "<p>Keine passenden Länder gefunden.</p>";
-      }
-    }
-
-    function selectCountry(id) {
-      if (!universes[id]) return;
-
-      HU_currentCountry = id;
-      HU_currentEvents = HU_getAllEvents();
-      HU_activeEpoch = "all";
-      HU_currentSearch = "";
-
-      const title = HU$("universeTitle");
-      if (title) title.textContent = HU_countryName(id);
-
-      showPage("universe");
-      renderUniverse();
-    }
-
-    // ------------------------------------------------------------
-    // UNIVERSUM UND EPOCHENFILTER
-    // ------------------------------------------------------------
-
-    function filterEpoch(epoch) {
-      HU_activeEpoch = epoch;
-
-      document.querySelectorAll("[data-epoch]").forEach(button => {
-        button.classList.toggle(
-          "active",
-          button.dataset.epoch === epoch
-        );
-      });
-
-      renderUniverse();
-    }
-
-    function renderUniverse() {
-      HU_currentEvents = HU_getAllEvents();
-
-      HU_filteredEvents = HU_currentEvents.filter(event => {
-        const matchesEpoch =
-          HU_activeEpoch === "all" ||
-          event.epoch === HU_activeEpoch;
-
-        const searchText = [
-          event.title,
-          event.date,
-          event.description,
-          event.category
-        ].join(" ").toLowerCase();
-
-        const matchesSearch =
-          !HU_currentSearch ||
-          searchText.includes(HU_currentSearch.toLowerCase());
-
-        return matchesEpoch && matchesSearch;
-      });
-
-      const stars = HU$("universeStars");
-      const connections = HU$("universeConnections");
-
-      if (stars) {
-        stars.innerHTML = HU_filteredEvents.map((event, index) => {
-          const x = 5 + ((index * 37) % 90);
-          const y = 8 + ((index * 53) % 82);
-
-          return `
-            <circle class="universe-star"
-              cx="${x}%"
-              cy="${y}%"
-              r="5"
-              tabindex="0"
-              role="button"
-              aria-label="${HU_escape(event.title)}"
-              onclick="openDetail(${HU_currentEvents.indexOf(event)})"
-              style="cursor:pointer">
-              <title>${HU_escape(event.title)}</title>
-            </circle>
-          `;
-        }).join("");
-      }
-
-      if (connections) {
-        connections.innerHTML = "";
-      }
-
-      const count = HU$("epochCountAll");
-      if (count) count.textContent = HU_filteredEvents.length;
-
-      HU_updateProgress();
-    }
-
-    // ------------------------------------------------------------
-    // GLOBALE SUCHE
-    // ------------------------------------------------------------
-
-    function searchEvents() {
-      const search = HU$("eventSearch")?.value.toLowerCase() || "";
-      const countryFilter = HU$("searchCountry")?.value || "all";
-      const epochFilter = HU$("searchEpoch")?.value || "all";
-      const centuryFilter = HU$("searchCentury")?.value || "all";
-      const categoryFilter = HU$("searchCategory")?.value || "all";
-
-      const results = [];
-
-      Object.entries(universes).forEach(([countryId, events]) => {
-        if (countryFilter !== "all" && countryFilter !== countryId) return;
-
-        events.forEach(event => {
-          const searchable = [
-            event.title,
-            event.date,
-            event.description,
-            event.category,
-            event.epoch
-          ].join(" ").toLowerCase();
-
-          if (search && !searchable.includes(search)) return;
-          if (epochFilter !== "all" && event.epoch !== epochFilter) return;
-          if (categoryFilter !== "all" && event.category !== categoryFilter) return;
-
-          if (centuryFilter !== "all") {
-            const year = parseInt(String(event.date).match(/\d{3,4}/)?.[0]);
-            const century = year ? Math.ceil(year / 100) : null;
-
-            if (String(century) !== centuryFilter) return;
-          }
-
-          results.push({ countryId, event });
-        });
-      });
-
-      const container = HU$("searchResults");
-      if (!container) return;
-
-      container.innerHTML = results.map(({ countryId, event }) => `
-        <button class="search-result"
-          type="button"
-          onclick="selectCountry('${HU_escape(countryId)}');openDetail(${universes[countryId].indexOf(event)})">
-          <span>${HU_escape(HU_countryName(countryId))}</span>
-          <strong>${HU_escape(event.title)}</strong>
-          <small>${HU_escape(event.date)} · ${HU_escape(event.epoch)}</small>
-        </button>
-      `).join("");
-
-      if (!results.length) {
-        container.innerHTML = "<p>Keine Ergebnisse gefunden.</p>";
-      }
-    }
-
-    // ------------------------------------------------------------
-    // DETAILANSICHT
-    // ------------------------------------------------------------
-
-    function openDetail(index) {
-      const event = HU_currentEvents[index];
-      if (!event) return;
-
-      HU_currentEventIndex = index;
-
-      const fields = {
-        detailCountry: HU_countryName(HU_currentCountry),
-        detailCategory: event.category || "",
-        detailTitle: event.title || "",
-        detailDate: event.date || "",
-        detailDescription: event.description || "",
-        detailSignificance: event.significance || ""
-      };
-
-      Object.entries(fields).forEach(([id, value]) => {
-        const element = HU$(id);
-        if (element) element.textContent = value;
-      });
-
-      const subtopics = HU$("detailSubtopics");
-
-      if (subtopics) {
-        subtopics.innerHTML = (event.subtopics || []).map(topic => {
-          if (typeof topic === "string") {
-            return `<div class="subtopic">${HU_escape(topic)}</div>`;
-          }
-
-          return `
-            <div class="subtopic">
-              <strong>${HU_escape(topic.title || "")}</strong>
-              <p>${HU_escape(topic.text || "")}</p>
-            </div>
-          `;
-        }).join("");
-      }
-
-      HU_currentFavorite = HU_favorites.has(HU_eventKey(event));
-
-      const favoriteButton = HU$("favoriteEventButton");
-      if (favoriteButton) {
-        favoriteButton.textContent = HU_currentFavorite
-          ? "★ Aus Favoriten entfernen"
-          : "☆ Zu Favoriten hinzufügen";
-      }
-
-      const overlay = HU$("detailOverlay");
-      if (overlay) {
-        overlay.classList.add("active");
-        overlay.hidden = false;
-      }
-
-      document.body.classList.add("modal-open");
-    }
-
-    function closeDetail() {
-      const overlay = HU$("detailOverlay");
-
-      if (overlay) {
-        overlay.classList.remove("active");
-        overlay.hidden = true;
-      }
-
-      document.body.classList.remove("modal-open");
-    }
-
-    function closeDetailOutside(event) {
-      if (event.target === HU$("detailOverlay")) {
-        closeDetail();
-      }
-    }
-
-    function navigateEvent(direction) {
-      const next = HU_currentEventIndex + direction;
-
-      if (next < 0 || next >= HU_currentEvents.length) return;
-
-      openDetail(next);
-    }
-
-    function toggleCurrentFavorite() {
-      const event = HU_currentEvents[HU_currentEventIndex];
-      if (!event) return;
-
-      const key = HU_eventKey(event);
-
-      if (HU_favorites.has(key)) {
-        HU_favorites.delete(key);
-      } else {
-        HU_favorites.add(key);
-      }
-
-      HU_save();
-      HU_currentFavorite = HU_favorites.has(key);
-
-      const button = HU$("favoriteEventButton");
-      if (button) {
-        button.textContent = HU_currentFavorite
-          ? "★ Aus Favoriten entfernen"
-          : "☆ Zu Favoriten hinzufügen";
-      }
-
-      renderFavorites();
-    }
-
-    // ------------------------------------------------------------
-    // FAVORITEN
-    // ------------------------------------------------------------
-
-    function renderFavorites() {
-      const container = HU$("favoritesList");
-      if (!container) return;
-
-      const favorites = [];
-
-      HU_favorites.forEach(key => {
-        const [countryId, eventId] = key.split(":");
-        const event = universes[countryId]?.find(
-          item => String(item.id) === eventId
-        );
-
-        if (event) favorites.push({ countryId, event });
-      });
-
-      container.innerHTML = favorites.map(({ countryId, event }) => `
-        <button class="favorite-card"
-          type="button"
-          onclick="selectCountry('${HU_escape(countryId)}');openDetail(${universes[countryId].indexOf(event)})">
-          <strong>${HU_escape(event.title)}</strong>
-          <span>${HU_escape(HU_countryName(countryId))} · ${HU_escape(event.date)}</span>
-        </button>
-      `).join("");
-
-      if (!favorites.length) {
-        container.innerHTML = "<p>Du hast noch keine Favoriten gespeichert.</p>";
-      }
-    }
-
-    // ------------------------------------------------------------
-    // START
-    // ------------------------------------------------------------
-
-    document.addEventListener("DOMContentLoaded", () => {
-      const countrySearch = HU$("countrySearch");
-
-      if (countrySearch) {
-        countrySearch.addEventListener("input", () => {
-          filterCountries(countrySearch.value);
-        });
-      }
-
-      const searchInput = HU$("eventSearch");
-      if (searchInput) {
-        searchInput.addEventListener("input", searchEvents);
-      }
-
-      HU_currentEvents = HU_getAllEvents();
-
-      filterCountries("");
-      renderUniverse();
-      renderFavorites();
-      HU_updateProgress();
-
-      console.log("HISTORY UNIVERSE erfolgreich initialisiert.");
+// ============================================================
+// HISTORY UNIVERSE – REPARIERTE ANWENDUNGSLOGIK
+// ============================================================
+
+const HU_STATE = {
+  country: 'fr',
+  currentEvents: [],
+  visibleEvents: [],
+  currentIndex: 0,
+  epoch: 'Alle',
+  search: '',
+  favorites: new Set(JSON.parse(localStorage.getItem('hu_favorites') || '[]')),
+  progress: new Set(JSON.parse(localStorage.getItem('hu_progress') || '[]'))
+};
+
+const HU_BY_ID = new Map(countries.map(country => [country.id, country]));
+const HU_GET = id => document.getElementById(id);
+const HU_TEXT = (id, value) => { const el = HU_GET(id); if (el) el.textContent = value ?? ''; };
+const HU_SAFE = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HU_NAME = id => HU_BY_ID.get(id)?.name || id;
+const HU_EVENTS = id => Array.isArray(universes[id]) ? universes[id] : [];
+const HU_KEY = (countryId, event) => `${countryId}:${event.id}`;
+const HU_DESC = event => event.description || event.context || event.significance || 'Für dieses Ereignis liegt derzeit keine ausführliche Beschreibung vor.';
+
+function HU_SAVE() {
+  localStorage.setItem('hu_favorites', JSON.stringify([...HU_STATE.favorites]));
+  localStorage.setItem('hu_progress', JSON.stringify([...HU_STATE.progress]));
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(section => {
+    const active = section.id === `page-${page}`;
+    section.classList.toggle('active', active);
+    section.hidden = !active;
+  });
+  document.querySelectorAll('.nav-link[data-page]').forEach(button => {
+    button.classList.toggle('active', button.dataset.page === page);
+  });
+  HU_GET('navLinks')?.classList.remove('open');
+  if (page === 'countries') filterCountries(HU_GET('countrySearch')?.value || '');
+  if (page === 'search') searchEvents();
+  if (page === 'favorites') renderFavorites();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function toggleMobileMenu() {
+  HU_GET('navLinks')?.classList.toggle('open');
+}
+
+function toggleTheme() {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.body.dataset.theme = dark ? 'dark' : 'light';
+  localStorage.setItem('hu_theme', dark ? 'dark' : 'light');
+  const button = HU_GET('themeToggle');
+  if (button) button.textContent = dark ? '☀' : '◐';
+}
+
+function filterCountries(query = '') {
+  const grid = HU_GET('countryGrid');
+  if (!grid) return;
+  const q = String(query).trim().toLocaleLowerCase('de');
+  const matches = countries.filter(country =>
+    `${country.name} ${country.location} ${country.description}`.toLocaleLowerCase('de').includes(q)
+  );
+  HU_TEXT('countryCount', `${matches.length} von ${countries.length} Ländern und Regionen`);
+  grid.innerHTML = matches.map(country => {
+    const count = HU_EVENTS(country.id).length;
+    return `<button class="country-card" type="button" onclick="selectCountry('${HU_SAFE(country.id)}')">
+      <span class="country-flag">${HU_SAFE(country.flag || '🌍')}</span>
+      <h3>${HU_SAFE(country.name)}</h3>
+      <p>${HU_SAFE(country.description || '')}</p>
+      <span class="country-meta">${count} historische Ereignisse · ${HU_SAFE(country.location || '')}</span>
+    </button>`;
+  }).join('');
+}
+
+function selectCountry(id) {
+  if (!HU_BY_ID.has(id)) return;
+  HU_STATE.country = id;
+  HU_STATE.currentEvents = HU_EVENTS(id);
+  HU_STATE.epoch = 'Alle';
+  HU_STATE.search = '';
+  const country = HU_BY_ID.get(id);
+  HU_TEXT('universeTitle', country.name);
+  HU_TEXT('universeSubtitle', country.description || 'Entdecke die Geschichte dieser Region.');
+  HU_TEXT('breadcrumbCountry', country.name);
+  HU_TEXT('universeFlag', country.flag || '🌍');
+  showPage('universe');
+  renderUniverse();
+}
+
+function filterEpoch(epoch) {
+  HU_STATE.epoch = epoch === 'all' ? 'Alle' : epoch;
+  document.querySelectorAll('#epochFilters [data-epoch]').forEach(button => {
+    button.classList.toggle('active', button.dataset.epoch === HU_STATE.epoch);
+  });
+  renderUniverse();
+}
+
+function renderEpochFilters() {
+  const host = HU_GET('epochFilters');
+  if (!host) return;
+  const epochs = [...new Set(HU_STATE.currentEvents.map(event => event.epoch).filter(Boolean))];
+  const ordered = ['Frühgeschichte','Steinzeit','Bronzezeit','Eisenzeit','Antike','Mittelalter','Frühe Neuzeit','Neuzeit','Moderne','Gegenwart'];
+  epochs.sort((a,b) => {
+    const ai = ordered.indexOf(a), bi = ordered.indexOf(b);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || a.localeCompare(b,'de');
+  });
+  const all = ['Alle', ...epochs];
+  host.innerHTML = all.map(epoch => {
+    const count = epoch === 'Alle' ? HU_STATE.currentEvents.length : HU_STATE.currentEvents.filter(e => e.epoch === epoch).length;
+    const label = epoch === 'Alle' ? 'Alle Epochen' : epoch;
+    return `<button class="epoch-button ${HU_STATE.epoch === epoch ? 'active' : ''}" type="button" data-epoch="${HU_SAFE(epoch)}" onclick="filterEpoch('${HU_SAFE(epoch)}')">
+      <span><i class="epoch-dot"></i>${HU_SAFE(label)}</span><span class="epoch-count">${count}</span>
+    </button>`;
+  }).join('');
+}
+
+function renderUniverse() {
+  HU_STATE.currentEvents = HU_EVENTS(HU_STATE.country);
+  renderEpochFilters();
+  HU_STATE.visibleEvents = HU_STATE.currentEvents.filter(event =>
+    (HU_STATE.epoch === 'Alle' || event.epoch === HU_STATE.epoch) &&
+    (!HU_STATE.search || [event.title,event.date,event.epoch,event.category,HU_DESC(event)].join(' ').toLocaleLowerCase('de').includes(HU_STATE.search))
+  );
+  HU_TEXT('epochCountAll', HU_STATE.visibleEvents.length);
+  const stars = HU_GET('universeStars');
+  const lines = HU_GET('universeConnections');
+  if (stars) {
+    const positions = HU_STATE.visibleEvents.map((event,index) => {
+      const angle = index * 2.399963;
+      const radius = 35 + (index % 9) * 25;
+      return {x:450 + Math.cos(angle)*radius, y:300 + Math.sin(angle)*radius, event, index};
     });
+    if (lines) lines.innerHTML = positions.slice(1).map((p,i) =>
+      `<line x1="${positions[i].x}" y1="${positions[i].y}" x2="${p.x}" y2="${p.y}" stroke="currentColor" opacity=".12" stroke-width="1"/>`
+    ).join('');
+    stars.innerHTML = positions.map((p,index) => {
+      const originalIndex = HU_STATE.currentEvents.indexOf(p.event);
+      const label = `${p.event.date || 'Datum unbekannt'} – ${p.event.title}`;
+      return `<g class="hu-star-point" role="button" tabindex="0" aria-label="${HU_SAFE(label)}" onclick="openDetail(${originalIndex})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail(${originalIndex})}">
+        <circle cx="${p.x}" cy="${p.y}" r="${index % 5 === 0 ? 6 : 4}" class="universe-star" />
+        <title>${HU_SAFE(label)}</title>
+      </g>`;
+    }).join('');
+  }
+  HU_UPDATE_PROGRESS();
+}
+
+function searchEvents() {
+  const search = (HU_GET('eventSearch')?.value || '').trim().toLocaleLowerCase('de');
+  const countryFilter = HU_GET('searchCountry')?.value || '';
+  const epochFilter = HU_GET('searchEpoch')?.value || '';
+  const centuryFilter = HU_GET('searchCentury')?.value || '';
+  const categoryFilter = HU_GET('searchCategory')?.value || '';
+  const results = [];
+  for (const country of countries) {
+    if (countryFilter && countryFilter !== country.id) continue;
+    for (const event of HU_EVENTS(country.id)) {
+      const searchable = [event.title,event.date,event.epoch,event.category,HU_DESC(event),...(event.subtopics || [])].join(' ').toLocaleLowerCase('de');
+      if (search && !searchable.includes(search)) continue;
+      if (epochFilter && event.epoch !== epochFilter) continue;
+      if (categoryFilter && event.category !== categoryFilter) continue;
+      if (centuryFilter) {
+        const yearMatch = String(event.date || '').match(/(?:v\. Chr\.?\s*)?(\d{1,4})/);
+        const year = yearMatch ? Number(yearMatch[1]) : NaN;
+        const century = Number.isFinite(year) ? (String(event.date).includes('v. Chr') ? `-${Math.ceil(year/100)}` : String(Math.ceil(year/100))) : '';
+        if (century !== centuryFilter) continue;
+      }
+      results.push({country,event});
+    }
+  }
+  const host = HU_GET('searchResults');
+  if (!host) return;
+  HU_TEXT('searchResultCount', `${results.length} Ereignisse gefunden`);
+  if (!results.length) {
+    host.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⌕</div><h3>Keine Ereignisse gefunden</h3><p>Versuche einen anderen Suchbegriff oder ändere die Filter.</p></div>`;
+    return;
+  }
+  host.innerHTML = `<div class="hu-results-heading"><strong>${results.length} Ereignisse</strong><span>Sortiert nach Region und Datenbank-Reihenfolge</span></div><div class="hu-search-grid">${results.map(({country,event}) => {
+    const index = HU_EVENTS(country.id).indexOf(event);
+    return `<button class="hu-search-card" type="button" onclick="openSearchResult('${HU_SAFE(country.id)}',${index})">
+      <span class="hu-search-meta"><span>${HU_SAFE(country.flag || '🌍')} ${HU_SAFE(country.name)}</span><span>${HU_SAFE(event.epoch || 'Epoche unbekannt')}</span></span>
+      <strong>${HU_SAFE(event.title)}</strong>
+      <span class="hu-search-date">${HU_SAFE(event.date || 'Datum nicht angegeben')} · ${HU_SAFE(event.category || 'Geschichte')}</span>
+      <span class="hu-search-excerpt">${HU_SAFE(HU_DESC(event))}</span>
+      <span class="hu-search-open">Ereignis ansehen <span aria-hidden="true">→</span></span>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+function openSearchResult(countryId,index) {
+  HU_STATE.country = countryId;
+  HU_STATE.currentEvents = HU_EVENTS(countryId);
+  HU_STATE.visibleEvents = HU_STATE.currentEvents;
+  openDetail(index);
+}
+
+function openDetail(index) {
+  const event = HU_STATE.currentEvents[index];
+  if (!event) return;
+  HU_STATE.currentIndex = index;
+  const country = HU_BY_ID.get(HU_STATE.country);
+  HU_TEXT('detailCountry', `${country?.flag || '🌍'} ${country?.name || HU_STATE.country}`);
+  HU_TEXT('detailCategory', event.category || 'Historisches Ereignis');
+  HU_TEXT('detailTitle', event.title || 'Unbenanntes Ereignis');
+  HU_TEXT('detailDate', event.date || 'Datum nicht angegeben');
+  HU_TEXT('detailDescription', HU_DESC(event));
+  HU_TEXT('detailSignificance', event.significance || 'Dieses Ereignis ist Teil der historischen Entwicklung der Region.');
+  const topics = HU_GET('detailSubtopics');
+  if (topics) {
+    const list = Array.isArray(event.subtopics) ? event.subtopics : [];
+    topics.innerHTML = list.map((topic,i) => {
+      const title = typeof topic === 'string' ? topic : (topic.title || `Hintergrund ${i+1}`);
+      const body = typeof topic === 'string' ? '' : (topic.text || topic.description || '');
+      return `<section class="hu-topic"><h3>${HU_SAFE(title)}</h3>${body ? `<p>${HU_SAFE(body)}</p>` : ''}</section>`;
+    }).join('');
+  }
+  const key = HU_KEY(HU_STATE.country,event);
+  const favorite = HU_STATE.favorites.has(key);
+  const button = HU_GET('favoriteEventButton');
+  if (button) button.textContent = favorite ? '★ Gespeichert' : '☆ Favorisieren';
+  const overlay = HU_GET('detailOverlay');
+  if (overlay) { overlay.hidden = false; overlay.classList.add('open'); }
+  document.body.classList.add('modal-open');
+  HU_TEXT('previousEvent', '← Vorheriges');
+  HU_TEXT('nextEvent', 'Nächstes →');
+}
+
+function closeDetail() {
+  const overlay = HU_GET('detailOverlay');
+  if (overlay) { overlay.classList.remove('open'); overlay.hidden = true; }
+  document.body.classList.remove('modal-open');
+}
+function closeDetailOutside(event) { if (event.target === HU_GET('detailOverlay')) closeDetail(); }
+function navigateEvent(direction) {
+  const next = HU_STATE.currentIndex + direction;
+  if (next >= 0 && next < HU_STATE.currentEvents.length) openDetail(next);
+}
+function toggleCurrentFavorite() {
+  const event = HU_STATE.currentEvents[HU_STATE.currentIndex];
+  if (!event) return;
+  const key = HU_KEY(HU_STATE.country,event);
+  if (HU_STATE.favorites.has(key)) HU_STATE.favorites.delete(key); else HU_STATE.favorites.add(key);
+  HU_SAVE();
+  const button = HU_GET('favoriteEventButton');
+  if (button) button.textContent = HU_STATE.favorites.has(key) ? '★ Gespeichert' : '☆ Favorisieren';
+  renderFavorites();
+}
+function renderFavorites() {
+  const host = HU_GET('favoritesList');
+  if (!host) return;
+  const entries = [];
+  for (const key of HU_STATE.favorites) {
+    const split = key.indexOf(':');
+    const countryId = key.slice(0,split), eventId = key.slice(split+1);
+    const event = HU_EVENTS(countryId).find(item => String(item.id) === eventId);
+    const country = HU_BY_ID.get(countryId);
+    if (event && country) entries.push({event,country});
+  }
+  host.innerHTML = entries.length ? `<div class="hu-search-grid">${entries.map(({event,country}) => {
+    const index = HU_EVENTS(country.id).indexOf(event);
+    return `<button class="hu-search-card" type="button" onclick="openSearchResult('${HU_SAFE(country.id)}',${index})"><span class="hu-search-meta">${HU_SAFE(country.flag)} ${HU_SAFE(country.name)}</span><strong>${HU_SAFE(event.title)}</strong><span class="hu-search-date">${HU_SAFE(event.date)}</span><span class="hu-search-open">Ansehen →</span></button>`;
+  }).join('')}</div>` : `<div class="empty-state"><div class="empty-state-icon">☆</div><h3>Noch keine Favoriten</h3><p>Speichere Ereignisse über den Stern in der Detailansicht.</p></div>`;
+}
+function HU_UPDATE_PROGRESS() {
+  const events = HU_EVENTS(HU_STATE.country);
+  const done = events.filter(event => HU_STATE.progress.has(HU_KEY(HU_STATE.country,event))).length;
+  HU_TEXT('progressText', `${done} / ${events.length}`);
+  const fill = HU_GET('progressFill');
+  if (fill) fill.style.width = `${events.length ? done/events.length*100 : 0}%`;
+}
+
+function HU_INIT() {
+  const theme = localStorage.getItem('hu_theme');
+  if (theme) { document.documentElement.dataset.theme = theme; document.body.dataset.theme = theme; }
+  const countrySelect = HU_GET('searchCountry');
+  if (countrySelect) countrySelect.innerHTML = `<option value="">Alle Länder und Regionen</option>` + countries.map(c => `<option value="${HU_SAFE(c.id)}">${HU_SAFE(c.name)}</option>`).join('');
+  const epochs = [...new Set(Object.values(universes).flat().map(e => e.epoch).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  const epochSelect = HU_GET('searchEpoch');
+  if (epochSelect) epochSelect.innerHTML = `<option value="">Alle Epochen</option>` + epochs.map(e=>`<option value="${HU_SAFE(e)}">${HU_SAFE(e)}</option>`).join('');
+  const categories = [...new Set(Object.values(universes).flat().map(e=>e.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  const categorySelect = HU_GET('searchCategory');
+  if (categorySelect) categorySelect.innerHTML = `<option value="">Alle Ereignistypen</option>` + categories.map(c=>`<option value="${HU_SAFE(c)}">${HU_SAFE(c)}</option>`).join('');
+  const centuries = [...new Set(Object.values(universes).flat().map(e=>{
+    const m=String(e.date||'').match(/(\d{1,4})/); if(!m)return null;
+    const n=Math.ceil(Number(m[1])/100); return String(String(e.date).includes('v. Chr')?-n:n);
+  }).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+  const centurySelect = HU_GET('searchCentury');
+  if (centurySelect) centurySelect.innerHTML = `<option value="">Alle Jahrhunderte</option>` + centuries.map(c=>`<option value="${c}">${Number(c)<0?`${Math.abs(Number(c))}. Jh. v. Chr.`:`${c}. Jahrhundert`}</option>`).join('');
+  filterCountries('');
+  HU_STATE.currentEvents = HU_EVENTS(HU_STATE.country);
+  renderUniverse();
+  searchEvents();
+  renderFavorites();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', HU_INIT);
+else HU_INIT();
+
 </script>
 </body>
 </html>
