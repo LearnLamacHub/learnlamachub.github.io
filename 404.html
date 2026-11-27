@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#01C7FC">
+<meta name="robots" content="noindex">
+<title>404 – Seite nicht gefunden | learnlamachub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary:#01C7FC;
+  --orange:#ff7a00;
+  --bg:#f7f9fc;
+  --surface:#ffffff;
+  --surface2:#f0f4f8;
+  --text:#17212f;
+  --secondary:#657487;
+  --muted:#93a0af;
+  --border:rgba(25,45,70,.09);
+}
+[data-theme="dark"] {
+  --bg:#101720;
+  --surface:#192330;
+  --surface2:#202d3b;
+  --text:#edf5fc;
+  --secondary:#a7b6c6;
+  --muted:#75879a;
+  --border:rgba(255,255,255,.09);
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  transition:background .25s,color .25s;
+}
+a {color:inherit;text-decoration:none}
+.shell {width:min(1100px,calc(100% - 40px));margin:auto}
+
+/* HEADER */
+header {
+  height:76px;
+  display:flex;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(18px);
+}
+.header-inner {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:-.7px;
+}
+.brand-icon {
+  width:39px;height:39px;
+  display:grid;place-items:center;
+  border-radius:13px;
+  background:linear-gradient(135deg,#01C7FC,#7ce5ff);
+  color:#063447;
+}
+.brand-icon svg {width:23px}
+.brand-name span {color:var(--primary)}
+.icon-btn {
+  width:42px;height:42px;
+  display:grid;place-items:center;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--surface);
+  color:var(--text);
+  cursor:pointer;
+}
+.icon-btn svg {width:19px}
+
+/* CONTENT */
+main {
+  flex:1;
+  display:grid;
+  place-items:center;
+  position:relative;
+  isolation:isolate;
+  padding:40px 0;
+}
+.glow {
+  position:absolute;
+  z-index:-2;
+  width:min(760px,95vw);
+  height:570px;
+  left:50%;top:50%;
+  transform:translate(-50%,-52%);
+  background:radial-gradient(ellipse,#01c7fc20,transparent 68%);
+}
+.stars {
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    radial-gradient(circle,#01c7fc80 1px,transparent 1.5px),
+    radial-gradient(circle,#ff7a0080 1px,transparent 1.5px);
+  background-size:113px 127px,173px 181px;
+  background-position:20px 30px,80px 90px;
+  opacity:.38;
+}
+.content {max-width:720px;text-align:center}
+.badge {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 14px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--secondary);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+.badge i {
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--orange);
+  box-shadow:0 0 0 4px #ff7a001c;
+}
+
+/* PLANET */
+.illustration {
+  height:220px;
+  display:grid;
+  place-items:center;
+  margin:15px 0 4px;
+}
+.orbit {
+  position:relative;
+  width:210px;height:210px;
+  display:grid;
+  place-items:center;
+}
+.orbit:before,.orbit:after {
+  content:"";
+  position:absolute;
+  inset:13px;
+  border:1px solid #01c7fc50;
+  border-radius:50%;
+  transform:rotate(-25deg) scaleY(.55);
+}
+.orbit:after {
+  inset:0;
+  transform:rotate(35deg) scaleY(.7);
+  border-color:#ff7a0050;
+}
+.planet {
+  position:relative;
+  width:116px;height:116px;
+  display:grid;place-items:center;
+  border-radius:36px;
+  background:linear-gradient(145deg,#01c7fc,#75e5ff);
+  color:#07364a;
+  box-shadow:0 22px 55px #01c7fc45;
+  transform:rotate(-12deg);
+}
+.planet svg {width:62px;height:62px;transform:rotate(12deg)}
+.satellite {
+  position:absolute;
+  width:30px;height:30px;
+  display:grid;place-items:center;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--surface);
+  box-shadow:0 8px 20px rgba(30,55,85,.1);
+  font-size:15px;
+}
+.sat-one {top:18px;right:13px}
+.sat-two {bottom:25px;left:5px}
+
+/* TEXT */
+.error-number {
+  margin:12px 0;
+  font-size:clamp(76px,15vw,142px);
+  line-height:.95;
+  letter-spacing:-10px;
+  font-weight:900;
+  background:linear-gradient(110deg,#009bc9,#62d9f7 55%,#ff7a00);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+h2 {
+  margin:17px 0 10px;
+  font-size:clamp(23px,4vw,32px);
+  letter-spacing:-1.1px;
+}
+.description {
+  max-width:510px;
+  margin:auto;
+  color:var(--secondary);
+  font-size:15px;
+  line-height:1.8;
+}
+.actions {
+  display:flex;
+  justify-content:center;
+  gap:11px;
+  flex-wrap:wrap;
+  margin-top:27px;
+}
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:14px 19px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  font-size:13px;
+  font-weight:800;
+  transition:.22s;
+}
+.btn:hover {
+  transform:translateY(-3px);
+  box-shadow:0 12px 30px #01c7fc25;
+}
+.btn-primary {
+  background:var(--primary);
+  border-color:var(--primary);
+  color:#063447;
+}
+.btn-secondary {background:var(--surface);color:var(--text)}
+.btn svg {width:17px}
+.hint {
+  margin-top:24px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+/* FOOTER */
+footer {
+  padding:22px 0;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:11px;
+}
+.footer-inner {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.footer-inner strong {color:var(--text)}
+
+@media(max-width:560px) {
+  .shell {width:calc(100% - 28px)}
+  header {height:68px}
+  main {padding:30px 0}
+  .illustration {height:190px}
+  .orbit {transform:scale(.85)}
+  .error-number {letter-spacing:-6px}
+  .description {font-size:14px}
+  .footer-inner {flex-direction:column}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .orbit {animation:float 7s ease-in-out infinite}
+  .planet {animation:tilt 9s ease-in-out infinite}
+  .sat-one {animation:drift 5s ease-in-out infinite}
+  .sat-two {animation:drift 6s ease-in-out infinite reverse}
+}
+@keyframes float {
+  50% {transform:translateY(-8px) rotate(4deg)}
+}
+@keyframes tilt {
+  50% {transform:rotate(2deg) scale(1.04)}
+}
+@keyframes drift {
+  50% {translate:0 -7px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="shell header-inner">
+    <a class="brand" href="/">
+      <span class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M4 5.5 12 2l8 3.5v13L12 22l-8-3.5z"/>
+          <path d="m4 5.5 8 3.5 8-3.5M12 9v13"/>
+        </svg>
+      </span>
+      <span class="brand-name">learn<span>lama</span>chub</span>
+    </a>
+
+    <button class="icon-btn" id="themeToggle" aria-label="Darkmode umschalten">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="glow"></div>
+  <div class="stars"></div>
+
+  <section class="content shell">
+    <div class="badge"><i></i> Navigationsfehler</div>
+
+    <div class="illustration" aria-hidden="true">
+      <div class="orbit">
+        <div class="planet">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor"
+            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21 32 10l20 11v23L32 55 12 44z"/>
+            <path d="m12 21 20 11 20-11M32 32v23"/>
+            <path d="m23 26 18 10"/>
+          </svg>
+        </div>
+        <span class="satellite sat-one">✦</span>
+        <span class="satellite sat-two">?</span>
+      </div>
+    </div>
+
+    <div class="error-number">404</div>
+    <h2>Diese Lernwelt ist gerade nicht auffindbar.</h2>
+
+    <p class="description">
+      Die Seite wurde vielleicht verschoben, der Link ist veraltet
+      oder du hast dich vertippt. Keine Sorge – deine nächste
+      Lernwelt ist nur einen Klick entfernt.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/>
+        </svg>
+        Zur Startseite
+      </a>
+
+      <a class="btn btn-secondary" href="javascript:history.back()">
+        Zurück zur letzten Seite ↗
+      </a>
+    </div>
+
+    <div class="hint">Fehlercode 404 · Seite nicht gefunden</div>
+  </section>
+</main>
+
+<footer>
+  <div class="shell footer-inner">
+    <span><strong>learnlamachub</strong> · Digitale Lernwelten</span>
+    <span>© 2026 learnlamachub</span>
+  </div>
+</footer>
+
+<script>
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("learnlamachub-theme", theme);
+
+  document.querySelector("#themeIcon").innerHTML =
+    theme === "dark"
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
+    : '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>';
+}
+
+document.querySelector("#themeToggle").addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+
+setTheme(localStorage.getItem("learnlamachub-theme") || "light");
+</script>
+</body>
+</html>
