@@ -1,0 +1,645 @@
+
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#01C7FC">
+<meta name="description" content="learnlamachub – Deine zentrale Plattform für digitale Lernwelten.">
+<title>learnlamachub – Lernen neu entdecken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary:#01C7FC;
+  --orange:#ff7a00;
+  --bg:#f7f9fc;
+  --surface:#ffffff;
+  --surface2:#f0f4f8;
+  --text:#17212f;
+  --secondary:#657487;
+  --muted:#93a0af;
+  --border:rgba(25,45,70,.09);
+  --shadow:0 8px 35px rgba(30,55,85,.055);
+}
+[data-theme="dark"] {
+  --bg:#101720;
+  --surface:#192330;
+  --surface2:#202d3b;
+  --text:#edf5fc;
+  --secondary:#a7b6c6;
+  --muted:#75879a;
+  --border:rgba(255,255,255,.09);
+  --shadow:0 8px 35px rgba(0,0,0,.2);
+}
+* {box-sizing:border-box;margin:0;padding:0}
+html {scroll-behavior:smooth}
+body {
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  transition:background .25s,color .25s;
+}
+a {color:inherit;text-decoration:none}
+button,input {font:inherit}
+.shell {width:min(1160px,calc(100% - 36px));margin:auto}
+
+/* HEADER */
+header {
+  height:76px;
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+}
+.header-inner {
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:-.7px;
+}
+.brand-icon {
+  width:39px;height:39px;
+  display:grid;place-items:center;
+  border-radius:13px;
+  color:#063447;
+  background:linear-gradient(135deg,#01C7FC,#7ce5ff);
+  box-shadow:0 5px 18px #01c7fc40;
+}
+.brand-icon svg {width:23px}
+.brand-name span {color:var(--primary)}
+.icon-btn {
+  width:42px;height:42px;
+  display:grid;place-items:center;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--surface);
+  color:var(--text);
+  cursor:pointer;
+  transition:.2s;
+}
+.icon-btn:hover {transform:translateY(-2px);border-color:var(--primary)}
+.icon-btn svg {width:19px}
+
+/* HERO */
+.hero {
+  position:relative;
+  isolation:isolate;
+  padding:88px 0 62px;
+  text-align:center;
+}
+.hero:before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:650px;height:420px;
+  max-width:100%;
+  top:0;left:50%;
+  transform:translateX(-50%);
+  background:radial-gradient(ellipse,#01c7fc24,transparent 70%);
+  pointer-events:none;
+}
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 14px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--secondary);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  box-shadow:var(--shadow);
+}
+.eyebrow i {
+  width:8px;height:8px;
+  border-radius:50%;
+  background:#20c98a;
+  box-shadow:0 0 0 4px #20c98a20;
+}
+.hero h1 {
+  margin:26px auto 19px;
+  max-width:950px;
+  font-size:clamp(42px,7vw,76px);
+  line-height:1.04;
+  letter-spacing:-4px;
+  font-weight:900;
+}
+.gradient {
+  background:linear-gradient(100deg,#009bc9,#48c9ed 55%,#ff7a00);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.hero p {
+  max-width:650px;
+  margin:auto;
+  color:var(--secondary);
+  font-size:16px;
+  line-height:1.8;
+}
+.hero-actions {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:14px 19px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+  transition:.22s;
+}
+.btn:hover {transform:translateY(-3px);box-shadow:0 12px 30px #01c7fc25}
+.btn-primary {
+  background:var(--primary);
+  color:#063447;
+  border-color:var(--primary);
+  box-shadow:0 8px 22px #01c7fc38;
+}
+.btn-secondary {background:var(--surface);color:var(--text)}
+.btn svg {width:17px}
+.stats {
+  display:flex;
+  justify-content:center;
+  gap:45px;
+  flex-wrap:wrap;
+  margin-top:43px;
+}
+.stat strong {
+  display:block;
+  font-size:23px;
+  letter-spacing:-1px;
+}
+.stat span {
+  color:var(--muted);
+  font-size:11px;
+  font-weight:700;
+}
+
+/* KATALOG */
+.catalog {padding:20px 0 85px}
+.section-top {margin-bottom:23px}
+.kicker {
+  margin-bottom:8px;
+  color:var(--orange);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+}
+.section-top h2 {
+  font-size:clamp(26px,4vw,36px);
+  letter-spacing:-1.5px;
+}
+.section-top p {
+  margin-top:7px;
+  color:var(--secondary);
+  font-size:13px;
+}
+.tools {
+  display:flex;
+  gap:11px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.search-wrap {position:relative;flex:1;min-width:220px}
+.search-wrap svg {
+  position:absolute;
+  left:15px;top:50%;
+  transform:translateY(-50%);
+  width:18px;
+  color:var(--muted);
+}
+.search {
+  width:100%;
+  height:49px;
+  padding:0 15px 0 44px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  outline:none;
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:var(--shadow);
+}
+.search:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 4px #01c7fc20;
+}
+.filters {display:flex;gap:7px;flex-wrap:wrap}
+.filter {
+  padding:10px 13px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--secondary);
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+  transition:.2s;
+}
+.filter.active,.filter:hover {
+  border-color:#01c7fc70;
+  background:#01c7fc18;
+  color:#009bc9;
+}
+[data-theme="dark"] .filter.active,
+[data-theme="dark"] .filter:hover {color:#67ddff}
+
+/* LERNKARTEN */
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+.learning-card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-height:220px;
+  padding:22px;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:var(--surface);
+  box-shadow:var(--shadow);
+  transition:.25s;
+  animation:appear .4s both;
+}
+.learning-card:before {
+  content:"";
+  position:absolute;
+  width:150px;height:150px;
+  top:-75px;right:-65px;
+  border-radius:50%;
+  background:var(--accent,#01c7fc);
+  opacity:.09;
+  transition:.3s;
+}
+.learning-card:hover {
+  transform:translateY(-5px);
+  border-color:#01c7fc70;
+  box-shadow:0 15px 45px rgba(30,55,85,.12);
+}
+.learning-card:hover:before {transform:scale(1.5)}
+.card-top {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.card-icon {
+  width:48px;height:48px;
+  display:grid;place-items:center;
+  border-radius:15px;
+  background:color-mix(in srgb,var(--accent,#01c7fc) 14%,var(--surface));
+  font-size:23px;
+}
+.tag {
+  padding:6px 9px;
+  border-radius:999px;
+  background:var(--surface2);
+  color:var(--secondary);
+  font-size:10px;
+  font-weight:800;
+  text-transform:uppercase;
+}
+.learning-card h3 {
+  position:relative;
+  margin:19px 0 8px;
+  font-size:19px;
+  letter-spacing:-.5px;
+}
+.learning-card p {
+  position:relative;
+  color:var(--secondary);
+  font-size:13px;
+  line-height:1.7;
+}
+.card-bottom {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:auto;
+  padding-top:20px;
+  color:#009bc9;
+  font-size:12px;
+  font-weight:900;
+}
+[data-theme="dark"] .card-bottom {color:#66dcff}
+.arrow {
+  width:30px;height:30px;
+  display:grid;place-items:center;
+  border-radius:10px;
+  background:var(--surface2);
+  transition:.2s;
+}
+.learning-card:hover .arrow {
+  background:var(--primary);
+  color:#063447;
+  transform:translateX(3px);
+}
+.empty {
+  grid-column:1/-1;
+  padding:55px 20px;
+  border:1px dashed var(--border);
+  border-radius:22px;
+  background:var(--surface);
+  color:var(--secondary);
+  text-align:center;
+}
+.empty strong {
+  display:block;
+  margin-bottom:7px;
+  color:var(--text);
+  font-size:18px;
+}
+
+/* INFO */
+.callout {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:75px;
+  padding:28px 32px;
+  border:1px solid var(--border);
+  border-radius:27px;
+  background:linear-gradient(115deg,#01c7fc18,#ff7a0010);
+}
+.callout h3 {margin-bottom:7px;font-size:20px;letter-spacing:-.5px}
+.callout p {color:var(--secondary);font-size:13px;line-height:1.7}
+.callout-mark {font-size:36px}
+footer {
+  padding:26px 0;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:11px;
+}
+.footer-inner {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+.footer-brand {color:var(--text);font-size:14px;font-weight:900}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(12px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@media(max-width:850px) {
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero h1 {letter-spacing:-2.5px}
+}
+@media(max-width:560px) {
+  .hero {padding:60px 0 48px}
+  .hero h1 {letter-spacing:-2px}
+  .hero p {font-size:14px}
+  .stats {gap:24px}
+  .grid {grid-template-columns:1fr}
+  .section-top {margin-bottom:18px}
+  .callout {padding:22px}
+  .footer-inner {flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after {
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="shell header-inner">
+    <a class="brand" href="#">
+      <span class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M4 5.5 12 2l8 3.5v13L12 22l-8-3.5z"/>
+          <path d="m4 5.5 8 3.5 8-3.5M12 9v13"/>
+        </svg>
+      </span>
+      <span class="brand-name">learn<span>lama</span>chub</span>
+    </a>
+    <button class="icon-btn" id="themeToggle" aria-label="Darkmode umschalten">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+<section class="hero shell">
+  <div class="eyebrow"><i></i> Die Lernwelt von morgen</div>
+  <h1>Wissen entdecken.<br><span class="gradient">Zusammen weiterkommen.</span></h1>
+  <p>
+    Willkommen bei learnlamachub – deiner zentralen Plattform für digitale
+    Lernwelten. Entdecke interaktive Lernwebsites, übe in deinem Tempo
+    und mach Lernen zu etwas, das Spaß macht.
+  </p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="#lernwelten">
+      Lernwelten entdecken
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 12h14m-6-6 6 6-6 6"/>
+      </svg>
+    </a>
+    <a class="btn btn-secondary" href="#ueber">Mehr erfahren</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong id="statCount">0</strong><span>Lernwebsites</span></div>
+    <div class="stat"><strong>24/7</strong><span>Flexibel lernen</span></div>
+    <div class="stat"><strong>Ein Ort</strong><span>Viele Lernwelten</span></div>
+  </div>
+</section>
+
+<section class="catalog shell" id="lernwelten">
+  <div class="section-top">
+    <div class="kicker">Deine Auswahl</div>
+    <h2>Finde deine Lernwelt.</h2>
+    <p>Wähle ein Thema und starte direkt mit dem Lernen.</p>
+  </div>
+
+  <div class="tools">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+      </svg>
+      <input class="search" id="searchInput" type="search"
+        placeholder="Lernwebsite oder Thema suchen …">
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <div class="grid" id="learningGrid" aria-live="polite"></div>
+</section>
+
+<section class="shell" id="ueber">
+  <div class="callout">
+    <div>
+      <h3>Ein zentraler Ort für neugierige Köpfe.</h3>
+      <p>learnlamachub bündelt digitale Lernangebote an einem übersichtlichen Ort.<br>
+      Neue Lernwelten können jederzeit ergänzt werden.</p>
+    </div>
+    <div class="callout-mark">✦</div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="shell footer-inner">
+    <div><div class="footer-brand">learnlamachub</div>Digitale Lernwelten. Einfach erreichbar.</div>
+    <div>© 2026 learnlamachub</div>
+  </div>
+</footer>
+
+<script>
+/* ==========================================================
+   LERNWEBSITES VERWALTEN
+
+   Neue Website hinzufügen:
+   Eine einzige Zeile in LEARNING_SITES ergänzen.
+
+   Beispiel:
+   {title:"Biologie",url:"https://example.de/bio",category:"Biologie",icon:"🧬",description:"Entdecke die Welt der Biologie."},
+   ========================================================== */
+
+const LEARNING_SITES = [
+  {
+    title:"HISTORY UNIVERSE",
+    url:"https://learnlamachub.github.io/countrylearn",
+    category:"Geschichte",
+    icon:"🌍",
+    description:"Entdecke historische Ereignisse, Länder und die großen Zusammenhänge der Weltgeschichte."
+  }
+];
+
+const $ = selector => document.querySelector(selector);
+let activeCategory = "Alle";
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function getCategories() {
+  return ["Alle", ...new Set(LEARNING_SITES.map(site => site.category))];
+}
+
+function renderFilters() {
+  $("#filters").innerHTML = getCategories().map(category => `
+    <button class="filter ${category === activeCategory ? "active" : ""}"
+      data-category="${escapeHTML(category)}">
+      ${escapeHTML(category)}
+    </button>
+  `).join("");
+}
+
+function renderSites() {
+  const query = $("#searchInput").value.trim().toLocaleLowerCase("de");
+
+  const sites = LEARNING_SITES.filter(site => {
+    const categoryMatches =
+      activeCategory === "Alle" || site.category === activeCategory;
+
+    const searchMatches = [
+      site.title, site.category, site.description
+    ].join(" ").toLocaleLowerCase("de").includes(query);
+
+    return categoryMatches && searchMatches;
+  });
+
+  $("#statCount").textContent = LEARNING_SITES.length;
+
+  if (!sites.length) {
+    $("#learningGrid").innerHTML = `
+      <div class="empty">
+        <strong>Keine Lernwebsite gefunden.</strong>
+        Versuche einen anderen Suchbegriff oder eine andere Kategorie.
+      </div>`;
+    return;
+  }
+
+  $("#learningGrid").innerHTML = sites.map((site, index) => `
+    <a class="learning-card"
+      href="${escapeHTML(site.url)}"
+      target="_blank"
+      rel="noopener noreferrer"
+      style="--accent:${escapeHTML(site.accent || "#01C7FC")};animation-delay:${index * 45}ms">
+
+      <div class="card-top">
+        <div class="card-icon">${escapeHTML(site.icon || "📚")}</div>
+        <span class="tag">${escapeHTML(site.category)}</span>
+      </div>
+
+      <h3>${escapeHTML(site.title)}</h3>
+      <p>${escapeHTML(site.description)}</p>
+
+      <div class="card-bottom">
+        <span>Jetzt lernen</span>
+        <span class="arrow">↗</span>
+      </div>
+    </a>
+  `).join("");
+}
+
+$("#filters").addEventListener("click", event => {
+  const button = event.target.closest("[data-category]");
+  if (!button) return;
+
+  activeCategory = button.dataset.category;
+  renderFilters();
+  renderSites();
+});
+
+$("#searchInput").addEventListener("input", renderSites);
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("learnlamachub-theme", theme);
+
+  $("#themeIcon").innerHTML = theme === "dark"
+    ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
+    : '<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>';
+}
+
+$("#themeToggle").addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+
+setTheme(localStorage.getItem("learnlamachub-theme") || "light");
+renderFilters();
+renderSites();
+</script>
+</body>
+</html>
