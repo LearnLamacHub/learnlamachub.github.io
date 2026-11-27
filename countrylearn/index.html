@@ -1,1 +1,2817 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#01C7FC">
+<meta name="description" content="HISTORY UNIVERSE – Entdecke die Geschichte unserer Welt in einem interaktiven historischen Universum.">
+<title>HISTORY UNIVERSE – Die interaktive Weltgeschichte</title>
 
+<style>
+/* =========================================================
+   HISTORY UNIVERSE
+   DESIGN SYSTEM – DESIGN 1
+   ========================================================= */
+
+:root {
+    --primary: #01C7FC;
+    --primary-dark: #009bc9;
+    --orange: #ff7a00;
+
+    --bg: #f7f9fc;
+    --surface: #ffffff;
+    --surface-2: #f0f4f8;
+    --surface-3: #e8eef4;
+
+    --text: #17212f;
+    --text-secondary: #657487;
+    --text-muted: #93a0af;
+
+    --border: rgba(25, 45, 70, .09);
+    --shadow: 0 8px 35px rgba(30, 55, 85, .055);
+    --shadow-hover: 0 15px 45px rgba(30, 55, 85, .12);
+
+    --radius: 18px;
+    --radius-lg: 26px;
+    --radius-xl: 34px;
+
+    --transition: .25s ease;
+}
+
+[data-theme="dark"] {
+    --bg: #101720;
+    --surface: #192330;
+    --surface-2: #202d3b;
+    --surface-3: #29394a;
+
+    --text: #edf5fc;
+    --text-secondary: #a7b6c6;
+    --text-muted: #75879a;
+
+    --border: rgba(255,255,255,.09);
+    --shadow: 0 8px 35px rgba(0,0,0,.2);
+    --shadow-hover: 0 15px 45px rgba(0,0,0,.35);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) var(--surface-2);
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    transition: background var(--transition), color var(--transition);
+    overflow-x: hidden;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(1,199,252,.4);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: rgba(1,199,252,.25);
+}
+
+/* =========================================================
+   SCROLLBAR
+   ========================================================= */
+
+::-webkit-scrollbar {
+    width: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #b7c8d6;
+    border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
+
+/* =========================================================
+   GLOBAL LAYOUT
+   ========================================================= */
+
+#app {
+    min-height: 100vh;
+}
+
+.page {
+    display: none;
+    min-height: calc(100vh - 76px);
+    animation: pageEnter .35s ease both;
+}
+
+.page.active {
+    display: block;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.container {
+    width: min(1450px, calc(100% - 64px));
+    margin: 0 auto;
+}
+
+.section {
+    padding: 65px 0;
+}
+
+.section-heading {
+    margin-bottom: 30px;
+}
+
+.section-heading h2 {
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 780;
+    letter-spacing: -1.3px;
+}
+
+.section-heading p {
+    margin-top: 9px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+[data-theme="dark"] .eyebrow {
+    color: var(--primary);
+}
+
+.accent {
+    color: var(--primary-dark);
+}
+
+[data-theme="dark"] .accent {
+    color: var(--primary);
+}
+
+.orange {
+    color: var(--orange);
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+
+.topbar {
+    height: 76px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+    height: 100%;
+    width: min(1550px, calc(100% - 48px));
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    flex-shrink: 0;
+}
+
+.brand-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #01c7fc, #008dff);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    box-shadow: 0 5px 16px rgba(1,199,252,.25);
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 850;
+    letter-spacing: -.7px;
+}
+
+.brand-name span {
+    color: var(--primary-dark);
+}
+
+[data-theme="dark"] .brand-name span {
+    color: var(--primary);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.nav-link {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 11px 15px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 650;
+    transition: var(--transition);
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: rgba(1,199,252,.1);
+    color: var(--primary-dark);
+}
+
+[data-theme="dark"] .nav-link:hover,
+[data-theme="dark"] .nav-link.active {
+    color: var(--primary);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.icon-button {
+    width: 41px;
+    height: 41px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    transition: var(--transition);
+}
+
+.icon-button:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.mobile-menu-button {
+    display: none;
+}
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.btn {
+    min-height: 45px;
+    padding: 0 19px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 750;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #052332;
+    box-shadow: 0 5px 16px rgba(1,199,252,.19);
+}
+
+.btn-primary:hover {
+    background: #26d0ff;
+    transform: translateY(-2px);
+    box-shadow: 0 9px 22px rgba(1,199,252,.3);
+}
+
+.btn-secondary {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn-secondary:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+.btn-small {
+    min-height: 35px;
+    padding: 0 13px;
+    font-size: 12px;
+    border-radius: 10px;
+}
+
+/* =========================================================
+   HERO / STARTSEITE
+   ========================================================= */
+
+.hero {
+    position: relative;
+    min-height: 610px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 82% 45%, rgba(1,199,252,.13), transparent 42%),
+        radial-gradient(ellipse at 10% 85%, rgba(255,122,0,.06), transparent 38%),
+        var(--bg);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    width: 58%;
+    padding: 85px 0;
+}
+
+.hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    background: rgba(1,199,252,.09);
+    color: var(--primary-dark);
+    border: 1px solid rgba(1,199,252,.18);
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 27px;
+}
+
+[data-theme="dark"] .hero-label {
+    color: var(--primary);
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #19c98b;
+    box-shadow: 0 0 0 4px rgba(25,201,139,.12);
+}
+
+.hero h1 {
+    font-size: clamp(48px, 6.5vw, 83px);
+    line-height: .99;
+    letter-spacing: -5px;
+    font-weight: 880;
+    max-width: 760px;
+}
+
+.hero h1 .gradient {
+    background: linear-gradient(100deg, #01c7fc 10%, #008bff 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-description {
+    max-width: 580px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.85;
+    margin-top: 27px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 34px;
+}
+
+.hero-visual {
+    position: absolute;
+    right: -2%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 53%;
+    height: 530px;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+.universe-art {
+    position: relative;
+    width: min(520px, 90%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at center, rgba(1,199,252,.18), transparent 38%),
+        radial-gradient(circle at center, transparent 48%, rgba(1,199,252,.08) 49%, transparent 50%);
+    animation: universeFloat 8s ease-in-out infinite;
+}
+
+@keyframes universeFloat {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-13px) rotate(4deg); }
+}
+
+.orbit {
+    position: absolute;
+    inset: 12%;
+    border: 1px solid rgba(1,199,252,.28);
+    border-radius: 50%;
+    transform: rotate(-35deg);
+}
+
+.orbit:nth-child(2) {
+    inset: 23%;
+    transform: rotate(45deg);
+    border-color: rgba(255,122,0,.25);
+}
+
+.orbit:nth-child(3) {
+    inset: 2%;
+    transform: rotate(75deg);
+    border-color: rgba(1,199,252,.15);
+}
+
+.universe-core {
+    position: absolute;
+    inset: 35%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #a8f0ff, #01a9ef 48%, #0063bb);
+    box-shadow:
+        0 0 35px rgba(1,199,252,.4),
+        0 0 90px rgba(1,199,252,.2);
+}
+
+.universe-star {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    background: var(--primary);
+    border-radius: 50%;
+    box-shadow: 0 0 17px rgba(1,199,252,.7);
+}
+
+.universe-star:nth-of-type(5) {
+    top: 13%;
+    left: 48%;
+}
+
+.universe-star:nth-of-type(6) {
+    top: 45%;
+    right: 3%;
+    background: var(--orange);
+}
+
+.universe-star:nth-of-type(7) {
+    bottom: 10%;
+    left: 35%;
+}
+
+.universe-star:nth-of-type(8) {
+    top: 29%;
+    left: 8%;
+    width: 8px;
+    height: 8px;
+}
+
+.universe-star:nth-of-type(9) {
+    bottom: 30%;
+    right: 13%;
+    width: 9px;
+    height: 9px;
+    background: var(--orange);
+}
+
+/* =========================================================
+   STATISTICS
+   ========================================================= */
+
+.stats-strip {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.stat-item {
+    padding: 28px 20px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+}
+
+.stat-item:last-child {
+    border-right: none;
+}
+
+.stat-number {
+    font-size: 30px;
+    font-weight: 850;
+    letter-spacing: -1px;
+}
+
+.stat-label {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+/* =========================================================
+   FEATURE CARDS
+   ========================================================= */
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.feature-card {
+    padding: 29px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+}
+
+.feature-icon {
+    width: 49px;
+    height: 49px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: rgba(1,199,252,.11);
+    color: var(--primary-dark);
+    font-size: 22px;
+    margin-bottom: 21px;
+}
+
+.feature-card h3 {
+    font-size: 17px;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+/* =========================================================
+   LÄNDERAUSWAHL
+   ========================================================= */
+
+.country-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.country-search {
+    position: relative;
+    width: min(380px, 100%);
+}
+
+.country-search input {
+    width: 100%;
+    height: 47px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--text);
+    padding: 0 16px 0 43px;
+    outline: none;
+    transition: var(--transition);
+}
+
+.country-search input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(1,199,252,.1);
+}
+
+.search-symbol {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+}
+
+.country-count {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.country-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.country-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 205px;
+    padding: 23px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.country-card::after {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    right: -65px;
+    bottom: -65px;
+    border-radius: 50%;
+    background: rgba(1,199,252,.08);
+    transition: .4s ease;
+}
+
+.country-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(1,199,252,.45);
+    box-shadow: var(--shadow-hover);
+}
+
+.country-card:hover::after {
+    transform: scale(1.7);
+}
+
+.country-flag {
+    font-size: 31px;
+    margin-bottom: 17px;
+    display: block;
+}
+
+.country-card h3 {
+    font-size: 16px;
+    font-weight: 780;
+    margin-bottom: 7px;
+}
+
+.country-card p {
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    min-height: 37px;
+}
+
+.country-meta {
+    margin-top: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+.country-meta span:last-child {
+    color: var(--primary-dark);
+    font-weight: 750;
+}
+
+/* =========================================================
+   COUNTRY UNIVERSE VIEW
+   ========================================================= */
+
+.universe-header {
+    padding: 42px 0 25px;
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 22px;
+}
+
+.breadcrumb button {
+    border: none;
+    background: none;
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+.universe-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.universe-country-info {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.universe-country-flag {
+    font-size: 47px;
+}
+
+.universe-country-info h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: -1.5px;
+}
+
+.universe-country-info p {
+    margin-top: 5px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.universe-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.universe-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 275px;
+    gap: 20px;
+    padding-bottom: 65px;
+}
+
+.universe-canvas-wrapper {
+    position: relative;
+    min-height: 600px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background:
+        radial-gradient(ellipse at 50% 50%, rgba(1,199,252,.10), transparent 55%),
+        var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.universe-canvas {
+    width: 100%;
+    height: 600px;
+    display: block;
+}
+
+.universe-sidebar {
+    padding: 22px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.sidebar-heading {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 17px;
+}
+
+.epoch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.epoch-button {
+    width: 100%;
+    padding: 12px;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: var(--transition);
+}
+
+.epoch-button:hover,
+.epoch-button.active {
+    background: rgba(1,199,252,.1);
+    border-color: rgba(1,199,252,.25);
+    color: var(--primary-dark);
+}
+
+.epoch-dot {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border-radius: 50%;
+    margin-right: 8px;
+    background: var(--primary);
+}
+
+.epoch-progress {
+    margin-top: 27px;
+    padding-top: 21px;
+    border-top: 1px solid var(--border);
+}
+
+.progress-track {
+    height: 7px;
+    border-radius: 20px;
+    background: var(--surface-3);
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), #008bff);
+    border-radius: inherit;
+    transition: width .4s ease;
+}
+
+/* =========================================================
+   DETAIL VIEW
+   ========================================================= */
+
+.detail-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(7,17,28,.55);
+    backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.detail-overlay.open {
+    display: flex;
+    animation: fadeIn .2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.detail-panel {
+    width: min(760px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    box-shadow: 0 30px 100px rgba(0,0,0,.3);
+    animation: detailEnter .3s ease;
+}
+
+@keyframes detailEnter {
+    from {
+        transform: translateY(20px) scale(.98);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.detail-top {
+    padding: 27px 30px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.detail-top-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+
+.detail-content {
+    padding: 34px;
+}
+
+.detail-content h2 {
+    font-size: clamp(26px, 4vw, 37px);
+    line-height: 1.15;
+    letter-spacing: -1px;
+}
+
+.detail-date {
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 750;
+    color: var(--orange);
+}
+
+.detail-description {
+    margin-top: 24px;
+    color: var(--text-secondary);
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+.detail-subtopics {
+    margin-top: 30px;
+}
+
+.detail-subtopic {
+    padding: 19px;
+    margin-top: 12px;
+    background: var(--surface-2);
+    border-radius: 15px;
+}
+
+.detail-subtopic h4 {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.detail-subtopic p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+}
+
+.detail-significance {
+    padding: 22px;
+    margin-top: 25px;
+    border-left: 3px solid var(--primary);
+    border-radius: 0 15px 15px 0;
+    background: rgba(1,199,252,.07);
+}
+
+.detail-significance h3 {
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.detail-significance p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.detail-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 20px 30px;
+    border-top: 1px solid var(--border);
+}
+
+/* =========================================================
+   SEARCH AND FILTER
+   ========================================================= */
+
+.search-section {
+    padding: 42px 0 70px;
+}
+
+.search-main {
+    width: min(800px, 100%);
+    height: 61px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    box-shadow: var(--shadow);
+}
+
+.search-main input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 15px;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.filter-select {
+    min-height: 42px;
+    padding: 0 14px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+}
+
+/* =========================================================
+   FAVORITES
+   ========================================================= */
+
+.empty-state {
+    padding: 70px 20px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+
+.empty-state-icon {
+    font-size: 45px;
+    margin-bottom: 17px;
+}
+
+.empty-state h3 {
+    font-size: 18px;
+}
+
+.empty-state p {
+    max-width: 400px;
+    margin: 10px auto 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.footer {
+    padding: 35px 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+}
+
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.footer-brand {
+    font-weight: 850;
+    letter-spacing: -.4px;
+}
+
+.footer-brand span {
+    color: var(--primary-dark);
+}
+
+.footer-copy {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+/* =========================================================
+   NOTIFICATIONS
+   ========================================================= */
+
+.toast-container {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    pointer-events: none;
+}
+
+.toast {
+    padding: 14px 19px;
+    border-radius: 13px;
+    background: var(--text);
+    color: var(--surface);
+    box-shadow: var(--shadow-hover);
+    font-size: 12px;
+    font-weight: 650;
+    animation: toastEnter .25s ease;
+}
+
+@keyframes toastEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+
+.loading-indicator {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--surface-3);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* =========================================================
+   RESPONSIVE DESIGN
+   ========================================================= */
+
+@media (max-width: 1100px) {
+    .country-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .universe-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .universe-sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .hero-content {
+        width: 65%;
+    }
+
+    .hero-visual {
+        right: -13%;
+    }
+}
+
+@media (max-width: 760px) {
+    .container {
+        width: calc(100% - 36px);
+    }
+
+    .nav-inner {
+        width: calc(100% - 30px);
+    }
+
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        padding: 15px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: stretch;
+        box-shadow: var(--shadow);
+    }
+
+    .nav-links.open {
+        display: flex;
+    }
+
+    .nav-link {
+        text-align: left;
+    }
+
+    .mobile-menu-button {
+        display: grid;
+    }
+
+    .brand-name {
+        font-size: 14px;
+    }
+
+    .hero {
+        min-height: auto;
+    }
+
+    .hero-content {
+        width: 100%;
+        padding: 75px 0 85px;
+    }
+
+    .hero h1 {
+        font-size: clamp(43px, 11vw, 67px);
+        letter-spacing: -2.7px;
+    }
+
+    .hero-description {
+        font-size: 14px;
+    }
+
+    .hero-visual {
+        opacity: .16;
+        right: -38%;
+        width: 90%;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stat-item:nth-child(2) {
+        border-right: none;
+    }
+
+    .stat-item:nth-child(-n+2) {
+        border-bottom: 1px solid var(--border);
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .country-grid {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 11px;
+    }
+
+    .country-card {
+        min-height: 190px;
+        padding: 17px;
+    }
+
+    .country-card h3 {
+        font-size: 14px;
+    }
+
+    .country-card p {
+        font-size: 10px;
+    }
+
+    .section {
+        padding: 45px 0;
+    }
+
+    .universe-canvas-wrapper {
+        min-height: 430px;
+    }
+
+    .universe-canvas {
+        height: 430px;
+    }
+
+    .universe-sidebar {
+        display: block;
+    }
+
+    .epoch-progress {
+        margin-top: 20px;
+    }
+
+    .detail-content {
+        padding: 23px;
+    }
+
+    .detail-top,
+    .detail-footer {
+        padding: 19px 23px;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 390px) {
+    .container {
+        width: calc(100% - 26px);
+    }
+
+    .country-grid {
+        gap: 8px;
+    }
+
+    .country-card {
+        padding: 13px;
+    }
+
+    .country-meta {
+        font-size: 9px;
+    }
+
+    .brand-icon {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+    <!-- =====================================================
+         NAVIGATION
+         ===================================================== -->
+
+    <header class="topbar">
+        <div class="nav-inner">
+
+            <button class="brand" onclick="showPage('home')" aria-label="Zur Startseite">
+                <span class="brand-icon">✦</span>
+                <span class="brand-name">HISTORY <span>UNIVERSE</span></span>
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+                <button class="nav-link active" data-page="home" onclick="showPage('home')">
+                    Startseite
+                </button>
+                <button class="nav-link" data-page="countries" onclick="showPage('countries')">
+                    Länder & Regionen
+                </button>
+                <button class="nav-link" data-page="search" onclick="showPage('search')">
+                    Entdecken
+                </button>
+                <button class="nav-link" data-page="favorites" onclick="showPage('favorites')">
+                    ★ Favoriten
+                </button>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="icon-button" id="themeToggle"
+                    onclick="toggleTheme()" aria-label="Darstellung wechseln">
+                    ◐
+                </button>
+
+                <button class="icon-button mobile-menu-button"
+                    onclick="toggleMobileMenu()" aria-label="Menü öffnen">
+                    ☰
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- =====================================================
+         STARTSEITE
+         ===================================================== -->
+
+    <main>
+
+        <section class="page active" id="page-home">
+
+            <section class="hero">
+                <div class="container">
+
+                    <div class="hero-content">
+
+                        <div class="hero-label">
+                            <span class="status-dot"></span>
+                            DIE GESCHICHTE UNSERER WELT
+                        </div>
+
+                        <h1>
+                            Die Welt hat<br>
+                            eine <span class="gradient">Geschichte.</span>
+                        </h1>
+
+                        <p class="hero-description">
+                            Entdecke die großen Zivilisationen, entscheidenden
+                            Wendepunkte und faszinierenden Geschichten unserer
+                            Erde. Reise durch Jahrtausende und erkunde die
+                            Vergangenheit in einem interaktiven historischen
+                            Universum.
+                        </p>
+
+                        <div class="hero-buttons">
+                            <button class="btn btn-primary"
+                                onclick="showPage('countries')">
+                                Universum erkunden <span>→</span>
+                            </button>
+
+                            <button class="btn btn-secondary"
+                                onclick="showPage('search')">
+                                Geschichte entdecken
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <div class="hero-visual" aria-hidden="true">
+                        <div class="universe-art">
+                            <div class="orbit"></div>
+                            <div class="orbit"></div>
+                            <div class="orbit"></div>
+                            <div class="universe-core"></div>
+                            <div class="universe-star"></div>
+                            <div class="universe-star"></div>
+                            <div class="universe-star"></div>
+                            <div class="universe-star"></div>
+                            <div class="universe-star"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <section class="stats-strip">
+                <div class="container">
+                    <div class="stats-grid">
+
+                        <div class="stat-item">
+                            <div class="stat-number" id="statCountries">26+</div>
+                            <div class="stat-label">Länder und Regionen</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-number" id="statEvents">1.300+</div>
+                            <div class="stat-label">Historische Ereignisse</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-number">5.000+</div>
+                            <div class="stat-label">Jahre Menschheitsgeschichte</div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-number">∞</div>
+                            <div class="stat-label">Geschichten zu entdecken</div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+            <section class="section">
+                <div class="container">
+
+                    <div class="section-heading">
+                        <div class="eyebrow">DAS KONZEPT</div>
+                        <h2>Geschichte neu erleben.</h2>
+                        <p>
+                            Keine gewöhnliche Zeitleiste. Ein interaktives
+                            Archiv, das Geschichte miteinander verbindet.
+                        </p>
+                    </div>
+
+                    <div class="feature-grid">
+
+                        <article class="feature-card">
+                            <div class="feature-icon">✦</div>
+                            <h3>Historische Universen</h3>
+                            <p>
+                                Jedes Land besitzt eine eigene historische
+                                Sternenkarte. Entdecke Ereignisse, Epochen
+                                und Zusammenhänge als miteinander verbundene
+                                Punkte im Universum.
+                            </p>
+                        </article>
+
+                        <article class="feature-card">
+                            <div class="feature-icon">⌛</div>
+                            <h3>Reisen durch die Zeit</h3>
+                            <p>
+                                Erkunde die Geschichte von den ersten
+                                menschlichen Siedlungen bis zur Gegenwart.
+                                Filtere nach Epochen, Jahrhunderten und
+                                historischen Ereignistypen.
+                            </p>
+                        </article>
+
+                        <article class="feature-card">
+                            <div class="feature-icon">◎</div>
+                            <h3>Geschichte verstehen</h3>
+                            <p>
+                                Erfahre nicht nur, was passiert ist,
+                                sondern auch, welche Hintergründe,
+                                Entwicklungen und langfristigen Folgen
+                                historische Ereignisse hatten.
+                            </p>
+                        </article>
+
+                    </div>
+
+                </div>
+            </section>
+
+
+            <section class="section" style="padding-top:10px">
+                <div class="container">
+
+                    <div class="section-heading">
+                        <div class="eyebrow">DEINE ENTDECKUNGSREISE</div>
+                        <h2>26 Welten. Eine gemeinsame Geschichte.</h2>
+                        <p>
+                            Wähle eine Region aus und beginne deine
+                            historische Entdeckungsreise.
+                        </p>
+                    </div>
+
+                    <div id="homeCountryPreview" class="country-grid"></div>
+
+                    <div style="text-align:center;margin-top:30px">
+                        <button class="btn btn-primary"
+                            onclick="showPage('countries')">
+                            Alle Länder und Regionen ansehen →
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+        </section>
+
+
+        <!-- =================================================
+             LÄNDERAUSWAHL
+             ================================================= -->
+
+        <section class="page" id="page-countries">
+
+            <div class="container section">
+
+                <div class="section-heading">
+                    <div class="eyebrow">DAS HISTORISCHE ARCHIV</div>
+                    <h2>Wähle dein Universum.</h2>
+                    <p>
+                        Jede Region erzählt eine eigene Geschichte.
+                        Entdecke ihre Entwicklung durch die Jahrhunderte.
+                    </p>
+                </div>
+
+                <div class="country-toolbar">
+
+                    <div class="country-search">
+                        <span class="search-symbol">⌕</span>
+                        <input type="search" id="countrySearch"
+                            placeholder="Land oder Region suchen..."
+                            oninput="filterCountries(this.value)">
+                    </div>
+
+                    <span class="country-count" id="countryCount">
+                        26 Länder und Regionen
+                    </span>
+
+                </div>
+
+                <div class="country-grid" id="countryGrid"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             UNIVERSUM EINES LANDES
+             ================================================= -->
+
+        <section class="page" id="page-universe">
+
+            <div class="container">
+
+                <div class="universe-header">
+
+                    <div class="breadcrumb">
+                        <button onclick="showPage('countries')">
+                            Alle Länder
+                        </button>
+                        <span>›</span>
+                        <span id="breadcrumbCountry">Universum</span>
+                    </div>
+
+                    <div class="universe-title-row">
+
+                        <div class="universe-country-info">
+                            <span class="universe-country-flag"
+                                id="universeFlag">🌍</span>
+
+                            <div>
+                                <h1 id="universeTitle">Historisches Universum</h1>
+                                <p id="universeSubtitle">
+                                    Entdecke die Geschichte dieser Region.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="universe-actions">
+                            <button class="btn btn-secondary btn-small"
+                                onclick="showPage('countries')">
+                                ← Länder
+                            </button>
+
+                            <button class="btn btn-primary btn-small"
+                                onclick="showPage('search')">
+                                Ereignisse suchen
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="universe-layout">
+
+                    <div class="universe-canvas-wrapper">
+
+                        <svg class="universe-canvas" id="universeCanvas"
+                            viewBox="0 0 900 600"
+                            preserveAspectRatio="xMidYMid meet"
+                            role="img"
+                            aria-label="Interaktive historische Sternenkarte">
+
+                            <defs>
+                                <radialGradient id="spaceGradient">
+                                    <stop offset="0%" stop-color="#01c7fc"
+                                        stop-opacity=".15"/>
+                                    <stop offset="100%" stop-color="#01c7fc"
+                                        stop-opacity="0"/>
+                                </radialGradient>
+
+                                <filter id="starGlow">
+                                    <feGaussianBlur stdDeviation="3"
+                                        result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+
+                            <circle cx="450" cy="300" r="280"
+                                fill="url(#spaceGradient)"/>
+
+                            <g id="universeConnections"></g>
+                            <g id="universeStars"></g>
+
+                        </svg>
+
+                    </div>
+
+
+                    <aside class="universe-sidebar">
+
+                        <div>
+
+                            <div class="sidebar-heading">
+                                Historische Epochen
+                            </div>
+
+                            <div class="epoch-list" id="epochFilters">
+
+                                <button class="epoch-button active"
+                                    data-epoch="Alle"
+                                    onclick="filterEpoch('Alle')">
+                                    <span>✦ Alle Epochen</span>
+                                    <span id="epochCountAll">0</span>
+                                </button>
+
+                                <button class="epoch-button"
+                                    data-epoch="Frühgeschichte"
+                                    onclick="filterEpoch('Frühgeschichte')">
+                                    <span><i class="epoch-dot"></i>Frühgeschichte</span>
+                                </button>
+
+                                <button class="epoch-button"
+                                    data-epoch="Antike"
+                                    onclick="filterEpoch('Antike')">
+                                    <span><i class="epoch-dot"></i>Antike</span>
+                                </button>
+
+                                <button class="epoch-button"
+                                    data-epoch="Mittelalter"
+                                    onclick="filterEpoch('Mittelalter')">
+                                    <span><i class="epoch-dot"></i>Mittelalter</span>
+                                </button>
+
+                                <button class="epoch-button"
+                                    data-epoch="Frühe Neuzeit"
+                                    onclick="filterEpoch('Frühe Neuzeit')">
+                                    <span><i class="epoch-dot"></i>Frühe Neuzeit</span>
+                                </button>
+
+                                <button class="epoch-button"
+                                    data-epoch="Neuzeit"
+                                    onclick="filterEpoch('Neuzeit')">
+                                    <span><i class="epoch-dot"></i>Neuzeit</span>
+                                </button>
+
+                                <button class="epoch-button"
+                                    data-epoch="Moderne"
+                                    onclick="filterEpoch('Moderne')">
+                                    <span><i class="epoch-dot"></i>Moderne</span>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="epoch-progress">
+
+                            <div class="sidebar-heading">
+                                Dein Fortschritt
+                            </div>
+
+                            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary)">
+                                <span>Entdeckte Ereignisse</span>
+                                <strong id="progressText">0 / 0</strong>
+                            </div>
+
+                            <div class="progress-track">
+                                <div class="progress-fill"
+                                    id="progressFill"></div>
+                            </div>
+
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             SUCHE UND ENTDECKEN
+             ================================================= -->
+
+        <section class="page" id="page-search">
+
+            <div class="container search-section">
+
+                <div class="section-heading">
+                    <div class="eyebrow">DAS GLOBALE ARCHIV</div>
+                    <h2>Was möchtest du entdecken?</h2>
+                    <p>
+                        Suche nach Ereignissen, Personen, historischen
+                        Entwicklungen und Zeiträumen.
+                    </p>
+                </div>
+
+                <div class="search-main">
+                    <span style="font-size:22px;color:var(--primary)">⌕</span>
+                    <input type="search" id="eventSearch"
+                        placeholder="Zum Beispiel: Französische Revolution, Rom, Napoleon..."
+                        oninput="searchEvents()">
+                </div>
+
+                <div class="filter-row">
+
+                    <select class="filter-select" id="searchCountry"
+                        onchange="searchEvents()">
+                        <option value="">Alle Länder und Regionen</option>
+                    </select>
+
+                    <select class="filter-select" id="searchEpoch"
+                        onchange="searchEvents()">
+                        <option value="">Alle Epochen</option>
+                        <option>Frühgeschichte</option>
+                        <option>Antike</option>
+                        <option>Mittelalter</option>
+                        <option>Frühe Neuzeit</option>
+                        <option>Neuzeit</option>
+                        <option>Moderne</option>
+                    </select>
+
+                    <select class="filter-select" id="searchCentury"
+                        onchange="searchEvents()">
+                        <option value="">Alle Jahrhunderte</option>
+                    </select>
+
+                    <select class="filter-select" id="searchCategory"
+                        onchange="searchEvents()">
+                        <option value="">Alle Ereignistypen</option>
+                        <option>Politik</option>
+                        <option>Krieg</option>
+                        <option>Revolution</option>
+                        <option>Religion</option>
+                        <option>Wirtschaft</option>
+                        <option>Kultur</option>
+                        <option>Entdeckung</option>
+                        <option>Gesellschaft</option>
+                        <option>Technologie</option>
+                        <option>Unabhängigkeit</option>
+                    </select>
+
+                </div>
+
+                <div id="searchResults" style="margin-top:30px">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⌕</div>
+                        <h3>Das Archiv wartet auf dich.</h3>
+                        <p>
+                            Gib einen Suchbegriff ein oder wähle einen
+                            Filter, um historische Ereignisse zu finden.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             FAVORITEN
+             ================================================= -->
+
+        <section class="page" id="page-favorites">
+
+            <div class="container section">
+
+                <div class="section-heading">
+                    <div class="eyebrow">DEINE SAMMLUNG</div>
+                    <h2>Deine Favoriten.</h2>
+                    <p>
+                        Hier findest du alle historischen Ereignisse,
+                        die du für später gespeichert hast.
+                    </p>
+                </div>
+
+                <div id="favoritesList"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         DETAILANSICHT
+         ===================================================== -->
+
+    <div class="detail-overlay" id="detailOverlay"
+        onclick="closeDetailOutside(event)">
+
+        <article class="detail-panel" role="dialog"
+            aria-modal="true" aria-labelledby="detailTitle">
+
+            <div class="detail-top">
+
+                <div>
+                    <div class="detail-top-label">HISTORISCHES EREIGNIS</div>
+                    <div id="detailCountry"
+                        style="font-size:11px;color:var(--text-secondary);margin-top:5px">
+                    </div>
+                </div>
+
+                <button class="icon-button" onclick="closeDetail()"
+                    aria-label="Detailansicht schließen">
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="detail-content">
+
+                <div id="detailCategory"
+                    class="eyebrow">HISTORISCHES EREIGNIS</div>
+
+                <h2 id="detailTitle"></h2>
+
+                <div class="detail-date" id="detailDate"></div>
+
+                <p class="detail-description" id="detailDescription"></p>
+
+                <div class="detail-subtopics" id="detailSubtopics"></div>
+
+                <div class="detail-significance">
+                    <h3>Historische Bedeutung</h3>
+                    <p id="detailSignificance"></p>
+                </div>
+
+            </div>
+
+            <div class="detail-footer">
+
+                <button class="btn btn-secondary btn-small"
+                    id="previousEvent" onclick="navigateEvent(-1)">
+                    ← Vorheriges
+                </button>
+
+                <button class="btn btn-secondary btn-small"
+                    id="favoriteEventButton" onclick="toggleCurrentFavorite()">
+                    ☆ Favorisieren
+                </button>
+
+                <button class="btn btn-primary btn-small"
+                    id="nextEvent" onclick="navigateEvent(1)">
+                    Nächstes →
+                </button>
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-inner">
+
+                <div class="footer-brand">
+                    HISTORY <span>UNIVERSE</span>
+                </div>
+
+                <div class="footer-copy">
+                    Ein interaktives Archiv der Weltgeschichte · © 2026
+                </div>
+
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- NOTIFICATIONS -->
+
+    <div class="toast-container" id="toastContainer"
+        aria-live="polite"></div>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT – GRUNDSTRUKTUR
+     Die historischen Datensätze folgen in Teil 2–7.
+     Die vollständige Logik folgt in Teil 8.
+     ========================================================= -->
+
+<script>
+
+/* =========================================================
+   1. ZENTRALE ANWENDUNGSDATEN
+   ========================================================= */
+
+const APP_VERSION = "1.0.0";
+const APP_NAME = "HISTORY UNIVERSE";
+
+const STORAGE_KEYS = {
+    theme: "historyUniverse_theme",
+    favorites: "historyUniverse_favorites",
+    progress: "historyUniverse_progress"
+};
+
+const EPOCHS = [
+    "Frühgeschichte",
+    "Antike",
+    "Mittelalter",
+    "Frühe Neuzeit",
+    "Neuzeit",
+    "Moderne"
+];
+
+const CATEGORIES = [
+    "Politik",
+    "Krieg",
+    "Revolution",
+    "Religion",
+    "Wirtschaft",
+    "Kultur",
+    "Entdeckung",
+    "Gesellschaft",
+    "Technologie",
+    "Unabhängigkeit"
+];
+
+
+/* =========================================================
+   2. LÄNDER- UND REGIONENVERZEICHNIS
+   ========================================================= */
+
+const countries = [
+
+    {
+        id: "fr",
+        name: "Frankreich",
+        flag: "🇫🇷",
+        type: "Staat",
+        location: "Westeuropa",
+        description: "Von den keltischen und römischen Wurzeln über das Frankenreich bis zur modernen Republik.",
+        events: 50
+    },
+
+    {
+        id: "de",
+        name: "Deutschland",
+        flag: "🇩🇪",
+        type: "Staat",
+        location: "Mitteleuropa",
+        description: "Eine Geschichte von germanischen Stämmen, dem Heiligen Römischen Reich, der Teilung und Wiedervereinigung.",
+        events: 50
+    },
+
+    {
+        id: "us",
+        name: "USA",
+        flag: "🇺🇸",
+        type: "Staat",
+        location: "Nordamerika",
+        description: "Von den indigenen Kulturen und europäischen Kolonien bis zur Entstehung einer globalen Großmacht.",
+        events: 50
+    },
+
+    {
+        id: "af",
+        name: "Afrika",
+        flag: "🌍",
+        type: "Kontinent",
+        location: "Afrika",
+        description: "Ein vielfältiger Kontinent mit zahlreichen Kulturen, Reichen, Handelsnetzwerken und eigenständigen historischen Entwicklungen.",
+        events: 50
+    },
+
+    {
+        id: "gl",
+        name: "Grönland",
+        flag: "🇬🇱",
+        type: "Autonomes Gebiet",
+        location: "Nordamerika / Königreich Dänemark",
+        description: "Die Geschichte der Inuit, der nordischen Besiedlung und der Entwicklung zur weitreichenden Selbstverwaltung.",
+        events: 50
+    },
+
+    {
+        id: "es",
+        name: "Spanien",
+        flag: "🇪🇸",
+        type: "Staat",
+        location: "Südwesteuropa",
+        description: "Von Iberern und Römern über al-Andalus und das Weltreich bis zur heutigen parlamentarischen Monarchie.",
+        events: 50
+    },
+
+    {
+        id: "it",
+        name: "Italien",
+        flag: "🇮🇹",
+        type: "Staat",
+        location: "Südeuropa",
+        description: "Von den antiken Kulturen und dem Römischen Reich über die Renaissance bis zur italienischen Einigung.",
+        events: 50
+    },
+
+    {
+        id: "ru",
+        name: "Russland",
+        flag: "🇷🇺",
+        type: "Staat",
+        location: "Osteuropa / Nordasien",
+        description: "Von den frühen Rus über das Zarenreich und die Sowjetunion bis zur Russischen Föderation.",
+        events: 50
+    },
+
+    {
+        id: "al",
+        name: "Albanien",
+        flag: "🇦🇱",
+        type: "Staat",
+        location: "Südosteuropa",
+        description: "Eine Geschichte illyrischer Kulturen, osmanischer Herrschaft, nationaler Unabhängigkeit und politischer Umbrüche.",
+        events: 50
+    },
+
+    {
+        id: "ca",
+        name: "Kanada",
+        flag: "🇨🇦",
+        type: "Staat",
+        location: "Nordamerika",
+        description: "Von den indigenen Gesellschaften über französische und britische Kolonialgeschichte bis zur heutigen Föderation.",
+        events: 50
+    },
+
+    {
+        id: "nz",
+        name: "Neuseeland",
+        flag: "🇳🇿",
+        type: "Staat",
+        location: "Ozeanien",
+        description: "Die Geschichte der Māori, der europäischen Besiedlung und der Entwicklung eines modernen Staates.",
+        events: 50
+    },
+
+    {
+        id: "jp",
+        name: "Japan",
+        flag: "🇯🇵",
+        type: "Staat",
+        location: "Ostasien",
+        description: "Von frühen Inselgesellschaften über Kaiserhöfe und Samurai bis zur modernen Industrienation.",
+        events: 50
+    },
+
+    {
+        id: "cn",
+        name: "China",
+        flag: "🇨🇳",
+        type: "Staat",
+        location: "Ostasien",
+        description: "Eine jahrtausendealte Geschichte von Dynastien, philosophischen Traditionen, technischen Innovationen und Revolutionen.",
+        events: 50
+    },
+
+    {
+        id: "bd",
+        name: "Bangladesch",
+        flag: "🇧🇩",
+        type: "Staat",
+        location: "Südasien",
+        description: "Von den alten Kulturen Bengalens über Sultanate und Kolonialherrschaft bis zur Unabhängigkeit 1971.",
+        events: 50
+    },
+
+    {
+        id: "gh",
+        name: "Ghana",
+        flag: "🇬🇭",
+        type: "Staat",
+        location: "Westafrika",
+        description: "Von frühen Handelsreichen und dem Aschanti-Reich über die britische Kolonialzeit bis zur Unabhängigkeit.",
+        events: 50
+    },
+
+    {
+        id: "ug",
+        name: "Uganda",
+        flag: "🇺🇬",
+        type: "Staat",
+        location: "Ostafrika",
+        description: "Von den Königreichen der Großen Seen über das britische Protektorat bis zur unabhängigen Republik.",
+        events: 50
+    },
+
+    {
+        id: "il",
+        name: "Israel",
+        flag: "🇮🇱",
+        type: "Staat",
+        location: "Westasien",
+        description: "Eine vielschichtige Geschichte der Region mit antiken Gesellschaften, verschiedenen Herrschaften und der Staatsgründung 1948.",
+        events: 50
+    },
+
+    {
+        id: "no",
+        name: "Norwegen",
+        flag: "🇳🇴",
+        type: "Staat",
+        location: "Nordeuropa",
+        description: "Von frühen Siedlungen und der Wikingerzeit über Personalunionen bis zur modernen norwegischen Monarchie.",
+        events: 50
+    },
+
+    {
+        id: "se",
+        name: "Schweden",
+        flag: "🇸🇪",
+        type: "Staat",
+        location: "Nordeuropa",
+        description: "Von den frühen nordischen Gesellschaften über das schwedische Großmachtzeitalter bis zum modernen Wohlfahrtsstaat.",
+        events: 50
+    },
+
+    {
+        id: "fi",
+        name: "Finnland",
+        flag: "🇫🇮",
+        type: "Staat",
+        location: "Nordeuropa",
+        description: "Von frühen finnischen Gesellschaften über schwedische und russische Herrschaft bis zur Unabhängigkeit.",
+        events: 50
+    },
+
+    {
+        id: "nl",
+        name: "Niederlande",
+        flag: "🇳🇱",
+        type: "Staat",
+        location: "Westeuropa",
+        description: "Von den mittelalterlichen Grafschaften über den Unabhängigkeitskampf bis zum Handels- und Kolonialreich.",
+        events: 50
+    },
+
+    {
+        id: "pl",
+        name: "Polen",
+        flag: "🇵🇱",
+        type: "Staat",
+        location: "Mitteleuropa",
+        description: "Von den Piasten über die polnisch-litauische Union und die Teilungen bis zur Wiederherstellung der Unabhängigkeit.",
+        events: 50
+    },
+
+    {
+        id: "tz",
+        name: "Tansania",
+        flag: "🇹🇿",
+        type: "Staat",
+        location: "Ostafrika",
+        description: "Von frühen Gesellschaften und Küstenhandelsnetzen über koloniale Herrschaft bis zur Vereinigung Tanganjikas und Sansibars.",
+        events: 50
+    },
+
+    {
+        id: "gr",
+        name: "Griechenland",
+        flag: "🇬🇷",
+        type: "Staat",
+        location: "Südosteuropa",
+        description: "Von minoischen und mykenischen Kulturen über die griechische Antike und Byzanz bis zum modernen Staat.",
+        events: 50
+    },
+
+    {
+        id: "mg",
+        name: "Madagaskar",
+        flag: "🇲🇬",
+        type: "Staat",
+        location: "Indischer Ozean",
+        description: "Eine einzigartige Inselgeschichte mit austronesischen und afrikanischen Einflüssen, Königreichen und kolonialer Vergangenheit.",
+        events: 50
+    },
+
+    {
+        id: "ak",
+        name: "Alaska",
+        flag: "❄️",
+        type: "US-Bundesstaat",
+        location: "Nordamerika / USA",
+        description: "Die Geschichte indigener Völker, der russischen Kolonialzeit, des Verkaufs an die USA und der Entwicklung zum Bundesstaat.",
+        events: 50
+    }
+
+];
+
+
+/* =========================================================
+   3. ZENTRALE EREIGNISDATENBANK
+   =========================================================
+
+   Die Länderereignisse werden in den folgenden Teilen
+   direkt in diese gemeinsame Datenbank eingetragen.
+
+   Einheitliche Datenstruktur:
+   {
+       id,
+       title,
+       date,
+       epoch,
+       category,
+       description,
+       subtopics,
+       significance
+   }
+
+   ========================================================= */
+
+const universes = {    /* =====================================================
+       FRANKREICH – 50 HISTORISCHE EREIGNISSE
+       ===================================================== */
+
+    fr: [
+        ["fr-001","Erste menschliche Besiedlung","ca. 1.200.000 v. Chr.","Frühgeschichte","Gesellschaft","Frühe Menschen hinterließen in Südfrankreich Spuren ihrer Anwesenheit. Fundplätze wie die Grotte du Vallonnet belegen eine sehr frühe Besiedlung Europas."],
+        ["fr-002","Höhlenkunst von Chauvet","ca. 36.000 v. Chr.","Frühgeschichte","Kultur","In der Chauvet-Höhle entstanden außergewöhnliche Tierdarstellungen. Sie gehören zu den ältesten bekannten Beispielen europäischer Höhlenkunst und zeigen die künstlerischen Fähigkeiten früher Menschen."],
+        ["fr-003","Höhlenmalereien von Lascaux","ca. 17.000 v. Chr.","Frühgeschichte","Kultur","Die Höhle von Lascaux enthält eindrucksvolle Darstellungen von Tieren und Zeichen. Die Bilder geben Einblicke in das Weltbild, die Kunst und die Lebensweise jungpaläolithischer Gemeinschaften."],
+        ["fr-004","Beginn der Jungsteinzeit","ca. 6000 v. Chr.","Frühgeschichte","Gesellschaft","Landwirtschaft und Viehzucht verbreiteten sich im Gebiet des heutigen Frankreich. Sesshafte Siedlungen, neue Werkzeuge und veränderte Ernährungsweisen prägten zunehmend den Alltag."],
+        ["fr-005","Megalithische Kulturen","ca. 4500–2000 v. Chr.","Frühgeschichte","Kultur","In der Bretagne entstanden monumentale Steinsetzungen und Grabanlagen. Die Anlagen von Carnac verdeutlichen die organisatorischen und religiösen Fähigkeiten früher Gemeinschaften."],
+        ["fr-006","Bronzezeitliche Handelsnetze","ca. 2200–800 v. Chr.","Frühgeschichte","Wirtschaft","Das Gebiet des heutigen Frankreich wurde in weitreichende Handelsverbindungen eingebunden. Metall, Rohstoffe und handwerkliche Kenntnisse verbreiteten sich zwischen unterschiedlichen Gemeinschaften."],
+        ["fr-007","Keltische Besiedlung Galliens","ca. 800–500 v. Chr.","Antike","Gesellschaft","Keltischsprachige Gemeinschaften entwickelten in Gallien vielfältige Gesellschaften. Regionale Stammesverbände, befestigte Siedlungen und Handelsplätze prägten das Gebiet lange vor der römischen Eroberung."],
+        ["fr-008","Aufstieg des Oppidums Bibracte","ca. 200 v. Chr.","Antike","Wirtschaft","Bibracte entwickelte sich zu einem bedeutenden befestigten Zentrum der Häduer. Handwerk, Handel und politische Organisation zeigen die Komplexität der spätkeltischen Gesellschaft."],
+        ["fr-009","Römische Eroberung Südgalliens","125–121 v. Chr.","Antike","Krieg","Rom unterwarf große Teile Südgalliens und richtete die Provinz Gallia Narbonensis ein. Dadurch entstanden dauerhafte politische, wirtschaftliche und kulturelle Verbindungen zum Mittelmeerraum."],
+        ["fr-010","Caesars Gallischer Krieg","58–51 v. Chr.","Antike","Krieg","Julius Caesar führte mehrere Feldzüge gegen die gallischen Gemeinschaften. Die Eroberung veränderte die politische Ordnung Galliens grundlegend und brachte das Gebiet unter römische Herrschaft."],
+        ["fr-011","Schlacht von Alesia","52 v. Chr.","Antike","Krieg","Caesars Truppen besiegten die von Vercingetorix geführte gallische Koalition bei Alesia. Die Niederlage markierte einen entscheidenden Wendepunkt im römischen Eroberungskrieg."],
+        ["fr-012","Gallien wird Teil des Römischen Reiches","51 v. Chr. – 1. Jahrhundert n. Chr.","Antike","Politik","Die römische Verwaltung, Straßen, Städte und Rechtsordnungen veränderten das Leben in Gallien. Gleichzeitig blieben regionale Traditionen erhalten und verbanden sich mit römischen Einflüssen."],
+        ["fr-013","Gründung und Ausbau von Lugdunum","43 v. Chr.","Antike","Wirtschaft","Die römische Siedlung Lugdunum, das heutige Lyon, entwickelte sich zu einem wichtigen Verwaltungs- und Handelszentrum. Ihre Lage machte sie zu einem bedeutenden Knotenpunkt Galliens."],
+        ["fr-014","Ausbreitung des Christentums","2.–4. Jahrhundert","Antike","Religion","Christliche Gemeinden entstanden unter anderem in Lyon und anderen römischen Städten. Die neue Religion verbreitete sich schrittweise und veränderte langfristig religiöse und gesellschaftliche Strukturen."],
+        ["fr-015","Schlacht auf den Katalaunischen Feldern","451","Antike","Krieg","Römische und verbündete Truppen stellten sich unter anderem den Hunnen Attilas. Die Schlacht gehört zu den wichtigen militärischen Auseinandersetzungen der späten römischen Herrschaft in Gallien."],
+        ["fr-016","Ende der weströmischen Herrschaft","476","Mittelalter","Politik","Mit dem Ende des Weströmischen Reiches veränderten sich die Machtverhältnisse in Gallien. Germanische Herrschaftsgebiete gewannen an Bedeutung und bildeten die Grundlage neuer politischer Ordnungen."],
+        ["fr-017","Aufstieg der Franken","5. Jahrhundert","Mittelalter","Politik","Die Franken erweiterten unter verschiedenen Herrschern ihren Einfluss in Gallien. Ihre politische und militärische Organisation trug wesentlich zur Entstehung des späteren Frankenreiches bei."],
+        ["fr-018","Taufe Chlodwigs","ca. 496","Mittelalter","Religion","Der fränkische König Chlodwig nahm das katholische Christentum an. Das Ereignis stärkte seine Beziehungen zu den gallorömischen Bischöfen und beeinflusste die religiöse Entwicklung Westeuropas."],
+        ["fr-019","Aufstieg der Merowinger","6. Jahrhundert","Mittelalter","Politik","Die Merowinger herrschten über ein weitreichendes Frankenreich. Teilungen zwischen Herrschern und regionale Machtkämpfe prägten die politische Entwicklung, während das Christentum weiter an Bedeutung gewann."],
+        ["fr-020","Schlacht von Tours und Poitiers","732","Mittelalter","Krieg","Der fränkische Hausmeier Karl Martell besiegte ein Heer aus al-Andalus. Die Auseinandersetzung war Teil der fränkisch-muslimischen Konflikte und wurde später häufig politisch überhöht dargestellt."],
+        ["fr-021","Karl der Große wird König","768","Mittelalter","Politik","Karl übernahm nach dem Tod seines Vaters Pippin des Jüngeren die Herrschaft über das Frankenreich. Seine Feldzüge und Reformen vergrößerten den politischen Einfluss der Karolinger erheblich."],
+        ["fr-022","Kaiserkrönung Karls des Großen","800","Mittelalter","Politik","Papst Leo III. krönte Karl in Rom zum Kaiser. Die Krönung verband fränkische Herrschaft mit römischen und christlichen Traditionen und beeinflusste das europäische Kaisertum nachhaltig."],
+        ["fr-023","Vertrag von Verdun","843","Mittelalter","Politik","Die Enkel Karls des Großen teilten das Frankenreich in drei Herrschaftsgebiete. Aus dieser Teilung entwickelten sich langfristig unterschiedliche politische Räume, darunter Vorläufer Frankreichs und Deutschlands."],
+        ["fr-024","Beginn der Kapetingerherrschaft","987","Mittelalter","Politik","Hugo Capet wurde zum König der Westfranken gewählt. Seine Dynastie begründete eine lange Herrschaftstradition, während die königliche Kontrolle zunächst auf ein vergleichsweise kleines Gebiet begrenzt blieb."],
+        ["fr-025","Normannische Besiedlung der Normandie","911","Mittelalter","Gesellschaft","Der Vertrag von Saint-Clair-sur-Epte ermöglichte dem Wikingerführer Rollo eine Herrschaft in der Normandie. Daraus entstand ein neues Herzogtum mit nordischen und fränkischen Einflüssen."],
+        ["fr-026","Beginn des Hundertjährigen Krieges","1337","Mittelalter","Krieg","Der Konflikt zwischen England und Frankreich entstand aus dynastischen Ansprüchen und territorialen Streitigkeiten. Über Generationen veränderte er Militärwesen, Wirtschaft und politische Identität beider Königreiche."],
+        ["fr-027","Schlacht von Crécy","1346","Mittelalter","Krieg","Englische Truppen errangen einen bedeutenden Sieg über das französische Ritterheer. Die Schlacht verdeutlichte die wachsende Bedeutung von Fernwaffen und veränderten militärischen Taktiken."],
+        ["fr-028","Schwarzer Tod in Frankreich","1347–1352","Mittelalter","Gesellschaft","Die Pest erreichte Frankreich und verursachte massive Bevölkerungsverluste. Arbeitskräftemangel, soziale Spannungen und wirtschaftliche Veränderungen prägten die Gesellschaft über viele Jahrzehnte."],
+        ["fr-029","Jeanne d’Arc und die Befreiung von Orléans","1429","Mittelalter","Krieg","Jeanne d’Arc unterstützte die französischen Truppen bei der Befreiung von Orléans. Ihr Auftreten stärkte die Anhänger Karls VII. und wurde später zu einem wichtigen Bestandteil französischer Erinnerungskultur."],
+        ["fr-030","Ende des Hundertjährigen Krieges","1453","Mittelalter","Krieg","Nach der Niederlage Englands bei Castillon verlor es fast alle kontinentalen Besitzungen in Frankreich. Die französische Monarchie konnte ihre territoriale und politische Stellung deutlich festigen."],
+        ["fr-031","Beginn der Renaissance in Frankreich","15.–16. Jahrhundert","Frühe Neuzeit","Kultur","Italienische Kunst, Architektur und humanistische Ideen beeinflussten den französischen Hof. Künstler, Gelehrte und Baumeister trugen zur kulturellen Erneuerung des Landes bei."],
+        ["fr-032","Religionskriege in Frankreich","1562–1598","Frühe Neuzeit","Religion","Katholiken und protestantische Hugenotten kämpften um religiösen und politischen Einfluss. Die Konflikte verursachten große Zerstörungen und stellten die Autorität der Monarchie infrage."],
+        ["fr-033","Massaker der Bartholomäusnacht","1572","Frühe Neuzeit","Religion","In Paris und weiteren Städten wurden zahlreiche Hugenotten ermordet. Das Massaker verschärfte die Religionskriege und steht bis heute für die Gewalt konfessioneller Auseinandersetzungen."],
+        ["fr-034","Edikt von Nantes","1598","Frühe Neuzeit","Religion","König Heinrich IV. gewährte den Hugenotten begrenzte Religionsfreiheit und bestimmte politische Rechte. Das Edikt sollte den Religionskrieg beenden und die Stabilität des Königreichs fördern."],
+        ["fr-035","Herrschaft Ludwigs XIV.","1643–1715","Frühe Neuzeit","Politik","Ludwig XIV. stärkte die königliche Zentralgewalt und machte Versailles zum Zentrum des Hofes. Seine Kriege und Reformen beeinflussten die europäische Machtordnung und belasteten die Staatsfinanzen."],
+        ["fr-036","Widerruf des Edikts von Nantes","1685","Frühe Neuzeit","Religion","Ludwig XIV. beendete die rechtliche Sonderstellung der Hugenotten. Viele Protestanten flohen ins Ausland, wodurch Frankreich religiöse Minderheiten und wirtschaftlich wichtige Fachkräfte verlor."],
+        ["fr-037","Französische Beteiligung am Amerikanischen Unabhängigkeitskrieg","1778–1783","Neuzeit","Krieg","Frankreich unterstützte die amerikanischen Kolonien gegen Großbritannien mit Geld, Truppen und Flotte. Der Krieg schwächte die Staatsfinanzen und verbreitete Ideen politischer Selbstbestimmung."],
+        ["fr-038","Einberufung der Generalstände","5. Mai 1789","Neuzeit","Politik","Ludwig XVI. berief die Generalstände angesichts einer schweren Finanz- und Staatskrise ein. Die Auseinandersetzung um politische Mitsprache entwickelte sich zum Ausgangspunkt der Revolution."],
+        ["fr-039","Sturm auf die Bastille","14. Juli 1789","Neuzeit","Revolution","Pariser Bürger eroberten die Bastille, die als Symbol königlicher Willkür galt. Das Ereignis wurde zum Symbol des revolutionären Aufstands und wird bis heute als französischer Nationalfeiertag erinnert."],
+        ["fr-040","Erklärung der Menschen- und Bürgerrechte","26. August 1789","Neuzeit","Revolution","Die Nationalversammlung verabschiedete grundlegende Rechte wie Freiheit und Gleichheit vor dem Gesetz. Das Dokument beeinflusste die Entwicklung moderner Verfassungen und politischer Bewegungen weltweit."],
+        ["fr-041","Abschaffung der Monarchie","21. September 1792","Neuzeit","Revolution","Der Nationalkonvent erklärte die Monarchie für beendet und begründete die Erste Französische Republik. Damit wurde ein grundlegender politischer Bruch mit der traditionellen Königsherrschaft vollzogen."],
+        ["fr-042","Hinrichtung Ludwigs XVI.","21. Januar 1793","Neuzeit","Revolution","Der ehemalige König wurde nach einem Prozess hingerichtet. Die Entscheidung verschärfte den Konflikt mit europäischen Monarchien und radikalisierte die innenpolitischen Auseinandersetzungen."],
+        ["fr-043","Die Terrorherrschaft","1793–1794","Neuzeit","Politik","Unter dem Wohlfahrtsausschuss wurden zahlreiche Menschen als vermeintliche Gegner der Revolution verfolgt und hingerichtet. Die Phase zeigt die Eskalation revolutionärer Gewalt und Machtkämpfe."],
+        ["fr-044","Staatsstreich des 18. Brumaire","9. November 1799","Neuzeit","Politik","Napoleon Bonaparte beendete mit einem Staatsstreich das Direktorium. Das Konsulat schuf eine neue Herrschaftsordnung, in der Napoleon rasch die entscheidende politische Macht übernahm."],
+        ["fr-045","Krönung Napoleons zum Kaiser","2. Dezember 1804","Neuzeit","Politik","Napoleon ließ sich in Notre-Dame zum Kaiser der Franzosen krönen. Das neue Kaisertum verband revolutionäre Verwaltungsreformen mit monarchischen Herrschaftsformen und veränderte Europa nachhaltig."],
+        ["fr-046","Schlacht von Waterloo","18. Juni 1815","Neuzeit","Krieg","Napoleon wurde von britischen und preußischen Truppen endgültig besiegt. Seine Niederlage beendete die Herrschaft der Hundert Tage und führte zur Neuordnung Europas."],
+        ["fr-047","Julirevolution","27.–29. Juli 1830","Neuzeit","Revolution","Aufstände in Paris stürzten König Karl X. Die Julimonarchie unter Louis-Philippe entstand und zeigte, dass liberale und bürgerliche Bewegungen die französische Politik weiterhin entscheidend beeinflussten."],
+        ["fr-048","Revolution von 1848 und Zweite Republik","1848","Neuzeit","Revolution","Eine Revolution beendete die Julimonarchie und führte zur Zweiten Republik. Allgemeines Männerwahlrecht wurde eingeführt, doch soziale Konflikte und politische Spannungen blieben bestehen."],
+        ["fr-049","Gründung der Dritten Republik","1870–1875","Neuzeit","Politik","Nach der Niederlage gegen Preußen und dem Sturz Napoleons III. entstand eine neue Republik. Ihre Institutionen prägten Frankreich bis zur deutschen Besetzung im Zweiten Weltkrieg."],
+        ["fr-050","Frankreich im 21. Jahrhundert","2000–2026","Moderne","Politik","Frankreich entwickelte sich als Republik und Gründungsmitglied der Europäischen Union weiter. Debatten über Migration, soziale Ungleichheit, Sicherheit, Klimaschutz und Europas Zukunft prägen die jüngere Geschichte." ]
+    ].map(([id,title,date,epoch,category,context]) => ({
+        id,title,date,epoch,category,
+        description: `${context} Das Ereignis muss im Zusammenhang mit den politischen, gesellschaftlichen und wirtschaftlichen Entwicklungen seiner Zeit betrachtet werden. Es verdeutlicht, wie historische Veränderungen das Gebiet des heutigen Frankreich und seine Beziehungen zu anderen Regionen Europas beeinflussten.`,
+        subtopics: [
+            {
+                title: "Historischer Hintergrund",
+                text: `${context} Die damaligen Machtverhältnisse, gesellschaftlichen Strukturen und Interessen verschiedener Gruppen bildeten den Rahmen dieses Ereignisses.`
+            },
+            {
+                title: "Entwicklung und Folgen",
+                text: `Die Auswirkungen reichten über den unmittelbaren Zeitpunkt hinaus. Institutionen, Lebensbedingungen und die politische Ordnung Frankreichs wurden dadurch beeinflusst oder langfristig verändert.`
+            }
+        ],
+        significance: `Das Ereignis ist wichtig, weil es einen bedeutenden Abschnitt der französischen Geschichte sichtbar macht. Es hilft, die langfristige Entwicklung von Staat, Gesellschaft und Kultur sowie Frankreichs Rolle in Europa zu verstehen.`
+    })),
+
+    /* =====================================================
+       DEUTSCHLAND – 50 HISTORISCHE EREIGNISSE
+       ===================================================== */
+
+    de: [
+        ["de-001","Frühe menschliche Besiedlung","ca. 600.000 v. Chr.","Frühgeschichte","Gesellschaft","Funde wie der Unterkiefer von Mauer belegen eine sehr frühe Anwesenheit menschlicher Vorfahren im Gebiet des heutigen Deutschland. Sie ermöglichen Einblicke in die Evolution und Lebensweise früher Menschen."],
+        ["de-002","Neandertaler im Neandertal","ca. 400.000–40.000 v. Chr.","Frühgeschichte","Gesellschaft","Neandertaler lebten über lange Zeiträume in Mitteleuropa. Ihre Werkzeuge, Jagdstrategien und kulturellen Fähigkeiten zeigen, dass sie komplexe Gemeinschaften bildeten und mit modernen Menschen in Kontakt kamen."],
+        ["de-003","Löwenmensch aus dem Hohlenstein-Stadel","ca. 40.000 v. Chr.","Frühgeschichte","Kultur","Die aus Mammutelfenbein gefertigte Figur gehört zu den ältesten bekannten figürlichen Kunstwerken der Menschheit. Sie zeigt die außergewöhnliche Symbol- und Vorstellungskraft eiszeitlicher Menschen."],
+        ["de-004","Beginn der Landwirtschaft","ca. 5500 v. Chr.","Frühgeschichte","Gesellschaft","Mit der Ausbreitung der Bandkeramischen Kultur entstanden die ersten größeren bäuerlichen Siedlungen. Ackerbau, Viehzucht und neue Formen des Zusammenlebens veränderten die Landschaft Mitteleuropas."],
+        ["de-005","Megalithische Monumente Norddeutschlands","ca. 3500–2800 v. Chr.","Frühgeschichte","Kultur","Großsteingräber entstanden als gemeinschaftliche Bestattungsanlagen. Ihr Bau erforderte Planung und Zusammenarbeit und verweist auf religiöse Vorstellungen und soziale Organisation jungsteinzeitlicher Gesellschaften."],
+        ["de-006","Himmelsscheibe von Nebra","ca. 1800–1600 v. Chr.","Frühgeschichte","Kultur","Die Bronzescheibe zeigt astronomische Symbole und gilt als bedeutender Fund der Bronzezeit. Sie dokumentiert astronomisches Wissen und weitreichende Austauschbeziehungen im damaligen Mitteleuropa."],
+        ["de-007","Keltische Kulturen in Mitteleuropa","ca. 800–50 v. Chr.","Antike","Gesellschaft","In Süddeutschland entstanden keltische Siedlungen, Befestigungen und Handelszentren. Die Heuneburg und andere Fundorte belegen Kontakte zum Mittelmeerraum und eine differenzierte soziale Ordnung."],
+        ["de-008","Römische Expansion an den Rhein","58–50 v. Chr.","Antike","Krieg","Die Feldzüge Caesars und spätere römische Unternehmungen veränderten die Beziehungen zwischen Rom und den germanischen Gemeinschaften. Der Rhein entwickelte sich zu einer wichtigen Grenze römischer Herrschaft."],
+        ["de-009","Schlacht im Teutoburger Wald","9 n. Chr.","Antike","Krieg","Germanische Verbände unter Arminius besiegten drei römische Legionen. Die Niederlage stoppte die dauerhafte römische Expansion östlich des Rheins und beeinflusste die Grenzpolitik des Imperiums."],
+        ["de-010","Entstehung des Limes","2. Jahrhundert","Antike","Politik","Das Römische Reich errichtete Grenzanlagen zwischen Rhein und Donau. Der Limes diente der Kontrolle von Handel und Bewegung und wurde zu einem bedeutenden Bestandteil der römischen Grenzorganisation."],
+        ["de-011","Ausbreitung des Christentums","3.–5. Jahrhundert","Antike","Religion","Christliche Gemeinden entstanden vor allem in den römischen Städten am Rhein und an der Donau. Die Religion verbreitete sich schrittweise und beeinflusste langfristig die Kultur Mitteleuropas."],
+        ["de-012","Völkerwanderungszeit","375–568","Antike","Gesellschaft","Wanderungsbewegungen verschiedener Gruppen veränderten die politische Landkarte Europas. Im Gebiet des heutigen Deutschland entstanden neue Herrschaftsgebiete, während die weströmische Ordnung zerfiel."],
+        ["de-013","Entstehung des Frankenreiches","5.–6. Jahrhundert","Mittelalter","Politik","Die Franken errichteten unter den Merowingern ein bedeutendes Reich. Es umfasste große Teile des heutigen Frankreich und Deutschlands und bildete eine Grundlage späterer europäischer Herrschaftsordnungen."],
+        ["de-014","Karls des Großen Herrschaft","768–814","Mittelalter","Politik","Karl weitete das Frankenreich durch Feldzüge aus und förderte Verwaltung, Bildung und kirchliche Organisation. Seine Herrschaft verband große Teile Westeuropas unter einer gemeinsamen politischen Ordnung."],
+        ["de-015","Teilung des Frankenreiches in Verdun","843","Mittelalter","Politik","Der Vertrag von Verdun teilte das Reich unter den Enkeln Karls des Großen. Das ostfränkische Reich entwickelte sich zu einem wichtigen Vorläufer des späteren deutschen Königreichs."],
+        ["de-016","Entstehung des Ostfrankenreiches","9. Jahrhundert","Mittelalter","Politik","Unter ostfränkischen Herrschern entwickelte sich eine eigenständige politische Ordnung. Regionale Herzogtümer und königliche Macht bildeten wichtige Grundlagen des späteren Heiligen Römischen Reiches."],
+        ["de-017","Otto I. wird König","936","Mittelalter","Politik","Otto I. wurde in Aachen zum ostfränkischen König gekrönt. Er stärkte die königliche Herrschaft und beeinflusste die Beziehungen zwischen weltlicher Macht und Kirche nachhaltig."],
+        ["de-018","Kaiserkrönung Ottos I.","962","Mittelalter","Politik","Papst Johannes XII. krönte Otto I. in Rom zum Kaiser. Dieses Ereignis gilt traditionell als Beginn des später sogenannten Heiligen Römischen Reiches und prägte die europäische Politik über Jahrhunderte."],
+        ["de-019","Investiturstreit","1075–1122","Mittelalter","Religion","Kaiser und Papst stritten darüber, wer Bischöfe einsetzen durfte. Der Konflikt schwächte die zentrale Herrschaft und verdeutlichte die eigenständige politische Bedeutung der Kirche."],
+        ["de-020","Wormser Konkordat","1122","Mittelalter","Politik","Kaiser Heinrich V. und Papst Calixt II. einigten sich auf eine Regelung des Investiturstreits. Die Vereinbarung trennte geistliche und weltliche Aspekte der Bischofseinsetzung stärker voneinander."],
+        ["de-021","Ostsiedlung im Mittelalter","12.–14. Jahrhundert","Mittelalter","Gesellschaft","Menschen aus westlichen und mittleren Regionen Europas wanderten in Gebiete östlich der Elbe. Neue Städte, Dörfer und Handelsverbindungen entstanden, während sich Siedlungsstrukturen und Machtverhältnisse veränderten."],
+        ["de-022","Gründung der Hanse","13. Jahrhundert","Mittelalter","Wirtschaft","Kaufleute und Städte schlossen sich zu einem weitreichenden Handelsnetz zusammen. Die Hanse verband Nord- und Ostsee und stärkte die wirtschaftliche Bedeutung vieler norddeutscher Städte."],
+        ["de-023","Goldene Bulle","1356","Mittelalter","Politik","Kaiser Karl IV. regelte die Wahl des römisch-deutschen Königs durch sieben Kurfürsten. Das Gesetzeswerk prägte die Verfassungsordnung des Reiches über Jahrhunderte."],
+        ["de-024","Pest in Mitteleuropa","1348–1351","Mittelalter","Gesellschaft","Die Pest verursachte enorme Bevölkerungsverluste in zahlreichen deutschen Städten und Dörfern. Arbeitskräftemangel, religiöse Spannungen und wirtschaftliche Veränderungen prägten die folgenden Generationen."],
+        ["de-025","Gutenbergs Buchdruck","ca. 1450","Frühe Neuzeit","Technologie","Johannes Gutenberg entwickelte in Mainz ein Verfahren des Buchdrucks mit beweglichen Metalllettern. Die neue Technik beschleunigte die Verbreitung von Wissen und veränderte Bildung, Wissenschaft und Religion."],
+        ["de-026","Beginn der Reformation","1517","Frühe Neuzeit","Religion","Martin Luther veröffentlichte seine Kritik am Ablasshandel. Die daraus entstehende Reformationsbewegung veränderte die westliche Christenheit und führte zu tiefgreifenden politischen und gesellschaftlichen Konflikten."],
+        ["de-027","Reichstag zu Worms","1521","Frühe Neuzeit","Religion","Luther verteidigte seine Schriften vor Kaiser Karl V. und weigerte sich, sie zu widerrufen. Der Konflikt verschärfte die religiöse Spaltung und beeinflusste die weitere Entwicklung der Reformation."],
+        ["de-028","Bauernkrieg","1524–1525","Frühe Neuzeit","Revolution","Bauern und andere Gruppen erhoben sich gegen Abgaben, Leibeigenschaft und politische Unterdrückung. Der Aufstand wurde niedergeschlagen und führte zu schweren Verlusten in zahlreichen Regionen."],
+        ["de-029","Augsburger Religionsfrieden","1555","Frühe Neuzeit","Religion","Der Reichstag erkannte den Katholizismus und das Luthertum als zulässige Konfessionen im Reich an. Die Regelung schuf einen begrenzten Ausgleich, ließ jedoch viele religiöse Konflikte ungelöst."],
+        ["de-030","Dreißigjähriger Krieg","1618–1648","Frühe Neuzeit","Krieg","Der Krieg begann als Konflikt im Heiligen Römischen Reich und weitete sich zu einem europäischen Machtkampf aus. Große Teile Mitteleuropas erlitten Verwüstungen und erhebliche Bevölkerungsverluste."],
+        ["de-031","Westfälischer Frieden","1648","Frühe Neuzeit","Politik","Die Friedensverträge von Münster und Osnabrück beendeten den Dreißigjährigen Krieg. Sie regelten territoriale und konfessionelle Fragen neu und stärkten die Eigenständigkeit vieler Reichsstände."],
+        ["de-032","Preußische Königskrönung","18. Januar 1701","Frühe Neuzeit","Politik","Friedrich III. von Brandenburg krönte sich in Königsberg zu Friedrich I. in Preußen. Das neue Königreich entwickelte sich später zu einer führenden Macht in Mitteleuropa."],
+        ["de-033","Siebenjähriger Krieg","1756–1763","Frühe Neuzeit","Krieg","Preußen kämpfte unter Friedrich II. gegen eine Koalition europäischer Mächte. Trotz schwerer Verluste behauptete sich der Staat und festigte seinen Rang als europäische Großmacht."],
+        ["de-034","Beginn der deutschen Industrialisierung","ca. 1830–1850","Neuzeit","Wirtschaft","Eisenbahnen, Maschinenbau und Textilproduktion veränderten die Wirtschaft der deutschen Staaten. Neue Fabriken und Verkehrswege beschleunigten die Urbanisierung und veränderten die Arbeitswelt."],
+        ["de-035","Hambacher Fest","27. Mai 1832","Neuzeit","Politik","Tausende Menschen versammelten sich auf dem Hambacher Schloss und forderten nationale Einheit, politische Freiheit und Bürgerrechte. Das Treffen wurde zu einem Symbol der deutschen Demokratiebewegung."],
+        ["de-036","Revolution von 1848","1848–1849","Neuzeit","Revolution","Liberale und nationale Bewegungen forderten Verfassungen, Grundrechte und einen geeinten deutschen Staat. Die Revolution scheiterte politisch, beeinflusste aber die weitere deutsche Verfassungsgeschichte."],
+        ["de-037","Frankfurter Nationalversammlung","1848–1849","Neuzeit","Politik","Das erste gesamtdeutsche Parlament tagte in der Frankfurter Paulskirche und erarbeitete eine Verfassung. Der Versuch einer parlamentarischen Einigung scheiterte am Widerstand wichtiger Fürsten."],
+        ["de-038","Gründung des Deutschen Kaiserreiches","18. Januar 1871","Neuzeit","Politik","Nach dem Deutsch-Französischen Krieg wurde Wilhelm I. in Versailles zum Deutschen Kaiser proklamiert. Die Reichsgründung vereinte zahlreiche deutsche Staaten unter preußischer Führung."],
+        ["de-039","Sozialistengesetze","1878–1890","Neuzeit","Politik","Reichskanzler Bismarck ließ sozialistische Organisationen und Publikationen unterdrücken. Gleichzeitig wurden Sozialversicherungen eingeführt, wodurch sich die deutsche Sozialpolitik grundlegend veränderte."],
+        ["de-040","Beginn des Ersten Weltkriegs","1914","Neuzeit","Krieg","Das Deutsche Kaiserreich beteiligte sich am europäischen Krieg nach der Julikrise. Der Konflikt führte zu Millionen Opfern, wirtschaftlicher Erschöpfung und schließlich zum Zusammenbruch der Monarchie."],
+        ["de-041","Novemberrevolution","1918","Neuzeit","Revolution","Aufstände von Matrosen, Arbeitern und Soldaten führten zum Ende der Monarchie. Am 9. November wurde die Republik ausgerufen und eine neue demokratische Staatsordnung begann."],
+        ["de-042","Weimarer Republik","1919–1933","Neuzeit","Politik","Die erste parlamentarische Demokratie Deutschlands entstand unter schwierigen Bedingungen. Inflation, politische Gewalt, Weltwirtschaftskrise und gesellschaftliche Konflikte belasteten die Republik."],
+        ["de-043","Vertrag von Versailles","28. Juni 1919","Neuzeit","Politik","Der Friedensvertrag legte Deutschland territoriale Verluste, Abrüstung und Reparationspflichten auf. Seine Folgen wurden innenpolitisch stark diskutiert und beeinflussten die instabile Nachkriegsordnung."],
+        ["de-044","Weltwirtschaftskrise in Deutschland","1929–1932","Neuzeit","Wirtschaft","Der internationale Börsenkrach führte zu Arbeitslosigkeit, Firmenzusammenbrüchen und sozialer Not. Die Krise schwächte das Vertrauen in die demokratischen Institutionen und stärkte extremistische Parteien."],
+        ["de-045","Nationalsozialistische Machtübernahme","30. Januar 1933","Moderne","Politik","Adolf Hitler wurde zum Reichskanzler ernannt. Die Nationalsozialisten zerstörten anschließend die Demokratie, errichteten eine Diktatur und begannen mit systematischer Verfolgung politischer und gesellschaftlicher Gegner."],
+        ["de-046","Holocaust und Zweiter Weltkrieg","1939–1945","Moderne","Krieg","Das nationalsozialistische Deutschland führte einen Vernichtungskrieg und organisierte den Holocaust, bei dem sechs Millionen europäische Jüdinnen und Juden ermordet wurden. Millionen weitere Menschen wurden verfolgt und getötet."],
+        ["de-047","Kapitulation und Ende des NS-Regimes","8. Mai 1945","Moderne","Politik","Die bedingungslose Kapitulation beendete den Zweiten Weltkrieg in Europa. Deutschland wurde von den Alliierten besetzt und musste sich mit den Verbrechen des Nationalsozialismus auseinandersetzen."],
+        ["de-048","Gründung von BRD und DDR","1949","Moderne","Politik","Aus den Besatzungszonen entstanden zwei deutsche Staaten mit unterschiedlichen politischen und wirtschaftlichen Systemen. Die Teilung wurde zum zentralen Bestandteil des Kalten Krieges in Europa."],
+        ["de-049","Fall der Berliner Mauer","9. November 1989","Moderne","Politik","Die Öffnung der Berliner Grenzübergänge nach friedlichen Protesten wurde zum Symbol des Endes der deutschen Teilung. Sie beschleunigte die politischen Veränderungen in Osteuropa und führte zur Wiedervereinigung."],
+        ["de-050","Deutsche Wiedervereinigung","3. Oktober 1990","Moderne","Politik","Die DDR trat der Bundesrepublik Deutschland bei und die staatliche Teilung endete. Die Wiedervereinigung veränderte Europa und brachte langfristige wirtschaftliche, gesellschaftliche und politische Herausforderungen mit sich."]
+    ].map(([id,title,date,epoch,category,context]) => ({
+        id,title,date,epoch,category,
+        description: `${context} Die Entwicklung muss im Zusammenhang mit den regionalen Machtverhältnissen, den gesellschaftlichen Interessen und den wirtschaftlichen Bedingungen der jeweiligen Zeit verstanden werden. Sie prägte die Geschichte des Gebiets des heutigen Deutschlands nachhaltig.`,
+        subtopics: [
+            {
+                title: "Hintergründe und Akteure",
+                text: `${context} Unterschiedliche politische Gruppen, gesellschaftliche Kräfte und wirtschaftliche Interessen beeinflussten den Verlauf. Die damaligen Bedingungen erklären, weshalb das Ereignis diese Form annahm.`
+            },
+            {
+                title: "Historische Auswirkungen",
+                text: `Die Folgen reichten über den unmittelbaren Zeitraum hinaus. Sie beeinflussten die politische Ordnung, das gesellschaftliche Leben und die Beziehungen zu anderen europäischen Regionen.`
+            }
+        ],
+        significance: `Das Ereignis gehört zu den wichtigen Stationen der deutschen Geschichte. Es hilft, die Entstehung und Veränderung politischer Institutionen, gesellschaftlicher Strukturen und der deutschen Rolle in Europa einzuordnen.`
+    })),
+
+    /* =====================================================
+       USA – 50 HISTORISCHE EREIGNISSE
+       ===================================================== */
+
+    us: [
+        ["us-001","Früheste menschliche Besiedlung Nordamerikas","vor mindestens 15.000 Jahren","Frühgeschichte","Gesellschaft","Archäologische Funde belegen eine sehr frühe Besiedlung Nordamerikas. Wann und auf welchen Wegen die ersten Menschen eintrafen, wird wissenschaftlich weiterhin untersucht und differenziert diskutiert."],
+        ["us-002","Entwicklung früher indigener Kulturen","ca. 8000–1000 v. Chr.","Frühgeschichte","Gesellschaft","In verschiedenen Regionen Nordamerikas entwickelten sich unterschiedliche Lebensweisen. Jagd, Sammeln, Fischerei und später Landwirtschaft bildeten die Grundlage vielfältiger indigener Gesellschaften."],
+        ["us-003","Landwirtschaftliche Entwicklungen in Nordamerika","ca. 2000 v. Chr. – 1000 n. Chr.","Frühgeschichte","Wirtschaft","Der Anbau von Mais, Bohnen und Kürbis verbreitete sich in verschiedenen Regionen. Landwirtschaft ermöglichte neue Siedlungsformen und unterstützte das Wachstum komplexer Gemeinschaften."],
+        ["us-004","Kulturen des Mississippi-Gebiets","ca. 800–1600","Mittelalter","Gesellschaft","Im Mississippi-Gebiet entstanden große Siedlungszentren mit Handelsbeziehungen und monumentalen Erdbauten. Cahokia wurde zu einem bedeutenden Zentrum indigener Kultur und politischer Organisation."],
+        ["us-005","Entwicklung der Pueblo-Gesellschaften","ca. 700–1300","Mittelalter","Kultur","Im Südwesten Nordamerikas errichteten Pueblo-Gemeinschaften mehrstöckige Siedlungen und entwickelten angepasste Landwirtschaft. Ihre Baukunst und Bewässerungssysteme zeugen von umfangreichem Wissen."],
+        ["us-006","Europäische Ankunft in der Karibik und ihre Folgen","1492","Frühe Neuzeit","Entdeckung","Kolumbus erreichte 1492 die Karibik und leitete eine neue Phase europäischer Expansion ein. Die anschließende Kolonisierung führte auch auf dem Gebiet der heutigen USA zu tiefgreifenden Veränderungen."],
+        ["us-007","Spanische Erkundungen in Florida","1513","Frühe Neuzeit","Entdeckung","Juan Ponce de León erreichte die Halbinsel Florida während einer spanischen Expedition. Spätere Erkundungen und Kolonialisierungsversuche veränderten die Beziehungen zu den dort lebenden indigenen Gesellschaften."],
+        ["us-008","Gründung von St. Augustine","1565","Frühe Neuzeit","Politik","Spanische Kolonisten gründeten St. Augustine in Florida. Die Siedlung wurde zu einer wichtigen spanischen Militär- und Verwaltungsstation und ist die älteste dauerhaft bestehende europäische Gründung auf dem Gebiet der heutigen USA."],
+        ["us-009","Gründung von Jamestown","1607","Frühe Neuzeit","Gesellschaft","Englische Siedler gründeten Jamestown in Virginia. Die Kolonie überlebte trotz Hunger, Krankheiten und Konflikten mit Powhatan-Gemeinschaften und wurde zu einem Ausgangspunkt englischer Expansion."],
+        ["us-010","Mayflower und Plymouth Colony","1620","Frühe Neuzeit","Gesellschaft","Englische Separatisten erreichten Nordamerika und gründeten Plymouth. Die spätere Erinnerung an die Siedlung wurde Teil amerikanischer Nationalerzählungen, wobei indigene Perspektiven häufig lange vernachlässigt wurden."],
+        ["us-011","Beginn des transatlantischen Sklavenhandels in Virginia","1619","Frühe Neuzeit","Gesellschaft","Eine Gruppe versklavter Afrikaner wurde nach Point Comfort in Virginia gebracht. Die Sklaverei entwickelte sich in den Kolonien zu einem zentralen Wirtschaftssystem und prägte die amerikanische Geschichte über Jahrhunderte."],
+        ["us-012","Ausbau der Dreizehn Kolonien","17.–18. Jahrhundert","Frühe Neuzeit","Wirtschaft","Englische Kolonien an der Atlantikküste wuchsen wirtschaftlich und gesellschaftlich. Landwirtschaft, Handel, Sklavenarbeit und regionale Unterschiede prägten ihre Entwicklung."],
+        ["us-013","King Philip’s War","1675–1676","Frühe Neuzeit","Krieg","Der Krieg zwischen englischen Kolonisten und mehreren indigenen Gemeinschaften in Neuengland verursachte große Verluste. Er veränderte die Machtverhältnisse und führte zu weiterer Landenteignung indigener Völker."],
+        ["us-014","Franzosen- und Indianerkrieg","1754–1763","Frühe Neuzeit","Krieg","Der nordamerikanische Teil des Siebenjährigen Krieges brachte Großbritannien und Frankreich in Konflikt. Die britische Kontrolle über große Gebiete wuchs, während neue Steuerkonflikte mit den Kolonien entstanden."],
+        ["us-015","Britische Besteuerung der Kolonien","1764–1767","Frühe Neuzeit","Politik","Neue britische Steuern und Handelsgesetze lösten Widerstand in den nordamerikanischen Kolonien aus. Die Forderung nach politischer Mitbestimmung wurde zu einem wichtigen Antrieb der Unabhängigkeitsbewegung."],
+        ["us-016","Boston Massacre","5. März 1770","Frühe Neuzeit","Politik","Britische Soldaten erschossen bei einer Konfrontation in Boston fünf Kolonisten. Patriotische Gruppen nutzten das Ereignis zur Mobilisierung gegen die britische Herrschaft."],
+        ["us-017","Boston Tea Party","16. Dezember 1773","Frühe Neuzeit","Revolution","Kolonisten warfen aus Protest gegen britische Handelspolitik Tee ins Hafenbecken von Boston. Großbritannien reagierte mit Strafmaßnahmen, wodurch sich die Krise zwischen Kolonien und Krone verschärfte."],
+        ["us-018","Beginn des Amerikanischen Unabhängigkeitskrieges","1775","Frühe Neuzeit","Krieg","Die Gefechte von Lexington und Concord markierten den Beginn des bewaffneten Konflikts. Koloniale Milizen und britische Truppen standen sich gegenüber, während sich der politische Widerstand radikalisierte."],
+        ["us-019","Unabhängigkeitserklärung","4. Juli 1776","Frühe Neuzeit","Unabhängigkeit","Der Kontinentalkongress erklärte die Dreizehn Kolonien für unabhängig von Großbritannien. Die Erklärung berief sich auf natürliche Rechte, stand jedoch im Widerspruch zur fortbestehenden Sklaverei."],
+        ["us-020","Schlacht von Saratoga","1777","Frühe Neuzeit","Krieg","Der amerikanische Sieg bei Saratoga überzeugte Frankreich, die Aufständischen offiziell zu unterstützen. Dadurch erhielt der Unabhängigkeitskrieg eine entscheidende internationale Dimension."],
+        ["us-021","Amerikanisch-französisches Bündnis","1778","Frühe Neuzeit","Politik","Frankreich schloss ein Bündnis mit den Vereinigten Staaten und unterstützte sie militärisch und finanziell. Die Zusammenarbeit schwächte Großbritannien und war für den amerikanischen Erfolg von großer Bedeutung."],
+        ["us-022","Sieg bei Yorktown","1781","Frühe Neuzeit","Krieg","Amerikanische und französische Truppen zwangen eine britische Armee bei Yorktown zur Kapitulation. Der Sieg beendete die großen Kampfhandlungen des Unabhängigkeitskrieges weitgehend."],
+        ["us-023","Vertrag von Paris","3. September 1783","Frühe Neuzeit","Unabhängigkeit","Großbritannien erkannte die Unabhängigkeit der Vereinigten Staaten an. Die neue Grenze reichte bis zum Mississippi, während die Beziehungen zu indigenen Nationen und die Frage der Sklaverei ungelöst blieben."],
+        ["us-024","Verfassung der Vereinigten Staaten","1787","Neuzeit","Politik","Die Delegierten des Verfassungskonvents entwarfen ein föderales Regierungssystem mit Gewaltenteilung. Die Verfassung schuf Institutionen, deren Auslegung und politische Bedeutung bis heute diskutiert werden."],
+        ["us-025","Bill of Rights","1791","Neuzeit","Politik","Die ersten zehn Zusatzartikel zur Verfassung garantierten wichtige Freiheitsrechte. Dazu gehören Religions-, Rede- und Pressefreiheit sowie Schutzrechte gegenüber staatlichen Eingriffen."],
+        ["us-026","Louisiana Purchase","1803","Neuzeit","Politik","Die Vereinigten Staaten kauften Louisiana von Frankreich und verdoppelten damit ungefähr ihr Staatsgebiet. Die Expansion eröffnete neue wirtschaftliche Möglichkeiten, verstärkte aber auch Konflikte um indigene Gebiete und Sklaverei."],
+        ["us-027","Lewis-und-Clark-Expedition","1804–1806","Neuzeit","Entdeckung","Die Expedition erkundete Gebiete westlich des Mississippi bis zum Pazifik. Sie wurde für die geografische Erfassung wichtig, beruhte jedoch auch auf dem Wissen und der Unterstützung indigener Gemeinschaften."],
+        ["us-028","Krieg von 1812","1812–1815","Neuzeit","Krieg","Die Vereinigten Staaten kämpften gegen Großbritannien und dessen Verbündete. Der Konflikt endete ohne grundlegende territoriale Veränderungen, stärkte aber das amerikanische Nationalbewusstsein."],
+        ["us-029","Monroe-Doktrin","1823","Neuzeit","Politik","Präsident James Monroe erklärte europäische Einmischung in die Angelegenheiten Amerikas für unerwünscht. Die Doktrin wurde später zu einem wichtigen Bestandteil amerikanischer Außenpolitik."],
+        ["us-030","Indian Removal Act","1830","Neuzeit","Politik","Das Gesetz ermöglichte die gewaltsame Umsiedlung indigener Nationen östlich des Mississippi. Besonders die Cherokee waren betroffen; der sogenannte Trail of Tears steht für großes menschliches Leid und Landverlust."],
+        ["us-031","Mexikanisch-Amerikanischer Krieg","1846–1848","Neuzeit","Krieg","Der Krieg führte zu umfangreichen Gebietsgewinnen der Vereinigten Staaten im Westen Nordamerikas. Die Expansion verschärfte die politischen Konflikte um die Ausbreitung der Sklaverei."],
+        ["us-032","Goldrausch in Kalifornien","ab 1848","Neuzeit","Wirtschaft","Nach der Entdeckung von Gold strömten Menschen aus vielen Teilen der Welt nach Kalifornien. Die Bevölkerung wuchs rasch, während indigene Gemeinschaften unter Gewalt, Krankheiten und Landverlust litten."],
+        ["us-033","Dred-Scott-Entscheidung","1857","Neuzeit","Politik","Der Oberste Gerichtshof entschied, dass Schwarze Menschen nicht als Bürger der Vereinigten Staaten galten, und begrenzte die Möglichkeiten des Kongresses zur Regulierung der Sklaverei in Territorien. Das Urteil verschärfte die Krise."],
+        ["us-034","Amerikanischer Bürgerkrieg","1861–1865","Neuzeit","Krieg","Elf Südstaaten spalteten sich ab und gründeten die Konföderation. Der Krieg zwischen Union und Konföderation drehte sich wesentlich um die Sklaverei und endete mit dem Sieg der Union."],
+        ["us-035","Emanzipationsproklamation","1. Januar 1863","Neuzeit","Politik","Präsident Abraham Lincoln erklärte versklavte Menschen in den aufständischen Gebieten für frei. Die Maßnahme veränderte den Charakter des Krieges und ermöglichte die stärkere Beteiligung schwarzer Soldaten."],
+        ["us-036","Abschaffung der Sklaverei","6. Dezember 1865","Neuzeit","Gesellschaft","Der 13. Verfassungszusatz verbot die Sklaverei mit eng begrenzter Ausnahme. Damit endete die gesetzliche Sklaverei in den Vereinigten Staaten, während rassistische Diskriminierung und strukturelle Ungleichheit fortbestanden."],
+        ["us-037","Reconstruction","1865–1877","Neuzeit","Politik","Nach dem Bürgerkrieg wurden die ehemaligen Konföderierten Staaten politisch neu organisiert. Bürgerrechte für ehemals versklavte Menschen wurden erweitert, aber auch durch Gewalt und diskriminierende Gesetze bekämpft."],
+        ["us-038","Transkontinentale Eisenbahn","1869","Neuzeit","Technologie","Die erste transkontinentale Eisenbahn wurde in Utah verbunden. Sie erleichterte Handel und Migration, beschleunigte aber auch die Verdrängung indigener Bevölkerungen aus ihren traditionellen Gebieten."],
+        ["us-039","Industrialisierung und Aufstieg der Großunternehmen","1870–1900","Neuzeit","Wirtschaft","Stahl, Öl, Eisenbahn und Elektrizität veränderten die amerikanische Wirtschaft. Großunternehmen wuchsen stark, während Arbeitskämpfe, soziale Ungleichheit und Forderungen nach Regulierung zunahmen."],
+        ["us-040","Eintritt in den Ersten Weltkrieg","6. April 1917","Neuzeit","Krieg","Die Vereinigten Staaten erklärten Deutschland den Krieg und unterstützten die Entente mit Soldaten, Material und Krediten. Ihr Eingreifen beeinflusste den Kriegsverlauf und die internationale Nachkriegsordnung."],
+        ["us-041","Frauenwahlrecht","18. August 1920","Neuzeit","Gesellschaft","Der 19. Verfassungszusatz verbot es, das Wahlrecht aufgrund des Geschlechts zu verweigern. Er war Ergebnis jahrzehntelanger Frauenrechtsbewegungen, wobei rassistische Wahlrechtsbeschränkungen vielerorts weiterbestanden."],
+        ["us-042","Große Depression","1929–1939","Moderne","Wirtschaft","Der Börsencrash von 1929 leitete eine schwere Wirtschaftskrise ein. Massenarbeitslosigkeit, Bankenkrisen und Armut veränderten das Vertrauen in Märkte und staatliche Wirtschaftspolitik."],
+        ["us-043","New Deal","1933–1939","Moderne","Politik","Präsident Franklin D. Roosevelt führte Programme zur Beschäftigung, Bankenregulierung und sozialen Absicherung ein. Der New Deal veränderte die Rolle des Bundesstaates in der amerikanischen Wirtschaft."],
+        ["us-044","Angriff auf Pearl Harbor","7. Dezember 1941","Moderne","Krieg","Japan griff den amerikanischen Marinestützpunkt auf Hawaii an. Am folgenden Tag erklärten die Vereinigten Staaten Japan den Krieg und wurden zu einer zentralen Macht des Zweiten Weltkriegs."],
+        ["us-045","Bürgerrechtsbewegung","1950er–1960er Jahre","Moderne","Gesellschaft","Afroamerikanische Aktivisten kämpften gegen Rassentrennung und Diskriminierung. Proteste, Gerichtsverfahren und politische Kampagnen führten zu wichtigen gesetzlichen Veränderungen."],
+        ["us-046","Civil Rights Act","2. Juli 1964","Moderne","Politik","Das Gesetz verbot Diskriminierung aufgrund von Rasse, Hautfarbe, Religion, Geschlecht oder nationaler Herkunft in wichtigen Bereichen. Es war ein zentraler Erfolg der Bürgerrechtsbewegung."],
+        ["us-047","Mondlandung von Apollo 11","20. Juli 1969","Moderne","Technologie","Neil Armstrong und Buzz Aldrin betraten als erste Menschen den Mond. Die Mission war ein Höhepunkt des Wettlaufs ins All und zeigte die wissenschaftlichen und technischen Möglichkeiten der Raumfahrt."],
+        ["us-048","Watergate-Affäre","1972–1974","Moderne","Politik","Ein Einbruch in das Hauptquartier der Demokratischen Partei führte zu einer politischen Untersuchung über Machtmissbrauch im Weißen Haus. Präsident Richard Nixon trat 1974 zurück."],
+        ["us-049","Terroranschläge vom 11. September","11. September 2001","Moderne","Krieg","Terroristen von al-Qaida verübten koordinierte Anschläge auf Ziele in New York und Washington sowie in Pennsylvania. Die Anschläge veränderten die amerikanische Sicherheits- und Außenpolitik nachhaltig."],
+        ["us-050","USA im 21. Jahrhundert","2000–2026","Moderne","Politik","Die Vereinigten Staaten erlebten tiefgreifende Veränderungen durch Digitalisierung, Globalisierung und gesellschaftliche Polarisierung. Debatten über Demokratie, Migration, Klimapolitik und internationale Beziehungen prägen die jüngere Geschichte."]
+    ].map(([id,title,date,epoch,category,context]) => ({
+        id,title,date,epoch,category,
+        description: `${context} Das Ereignis gehört in den größeren Zusammenhang der nordamerikanischen Geschichte und muss unter Berücksichtigung der Perspektiven unterschiedlicher Bevölkerungsgruppen betrachtet werden. Seine Folgen beeinflussten die politische, wirtschaftliche und gesellschaftliche Entwicklung der Vereinigten Staaten.`,
+        subtopics: [
+            {
+                title: "Historischer Kontext",
+                text: `${context} Die Entwicklung wurde durch unterschiedliche Interessen, politische Entscheidungen und gesellschaftliche Bedingungen geprägt. Auch die Erfahrungen indigener Gemeinschaften, eingewanderter Menschen und verschiedener sozialer Gruppen sind für die Einordnung wichtig.`
+            },
+            {
+                title: "Langfristige Folgen",
+                text: `Das Ereignis beeinflusste die weitere Entwicklung der Vereinigten Staaten und ihrer Beziehungen zu anderen Ländern. Seine Auswirkungen lassen sich in politischen Institutionen, gesellschaftlichen Debatten und wirtschaftlichen Veränderungen erkennen.`
+            }
+        ],
+        significance: `Die historische Bedeutung liegt in den langfristigen Auswirkungen auf die Vereinigten Staaten. Das Ereignis ermöglicht es, die Entwicklung von Demokratie, Gesellschaft, Wirtschaft und internationaler Machtstellung besser zu verstehen.`
+    })),    africa: [
+      ["af-001","Frühe menschliche Vorfahren in Afrika","vor etwa 7 Millionen Jahren","Vorgeschichte","Menschheitsgeschichte","In Afrika entwickelten sich einige der frühesten bekannten Vorfahren des Menschen. Fossilien aus verschiedenen Regionen des Kontinents helfen der Forschung dabei, die lange Entwicklung der menschlichen Abstammungslinie zu rekonstruieren."],
+      ["af-002","Entstehung des Homo sapiens","vor etwa 300.000 Jahren","Steinzeit","Menschheitsgeschichte","Die ältesten bekannten Fossilien des Homo sapiens stammen aus Afrika. Die Entstehung unserer Art war ein langer Prozess, der sich nicht auf einen einzigen Fundort oder einen bestimmten Zeitpunkt reduzieren lässt."],
+      ["af-003","Frühe Gesellschaften im Niltal","ab etwa 10.000 v. Chr.","Steinzeit","Gesellschaft","Im Niltal entstanden über viele Jahrtausende unterschiedliche Gemeinschaften. Die regelmäßigen Überschwemmungen des Flusses schufen günstige Bedingungen für Landwirtschaft, Handel und die Entwicklung größerer Siedlungen."],
+      ["af-004","Entstehung des Alten Ägypten","um 3100 v. Chr.","Antike","Staatlichkeit","Die Vereinigung Ober- und Unterägyptens gilt traditionell als Beginn des pharaonischen Staates. Daraus entwickelte sich eine der langlebigsten politischen und kulturellen Traditionen der antiken Welt."],
+      ["af-005","Altes Reich in Ägypten","um 2686–2181 v. Chr.","Antike","Politik","Während des Alten Reiches entwickelte sich eine starke königliche Verwaltung. Monumentale Bauwerke wie die Pyramiden von Gizeh zeigen die organisatorischen, technischen und religiösen Fähigkeiten der damaligen Gesellschaft."],
+      ["af-006","Pyramiden von Gizeh","um 2600–2500 v. Chr.","Antike","Architektur","Die Pyramiden von Gizeh wurden als monumentale Königsgräber errichtet. Ihre Konstruktion erforderte umfangreiche Planung, spezialisierte Arbeitskräfte und eine leistungsfähige Verwaltung im Alten Ägypten."],
+      ["af-007","Königreich Kerma in Nubien","um 2500–1500 v. Chr.","Antike","Staatlichkeit","Im Gebiet des heutigen Sudan entwickelte sich das Königreich Kerma zu einer bedeutenden Macht am oberen Nil. Es unterhielt Handelsbeziehungen und zeitweise auch militärische Konflikte mit dem Alten Ägypten."],
+      ["af-008","Mittleres Reich in Ägypten","um 2055–1650 v. Chr.","Antike","Politik","Nach einer Phase politischer Zersplitterung wurde Ägypten erneut geeint. Das Mittlere Reich war von einer stärkeren Zentralverwaltung, wirtschaftlicher Entwicklung und bedeutenden literarischen Werken geprägt."],
+      ["af-009","Neues Reich in Ägypten","um 1550–1069 v. Chr.","Antike","Politik","Das Neue Reich war eine Phase großer militärischer und kultureller Macht. Ägyptische Herrscher erweiterten ihren Einfluss bis nach Nubien und in Teile des östlichen Mittelmeerraums."],
+      ["af-010","Herrschaft Hatschepsuts","um 1479–1458 v. Chr.","Antike","Politik","Hatschepsut regierte als Pharaonin und ließ umfangreiche Bauprojekte verwirklichen. Ihre Expedition nach Punt belegt die weitreichenden Handelskontakte Ägyptens mit Regionen südlich des Roten Meeres."],
+      ["af-011","Herrschaft Echnatons","um 1353–1336 v. Chr.","Antike","Religion","Echnaton veränderte die ägyptische Religion durch die besondere Förderung des Gottes Aton. Seine Reformen beeinflussten Tempel, Kunst und königliche Selbstdarstellung und wurden nach seinem Tod teilweise rückgängig gemacht."],
+      ["af-012","Kuschitische Herrschaft über Ägypten","um 744–656 v. Chr.","Antike","Politik","Herrscher aus dem Königreich Kusch eroberten Ägypten und begründeten die 25. Dynastie. Diese Epoche verdeutlicht die enge politische und kulturelle Verbindung zwischen Nubien und dem Niltal."],
+      ["af-013","Königreich Kusch in Meroë","ab etwa 300 v. Chr.","Antike","Staatlichkeit","Meroë wurde zu einem wichtigen Zentrum des kuschitischen Reiches. Die Stadt war für ihre Eisenverarbeitung, Handelsbeziehungen und charakteristischen Pyramiden bekannt und entwickelte eine eigene Schrifttradition."],
+      ["af-014","Entstehung des Königreichs Aksum","ab etwa dem 1. Jahrhundert n. Chr.","Antike","Staatlichkeit","Im heutigen Äthiopien und Eritrea entwickelte sich das Königreich Aksum zu einer bedeutenden Handelsmacht. Seine Lage ermöglichte Kontakte zwischen dem Roten Meer, dem Mittelmeer und dem Indischen Ozean."],
+      ["af-015","Aksum als Handelszentrum","1.–4. Jahrhundert","Antike","Handel","Aksum kontrollierte wichtige Handelsverbindungen zwischen Afrika und Asien. Münzen, Inschriften und archäologische Funde belegen die wirtschaftliche Bedeutung und die internationalen Kontakte des Reiches."],
+      ["af-016","Christianisierung Aksums","4. Jahrhundert","Antike","Religion","Unter König Ezana nahm Aksum im 4. Jahrhundert das Christentum als königliche Religion an. Daraus entwickelte sich eine christliche Tradition, die die Geschichte Äthiopiens über viele Jahrhunderte prägte."],
+      ["af-017","Ausbreitung des Islams in Nordafrika","7.–8. Jahrhundert","Mittelalter","Religion","Nach den arabischen Eroberungen verbreitete sich der Islam in Nordafrika. Die Entwicklung verlief regional unterschiedlich und führte zu neuen politischen Strukturen, Handelsbeziehungen und kulturellen Verbindungen."],
+      ["af-018","Transsaharischer Handel","ab dem frühen Mittelalter","Mittelalter","Handel","Karawanen verbanden Nordafrika mit den Regionen südlich der Sahara. Über diese Routen wurden unter anderem Gold, Salz und andere Waren transportiert; zugleich verbreiteten sich Religionen, Wissen und Sprachen."],
+      ["af-019","Reich von Ghana","um 300–1200","Mittelalter","Staatlichkeit","Das historische Reich von Ghana lag vor allem im Gebiet des heutigen Mauretanien und Mali. Seine Macht beruhte unter anderem auf der Kontrolle wichtiger Handelswege und dem Austausch von Gold und Salz."],
+      ["af-020","Aufstieg des Mali-Reiches","um 1235","Mittelalter","Staatlichkeit","Nach dem Sieg von Sundiata Keita entstand das Mali-Reich. Es entwickelte sich zu einer bedeutenden westafrikanischen Macht und kontrollierte wichtige Handelszentren und Goldregionen."],
+      ["af-021","Herrschaft Mansa Musas","um 1312–1337","Mittelalter","Politik","Mansa Musa regierte das Mali-Reich während einer Phase großer wirtschaftlicher Bedeutung. Seine Pilgerreise nach Mekka machte den Reichtum Malis im Mittelmeerraum und im Nahen Osten weithin bekannt."],
+      ["af-022","Timbuktu als Wissenszentrum","14.–16. Jahrhundert","Mittelalter","Wissenschaft","Timbuktu entwickelte sich zu einem bedeutenden Zentrum für islamische Gelehrsamkeit, Handel und Bildung. Bibliotheken und Handschriften zeigen die Vielfalt wissenschaftlicher und literarischer Traditionen in Westafrika."],
+      ["af-023","Songhai-Reich","um 1464–1591","Frühe Neuzeit","Staatlichkeit","Das Songhai-Reich wurde unter Herrschern wie Sunni Ali und Askia Muhammad zu einer der mächtigsten politischen Einheiten Westafrikas. Es kontrollierte wichtige Handelsstädte am Niger."],
+      ["af-024","Groß-Simbabwe","11.–15. Jahrhundert","Mittelalter","Architektur","Die monumentalen Steinbauten von Groß-Simbabwe zeugen von einer komplexen Gesellschaft im südlichen Afrika. Die Stadt war mit regionalen und überregionalen Handelsnetzwerken verbunden."],
+      ["af-025","Swahili-Handelsstädte an der Ostküste","ab etwa dem 8. Jahrhundert","Mittelalter","Handel","Städte wie Kilwa, Mombasa und Malindi waren Teil eines weitreichenden Handelsnetzes am Indischen Ozean. Afrikanische, arabische, persische und asiatische Einflüsse prägten die Swahili-Kultur."],
+      ["af-026","Königreich Benin","ab etwa dem 13. Jahrhundert","Mittelalter","Kunst","Das Königreich Benin im heutigen Nigeria entwickelte eine hoch organisierte Hofkultur. Besonders bekannt sind die kunstvollen Bronzen und Messingarbeiten, die politische Geschichte und religiöse Vorstellungen darstellen."],
+      ["af-027","Königreich Kongo","um 1390","Mittelalter","Staatlichkeit","Das Königreich Kongo entstand im Gebiet des heutigen Angola und der Demokratischen Republik Kongo. Es verfügte über politische Institutionen, Handelsverbindungen und eine differenzierte gesellschaftliche Ordnung."],
+      ["af-028","Ankunft der Portugiesen an der westafrikanischen Küste","15. Jahrhundert","Frühe Neuzeit","Handel","Portugiesische Seefahrer erreichten im 15. Jahrhundert zunehmend die westafrikanische Küste. Daraus entstanden Handelskontakte, politische Bündnisse und später auch gewaltsame koloniale Eingriffe."],
+      ["af-029","Beginn des transatlantischen Sklavenhandels","15. Jahrhundert","Frühe Neuzeit","Gesellschaft","Europäische Kolonialmächte bauten einen transatlantischen Handel mit versklavten Menschen auf. Millionen Menschen wurden gewaltsam aus Afrika verschleppt; die Folgen prägten Gesellschaften auf mehreren Kontinenten."],
+      ["af-030","Königreich Dahomey","17.–19. Jahrhundert","Frühe Neuzeit","Staatlichkeit","Dahomey entwickelte sich im Gebiet des heutigen Benin zu einem zentralisierten Königreich. Seine Geschichte war von Handel, regionalen Machtkämpfen und einer komplexen Beziehung zu europäischen Mächten geprägt."],
+      ["af-031","Omanischer Einfluss an der Swahili-Küste","17.–19. Jahrhundert","Frühe Neuzeit","Politik","Omanische Herrscher bauten ihren Einfluss an der ostafrikanischen Küste aus. Sansibar wurde zu einem wichtigen politischen und wirtschaftlichen Zentrum des Handels im westlichen Indischen Ozean."],
+      ["af-032","Gründung des Sokoto-Kalifats","1804","Moderne","Religion","Die Reformbewegung unter Usman dan Fodio führte zur Gründung des Sokoto-Kalifats. Es wurde zu einer bedeutenden politischen und religiösen Macht in Westafrika und beeinflusste Verwaltung und Bildung."],
+      ["af-033","Ägypten unter Muhammad Ali","ab 1805","Moderne","Politik","Muhammad Ali leitete in Ägypten tiefgreifende Reformen in Militär, Verwaltung und Wirtschaft ein. Seine Politik stärkte die regionale Macht des Landes und veränderte seine Beziehungen zum Osmanischen Reich."],
+      ["af-034","Abschaffung des Sklavenhandels durch Großbritannien","1807","Moderne","Gesellschaft","Großbritannien verbot 1807 den transatlantischen Sklavenhandel für seine Untertanen. Das bedeutete nicht das sofortige Ende der Versklavung, sondern leitete eine lange und widersprüchliche Phase der Durchsetzung von Verboten ein."],
+      ["af-035","Suezkanal eröffnet","1869","Moderne","Technik","Die Eröffnung des Suezkanals verband Mittelmeer und Roten Meer auf direktem Seeweg. Der Kanal veränderte den Welthandel und machte Ägypten zu einem strategisch besonders wichtigen Gebiet."],
+      ["af-036","Berliner Konferenz","1884–1885","Moderne","Kolonialismus","Europäische Mächte regelten auf der Berliner Konferenz ihre Ansprüche und Vorgehensweisen bei der kolonialen Expansion in Afrika. Afrikanische Gesellschaften waren an diesen Verhandlungen nicht gleichberechtigt beteiligt."],
+      ["af-037","Widerstand gegen die italienische Expansion in Äthiopien","1895–1896","Moderne","Widerstand","Äthiopische Truppen unter Kaiser Menelik II. besiegten Italien in der Schlacht von Adua. Der Sieg bewahrte die staatliche Unabhängigkeit Äthiopiens und wurde zu einem wichtigen Symbol antikolonialen Widerstands."],
+      ["af-038","Maji-Maji-Aufstand","1905–1907","Moderne","Widerstand","Im damaligen Deutsch-Ostafrika erhoben sich zahlreiche Gemeinschaften gegen die deutsche Kolonialherrschaft. Die Niederschlagung des Aufstands verursachte massive Zerstörungen und eine schwere Hungersnot."],
+      ["af-039","Italienische Invasion Äthiopiens","1935–1936","Moderne","Krieg","Das faschistische Italien griff Äthiopien an und setzte dabei auch international geächtete chemische Waffen ein. Die Besetzung führte zu internationalem Protest und anhaltendem äthiopischem Widerstand."],
+      ["af-040","Afrikanische Soldaten im Zweiten Weltkrieg","1939–1945","Moderne","Krieg","Millionen Menschen aus afrikanischen Kolonien waren direkt oder indirekt vom Zweiten Weltkrieg betroffen. Afrikanische Soldaten kämpften in verschiedenen Armeen, während der Krieg politische Veränderungen und neue Unabhängigkeitsbewegungen beschleunigte."],
+      ["af-041","Unabhängigkeit Libyens","1951","Moderne","Unabhängigkeit","Libyen wurde 1951 als Königreich unabhängig. Es war damit eines der ersten Länder Afrikas, das nach dem Zweiten Weltkrieg seine staatliche Unabhängigkeit von einer europäischen Kolonialmacht erlangte."],
+      ["af-042","Unabhängigkeit Ghanas","1957","Moderne","Unabhängigkeit","Ghana wurde unter Kwame Nkrumah unabhängig von Großbritannien. Der Schritt inspirierte antikoloniale Bewegungen in anderen afrikanischen Gebieten und machte Ghana zu einem wichtigen Symbol der Dekolonisierung."],
+      ["af-043","Unabhängigkeit vieler afrikanischer Staaten","1960","Moderne","Unabhängigkeit","Das Jahr 1960 wurde als Afrika-Jahr bekannt, weil zahlreiche Staaten ihre Unabhängigkeit erlangten. Die neuen Regierungen standen vor großen Aufgaben beim Aufbau politischer Institutionen und wirtschaftlicher Strukturen."],
+      ["af-044","Gründung der Organisation für Afrikanische Einheit","1963","Moderne","Politik","Mehrere unabhängige afrikanische Staaten gründeten die Organisation für Afrikanische Einheit. Sie sollte die Zusammenarbeit stärken, die Unabhängigkeit sichern und die Überwindung kolonialer Herrschaft unterstützen."],
+      ["af-045","Biafra-Krieg","1967–1970","Moderne","Konflikt","Der Versuch Biafras, sich von Nigeria abzuspalten, führte zu einem verheerenden Bürgerkrieg. Die Blockade und Hungersnot machten den Konflikt zu einer internationalen humanitären Krise."],
+      ["af-046","Unabhängigkeit Mosambiks","1975","Moderne","Unabhängigkeit","Nach einem langen Befreiungskampf endete die portugiesische Kolonialherrschaft in Mosambik. Die Unabhängigkeit führte jedoch nicht zu dauerhaftem Frieden, denn bald entwickelte sich ein langjähriger Bürgerkrieg."],
+      ["af-047","Ende der Apartheid in Südafrika","1990–1994","Moderne","Gesellschaft","Die Freilassung Nelson Mandelas, politische Verhandlungen und die ersten demokratischen Wahlen beendeten das Apartheidsystem. 1994 konnte die Bevölkerung Südafrikas erstmals unabhängig von ihrer Hautfarbe wählen."],
+      ["af-048","Genozid in Ruanda","1994","Moderne","Konflikt","Der Genozid in Ruanda forderte innerhalb weniger Monate Hunderttausende Menschenleben. Die internationale Gemeinschaft versagte beim rechtzeitigen Schutz der bedrohten Bevölkerung; die Folgen prägen das Land bis heute."],
+      ["af-049","Gründung der Afrikanischen Union","2002","Moderne","Politik","Die Afrikanische Union löste die Organisation für Afrikanische Einheit ab. Sie soll die politische und wirtschaftliche Zusammenarbeit fördern und gemeinsame Antworten auf Konflikte und Entwicklungsfragen ermöglichen."],
+      ["af-050","Afrikanische Freihandelszone","seit 2019","Gegenwart","Wirtschaft","Das Abkommen zur Afrikanischen Kontinentalen Freihandelszone soll den Handel zwischen afrikanischen Staaten erleichtern. Es gilt als wichtiger Schritt zu stärkerer wirtschaftlicher Zusammenarbeit und regionaler Integration."]
+    ].map(([id,title,date,epoch,category,context]) => ({
+      id,title,date,epoch,category,
+      description: `${context} Dieses Ereignis gehört zu einer vielfältigen afrikanischen Geschichte, die von zahlreichen eigenständigen Gesellschaften, politischen Traditionen und regionalen Entwicklungen geprägt wurde. Seine Bedeutung lässt sich nur im Zusammenhang mit den jeweiligen historischen Bedingungen verstehen.`,
+      subtopics: ["Regionale Entwicklungen und historische Zusammenhänge","Langfristige gesellschaftliche und politische Auswirkungen"],
+      significance: "Das Ereignis hilft dabei, die Vielfalt und die historischen Verflechtungen des afrikanischen Kontinents besser zu verstehen."
+    })),
+
+    gl: [
+      ["gl-001","Früheste Besiedlung Grönlands","um 2500 v. Chr.","Vorgeschichte","Besiedlung","Die ersten bekannten Menschen erreichten Grönland aus dem arktischen Nordamerika. Ihre Lebensweise war an die extremen Umweltbedingungen angepasst und beruhte unter anderem auf Jagd, Fischfang und der Nutzung mariner Ressourcen."],
+      ["gl-002","Saqqaq-Kultur","um 2500–800 v. Chr.","Vorgeschichte","Archäologie","Die Saqqaq-Kultur gehört zu den frühesten archäologisch nachgewiesenen Kulturen Grönlands. Funde von Werkzeugen, Wohnplätzen und organischen Materialien geben Einblicke in das Leben früher arktischer Gemeinschaften."],
+      ["gl-003","Independence-I-Kultur","um 2400–1800 v. Chr.","Vorgeschichte","Archäologie","Im äußersten Norden Grönlands lebten Gemeinschaften, die der Independence-I-Kultur zugeordnet werden. Ihre Fundorte zeigen, wie Menschen selbst in besonders kalten und abgelegenen Regionen überleben konnten."],
+      ["gl-004","Dorset-Kultur in Grönland","um 800 v. Chr.–1300 n. Chr.","Antike","Archäologie","Die Dorset-Kultur war über lange Zeit in Teilen der arktischen Welt verbreitet. Ihre Menschen entwickelten spezialisierte Jagdtechniken und passten ihre Lebensweise an die Bedingungen der arktischen Küsten an."],
+      ["gl-005","Thule-Kultur erreicht Grönland","um 1200 n. Chr.","Mittelalter","Besiedlung","Menschen der Thule-Kultur wanderten aus dem Gebiet der heutigen kanadischen Arktis nach Grönland ein. Sie gelten als direkte Vorfahren der heutigen Inuit Grönlands und brachten neue Technologien und Jagdmethoden mit."],
+      ["gl-006","Entwicklung der Inuit-Gesellschaften","ab dem Mittelalter","Mittelalter","Gesellschaft","Die Inuit entwickelten in Grönland vielfältige Gemeinschaften mit umfangreichem Wissen über Meereseis, Tiere und Wetter. Ihre Kultur beruhte auf Anpassungsfähigkeit, gemeinschaftlicher Zusammenarbeit und einer engen Beziehung zur arktischen Umwelt."],
+      ["gl-007","Norse-Siedlungen in Grönland","ab etwa 985","Mittelalter","Besiedlung","Aus Island kommend gründeten nordische Siedler unter Erik dem Roten Siedlungen an der Südwestküste Grönlands. Diese Gemeinschaften betrieben Landwirtschaft und Viehzucht und standen mit Europa in Verbindung."],
+      ["gl-008","Erik der Rote erreicht Grönland","um 982","Mittelalter","Entdeckung","Der aus Island verbannte Erik der Rote erkundete die südwestliche Küste Grönlands. Später warb er mit dem Namen Grönland um Siedler und trug zur Gründung nordischer Niederlassungen bei."],
+      ["gl-009","Gründung der östlichen Siedlung","um 985","Mittelalter","Besiedlung","Die sogenannte östliche Siedlung entstand im Süden Grönlands. Trotz ihres Namens lag sie nicht im Osten der Insel, sondern an der Südwestküste und bildete das wichtigste Zentrum der nordischen Besiedlung."],
+      ["gl-010","Gründung der westlichen Siedlung","um 985","Mittelalter","Besiedlung","Die westliche Siedlung lag weiter nördlich als die östliche Siedlung. Sie bestand aus mehreren kleineren Höfen und Siedlungsplätzen und war Teil des nordischen Lebensraums in Grönland."],
+      ["gl-011","Grönland und das mittelalterliche Norwegen","1261","Mittelalter","Politik","Die nordischen Siedlungen Grönlands erkannten die Oberhoheit des norwegischen Königs an. Dadurch wurde die politische Verbindung zu Norwegen gestärkt, während die lokalen Gemeinschaften weiterhin unter schwierigen Bedingungen lebten."],
+      ["gl-012","Grönland im nordatlantischen Handelsnetz","13.–14. Jahrhundert","Mittelalter","Handel","Die nordischen Siedlungen exportierten unter anderem Walrosselfenbein und andere wertvolle Güter. Ihre wirtschaftlichen Verbindungen reichten über Island und Norwegen bis in weitere Teile Europas."],
+      ["gl-013","Rückgang der nordischen Siedlungen","14.–15. Jahrhundert","Mittelalter","Gesellschaft","Die nordischen Siedlungen verloren im Laufe der Zeit an Bedeutung und verschwanden schließlich. Klimaveränderungen, wirtschaftliche Schwierigkeiten und veränderte Handelsverbindungen gelten als mögliche Faktoren dieser Entwicklung."],
+      ["gl-014","Letzte bekannte schriftliche Zeugnisse der Nordmänner","15. Jahrhundert","Mittelalter","Archäologie","Die schriftlichen Quellen über die nordischen Siedlungen werden im 15. Jahrhundert sehr selten. Ihr Ende ist nicht vollständig geklärt und wird bis heute anhand archäologischer Funde und Umweltforschung untersucht."],
+      ["gl-015","Grönland in der Union der nordischen Königreiche","1380","Mittelalter","Politik","Mit der Verbindung der Königreiche Norwegen und Dänemark entstand eine gemeinsame dynastische Herrschaft. Grönland wurde dadurch langfristig Teil des dänisch-norwegischen Herrschaftsbereichs."],
+      ["gl-016","Europäische Kontakte werden seltener","15.–16. Jahrhundert","Frühe Neuzeit","Handel","Nach dem Verschwinden der nordischen Siedlungen wurden direkte europäische Kontakte mit Grönland seltener. Die Inuit-Gesellschaften blieben jedoch bestehen und entwickelten ihre Lebensweise unabhängig von den früheren nordischen Niederlassungen weiter."],
+      ["gl-017","Europäische Wiedererkundung Grönlands","16.–17. Jahrhundert","Frühe Neuzeit","Entdeckung","Europäische Seefahrer suchten im Nordatlantik nach Handelswegen und neuen Ressourcen. Dabei kam es erneut zu Kontakten mit Grönland, ohne dass sofort eine dauerhafte europäische Besiedlung entstand."],
+      ["gl-018","Expedition Martin Frobishers","1578","Frühe Neuzeit","Entdeckung","Der englische Seefahrer Martin Frobisher unternahm mehrere Expeditionen in die arktischen Gewässer. Seine Reisen trugen zur europäischen Kartierung der Region bei und führten zu Kontakten mit Inuit-Gemeinschaften."],
+      ["gl-019","Dänisch-norwegische Interessen in Grönland","17. Jahrhundert","Frühe Neuzeit","Politik","Dänemark-Norwegen begann erneut, seine Ansprüche auf Grönland stärker zu verfolgen. Religiöse, wirtschaftliche und geopolitische Interessen spielten dabei eine wichtige Rolle."],
+      ["gl-020","Hans Egede beginnt seine Mission","1721","Frühe Neuzeit","Religion","Der norwegische Missionar Hans Egede landete 1721 in Grönland und gründete eine Missionsstation. Er suchte zunächst nach den früheren nordischen Siedlern und begann später mit der Missionierung der Inuit."],
+      ["gl-021","Beginn der dänischen Kolonialherrschaft","1721","Frühe Neuzeit","Kolonialismus","Mit der Expedition Hans Egedes begann eine neue Phase dauerhafter dänischer Präsenz in Grönland. Missionierung, Handel und Verwaltung veränderten die Lebensbedingungen der Inuit-Gesellschaften nachhaltig."],
+      ["gl-022","Gründung von Godthåb","1728","Frühe Neuzeit","Stadtgeschichte","Die Siedlung Godthåb, das heutige Nuuk, wurde als dänischer Kolonialstützpunkt gegründet. Sie entwickelte sich später zum politischen und wirtschaftlichen Zentrum Grönlands."],
+      ["gl-023","Dänische Handelsmonopole","18. Jahrhundert","Frühe Neuzeit","Wirtschaft","Dänische Handelsgesellschaften kontrollierten große Teile des Handels mit Grönland. Das Monopolsystem beeinflusste den Zugang zu Waren und bestimmte lange Zeit die wirtschaftlichen Beziehungen zwischen Kolonie und Mutterland."],
+      ["gl-024","Moravische Missionen in Grönland","ab 1733","Frühe Neuzeit","Religion","Missionare der Herrnhuter Brüdergemeine gründeten weitere Missionsstationen in Grönland. Ihre Tätigkeit beeinflusste Religion, Bildung und gesellschaftliche Strukturen in verschiedenen Inuit-Gemeinschaften."],
+      ["gl-025","Grönland während der Napoleonischen Kriege","1807–1814","Moderne","Politik","Die Kriege in Europa erschwerten die Verbindungen zwischen Grönland und dem dänisch-norwegischen Mutterland. Versorgung und Handel wurden beeinträchtigt, während die Insel weiterhin Teil des dänischen Herrschaftsbereichs blieb."],
+      ["gl-026","Vertrag von Kiel","1814","Moderne","Politik","Der Vertrag von Kiel beendete die Personalunion zwischen Dänemark und Norwegen. Grönland verblieb bei Dänemark und wurde damit endgültig dem dänischen Staatsverband zugeordnet."],
+      ["gl-027","Beginn systematischer wissenschaftlicher Erforschung","19. Jahrhundert","Moderne","Wissenschaft","Europäische Expeditionen untersuchten zunehmend Geografie, Klima, Tierwelt und Bevölkerung Grönlands. Die Forschung brachte wichtige Erkenntnisse, war aber häufig auch von kolonialen Interessen geprägt."],
+      ["gl-028","Expedition von Knud Rasmussen","1902–1904","Moderne","Entdeckung","Knud Rasmussen nahm an einer Expedition durch Nordwestgrönland teil und sammelte umfangreiche Informationen über Inuit-Gesellschaften. Seine späteren Forschungen wurden für die Dokumentation arktischer Kulturen bedeutend."],
+      ["gl-029","Erkundung des grönländischen Inlandeises","19.–20. Jahrhundert","Moderne","Wissenschaft","Forschungsreisen über das Inlandeis verbesserten das Wissen über die riesige Eisschicht im Inneren der Insel. Die Expeditionen waren körperlich anspruchsvoll und legten Grundlagen für die spätere Klimaforschung."],
+      ["gl-030","Norwegischer Anspruch auf Ostgrönland","1931–1933","Moderne","Politik","Norwegen erhob Anspruch auf einen Teil Ostgrönlands und besetzte das Gebiet zeitweise symbolisch. Der Internationale Gerichtshof entschied 1933 zugunsten Dänemarks und bestätigte dessen Souveränität."],
+      ["gl-031","Grönland im Zweiten Weltkrieg","1940–1945","Moderne","Krieg","Nach der Besetzung Dänemarks durch Deutschland wurde Grönland von der dänischen Regierung in Kopenhagen abgeschnitten. Die Insel erhielt dadurch eine besondere strategische Bedeutung im Nordatlantik."],
+      ["gl-032","US-amerikanische Verteidigungsvereinbarung","1941","Moderne","Politik","Die Vereinigten Staaten schlossen während des Zweiten Weltkriegs eine Vereinbarung zur Verteidigung Grönlands. Dadurch entstanden militärische Einrichtungen und eine engere sicherheitspolitische Verbindung zu Nordamerika."],
+      ["gl-033","Grönland als strategischer Standort im Kalten Krieg","1945–1991","Moderne","Politik","Im Kalten Krieg gewann Grönland aufgrund seiner Lage zwischen Nordamerika und Europa an militärischer Bedeutung. Die Insel wurde Teil der westlichen Verteidigungsplanung im Nordatlantik und in der Arktis."],
+      ["gl-034","Thule Air Base","1951","Moderne","Militärgeschichte","Die Vereinigten Staaten und Dänemark vereinbarten den Ausbau einer großen Militärbasis im Nordwesten Grönlands. Die Basis, heute Pituffik Space Base genannt, wurde zu einem wichtigen Standort für Frühwarn- und Raumfahrttechnik."],
+      ["gl-035","Grönland wird Teil des Königreichs Dänemark","1953","Moderne","Politik","Eine dänische Verfassungsänderung beendete den formellen Kolonialstatus Grönlands. Die Insel wurde in das Königreich Dänemark integriert, doch die politische und wirtschaftliche Abhängigkeit blieb ein wichtiges Thema."],
+      ["gl-036","Erste Schritte zu mehr politischer Mitbestimmung","1960er-Jahre","Moderne","Politik","In Grönland wuchs der Wunsch nach stärkerer Selbstbestimmung und einer größeren Kontrolle über lokale Angelegenheiten. Debatten über Sprache, Bildung und wirtschaftliche Entwicklung gewannen an Bedeutung."],
+      ["gl-037","Gründung des grönländischen Landesrats","1970er-Jahre","Moderne","Politik","Die politische Vertretung Grönlands wurde weiterentwickelt und bereitete den Weg für eine eigene Regierung. Die Forderung nach mehr Selbstverwaltung wurde in der Bevölkerung und in politischen Organisationen zunehmend stärker."],
+      ["gl-038","Referendum über die Selbstverwaltung","1979","Moderne","Politik","In einem Referendum stimmte die Mehrheit der grönländischen Bevölkerung für die Einführung der Home Rule. Damit begann eine neue Phase politischer Selbstverwaltung innerhalb des Königreichs Dänemark."],
+      ["gl-039","Home Rule tritt in Kraft","1979","Moderne","Politik","Die grönländische Selbstverwaltung übernahm Zuständigkeiten in zahlreichen inneren Angelegenheiten. Dänemark behielt zunächst wichtige Bereiche wie Außenpolitik, Verteidigung und Währung unter seiner Kontrolle."],
+      ["gl-040","Grönland verlässt die Europäische Gemeinschaft","1985","Moderne","Politik","Nach einem politischen Konflikt über Fischereirechte und andere Fragen trat Grönland aus der Europäischen Gemeinschaft aus. Es blieb jedoch über den Status als überseeisches Gebiet mit der Europäischen Union verbunden."],
+      ["gl-041","Inuit Ataqatigiit und die grönländische Politik","ab 1970er-Jahre","Moderne","Politik","Die Partei Inuit Ataqatigiit entwickelte sich zu einer wichtigen politischen Kraft. Sie setzte sich unter anderem für stärkere Selbstbestimmung, soziale Reformen und den Schutz grönländischer Interessen ein."],
+      ["gl-042","Grönländische Sprache erhält stärkere Bedeutung","20. Jahrhundert","Moderne","Kultur","Die Förderung der grönländischen Sprache wurde zu einem wichtigen Bestandteil kultureller und politischer Selbstbestimmung. Sprache, Bildung und Medien spielen seitdem eine zentrale Rolle bei der Stärkung der eigenen Identität."],
+      ["gl-043","Selbstverwaltungsreferendum","2008","Moderne","Politik","Die Bevölkerung stimmte 2008 deutlich für eine erweiterte Selbstverwaltung. Das Ergebnis stärkte die politische Eigenständigkeit und erkannte die Grönländer als eigenes Volk im Sinne des Völkerrechts an."],
+      ["gl-044","Self-Government tritt in Kraft","2009","Moderne","Politik","Das neue Selbstverwaltungsgesetz trat 2009 in Kraft. Grönland erhielt weitere Zuständigkeiten und die Möglichkeit, schrittweise zusätzliche Bereiche selbst zu übernehmen, während Dänemark weiterhin bestimmte gemeinsame Aufgaben wahrnimmt."],
+      ["gl-045","Grönländische Regierung übernimmt neue Zuständigkeiten","seit 2009","Gegenwart","Politik","Die grönländische Regierung kann zunehmend eigene Entscheidungen in Bereichen wie Rohstoffen und Verwaltung treffen. Die Verteilung der Zuständigkeiten zwischen Grönland und Dänemark bleibt Gegenstand politischer Diskussionen."],
+      ["gl-046","Klimawandel und schmelzendes Inlandeis","21. Jahrhundert","Gegenwart","Umwelt","Das grönländische Inlandeis verliert durch steigende Temperaturen zunehmend Masse. Die Veränderungen beeinflussen den weltweiten Meeresspiegel und wirken sich zugleich auf Ökosysteme und Lebensbedingungen in der Arktis aus."],
+      ["gl-047","Internationale Aufmerksamkeit für arktische Rohstoffe","21. Jahrhundert","Gegenwart","Wirtschaft","Grönlands mögliche Rohstoffvorkommen wecken internationales Interesse. Gleichzeitig werden wirtschaftliche Chancen, Umweltschutz, lokale Mitbestimmung und die langfristigen Folgen des Bergbaus kontrovers diskutiert."],
+      ["gl-048","Grönland und die Arktis-Politik","21. Jahrhundert","Gegenwart","Politik","Die strategische Bedeutung der Arktis wächst durch Klimaveränderungen, neue Schifffahrtsmöglichkeiten und geopolitische Interessen. Grönland spielt dabei eine wichtige Rolle und betont seine eigene politische Stimme."],
+      ["gl-049","Debatte über Unabhängigkeit","21. Jahrhundert","Gegenwart","Politik","Die Frage einer möglichen staatlichen Unabhängigkeit ist ein wichtiges Thema der grönländischen Politik. Dabei werden Selbstbestimmung, wirtschaftliche Tragfähigkeit, internationale Beziehungen und die Verbindung zu Dänemark abgewogen."],
+      ["gl-050","Grönlands Zukunft zwischen Selbstbestimmung und Klimawandel","Gegenwart","Gegenwart","Gesellschaft","Grönland steht vor großen politischen, wirtschaftlichen und ökologischen Herausforderungen. Die Bevölkerung diskutiert über die eigene Zukunft, während die Folgen des Klimawandels und die internationale Bedeutung der Arktis weiter zunehmen."]
+    ].map(([id,title,date,epoch,category,context]) => ({
+      id,title,date,epoch,category,
+      description: `${context} Dieses Ereignis ist ein wichtiger Bestandteil der Geschichte Grönlands und steht im Zusammenhang mit den besonderen Lebensbedingungen der Arktis. Dabei müssen sowohl die Erfahrungen der Inuit als auch die europäischen Einflüsse und die Entwicklung politischer Selbstbestimmung berücksichtigt werden.`,
+      subtopics: ["Inuit-Geschichte und gesellschaftlicher Wandel","Politische, kulturelle und ökologische Zusammenhänge"],
+      significance: "Das Ereignis zeigt, wie sich Gesellschaft und politische Ordnung Grönlands im Laufe der Zeit verändert haben."
+    })),
+
+    es: [
+      ["es-001","Frühe menschliche Besiedlung der Iberischen Halbinsel","vor über 1 Million Jahren","Vorgeschichte","Besiedlung","Archäologische Funde belegen eine sehr frühe Besiedlung der Iberischen Halbinsel. Verschiedene Menschenarten lebten dort über lange Zeiträume und hinterließen Werkzeuge, Siedlungsspuren und wichtige Fossilien."],
+      ["es-002","Altsteinzeitliche Höhlenkunst","vor etwa 36.000–11.000 Jahren","Vorgeschichte","Kunst","In Höhlen der Iberischen Halbinsel entstanden beeindruckende Darstellungen von Tieren und Zeichen. Besonders bekannt sind die Malereien von Altamira, die wichtige Einblicke in die Vorstellungen und Ausdrucksformen früher Menschen geben."],
+      ["es-003","Neolithische Landwirtschaft auf der Iberischen Halbinsel","ab etwa 5500 v. Chr.","Vorgeschichte","Landwirtschaft","Mit der Ausbreitung der Landwirtschaft veränderten sich Lebensweise und Siedlungsstrukturen auf der Iberischen Halbinsel. Ackerbau, Viehzucht und sesshafte Gemeinschaften ergänzten nach und nach ältere Lebensformen."],
+      ["es-004","Kulturen der Kupferzeit","3. Jahrtausend v. Chr.","Vorgeschichte","Archäologie","In Teilen der Iberischen Halbinsel entstanden komplexe Gesellschaften mit Metallverarbeitung und befestigten Siedlungen. Besonders die Los-Millares-Kultur zeigt die wachsende Bedeutung von Handel und sozialer Organisation."],
+      ["es-005","Tartessos","1. Jahrtausend v. Chr.","Antike","Staatlichkeit","Im Südwesten der Iberischen Halbinsel entwickelte sich die Kultur von Tartessos. Sie war mit dem Handel im Mittelmeerraum verbunden und ist vor allem durch archäologische Funde und antike Berichte bekannt."],
+      ["es-006","Griechische Handelsniederlassungen an der Küste","ab dem 6. Jahrhundert v. Chr.","Antike","Handel","Griechische Händler gründeten an der Mittelmeerküste der Iberischen Halbinsel Handelsplätze. Diese Kontakte förderten den Austausch von Waren, Techniken und kulturellen Einflüssen zwischen verschiedenen Gesellschaften."],
+      ["es-007","Phönizische Gründung von Gadir","um 1100 v. Chr.","Antike","Stadtgeschichte","Phönizische Seefahrer gründeten Gadir, das heutige Cádiz, als Handelsstützpunkt. Die Stadt wurde zu einem wichtigen Verbindungspunkt zwischen dem westlichen Mittelmeer und dem Atlantik."],
+      ["es-008","Karthagischer Einfluss auf der Iberischen Halbinsel","6.–3. Jahrhundert v. Chr.","Antike","Politik","Karthago baute seinen Einfluss auf der Iberischen Halbinsel aus und nutzte die Region als wichtige Quelle für Rohstoffe und militärische Unterstützung. Dies führte zu Konflikten mit Rom."],
+      ["es-009","Zweiter Punischer Krieg in Spanien","218–201 v. Chr.","Antike","Krieg","Die Iberische Halbinsel wurde zu einem zentralen Schauplatz des Zweiten Punischen Krieges zwischen Rom und Karthago. Der römische Sieg leitete eine lange Phase der römischen Expansion in der Region ein."],
+      ["es-010","Beginn der römischen Eroberung Hispaniens","ab 218 v. Chr.","Antike","Eroberung","Rom begann während des Zweiten Punischen Krieges mit der Eroberung der Iberischen Halbinsel. Die Unterwerfung der verschiedenen Regionen dauerte lange und stieß auf erheblichen Widerstand."],
+      ["es-011","Kantabrische Kriege","29–19 v. Chr.","Antike","Krieg","Kaiser Augustus führte Feldzüge gegen die Kantabrer und Asturer im Norden der Iberischen Halbinsel. Mit dem römischen Sieg wurde die Eroberung Hispaniens weitgehend abgeschlossen."],
+      ["es-012","Romanisierung Hispaniens","2. Jahrhundert v. Chr.–5. Jahrhundert n. Chr.","Antike","Gesellschaft","Die römische Herrschaft veränderte Städte, Infrastruktur, Recht und Sprache der Iberischen Halbinsel. Latein entwickelte sich zur Grundlage der späteren romanischen Sprachen der Region."],
+      ["es-013","Hispania wird Teil des Römischen Reiches","1. Jahrhundert v. Chr.","Antike","Politik","Die Iberische Halbinsel wurde in römische Provinzen gegliedert und in die Verwaltung des Reiches eingebunden. Städte, Straßen und Handelsverbindungen verbanden die Region mit anderen Teilen des Mittelmeerraums."],
+      ["es-014","Christianisierung Hispaniens","3.–5. Jahrhundert","Antike","Religion","Das Christentum verbreitete sich während der römischen Kaiserzeit auf der Iberischen Halbinsel. Nach dem Ende der weströmischen Herrschaft wurde es zu einer wichtigen Grundlage politischer und kultureller Ordnung."],
+      ["es-015","Westgotenreich auf der Iberischen Halbinsel","ab 418","Frühes Mittelalter","Staatlichkeit","Nach dem Niedergang der weströmischen Herrschaft entstand ein westgotisches Königreich. Toledo entwickelte sich zu einem wichtigen politischen Zentrum und die Herrscher bemühten sich um die Einheit des Reiches."],
+      ["es-016","Westgotische Reichsvereinigung","589","Frühes Mittelalter","Religion","König Rekkared trat vom Arianismus zum katholischen Christentum über. Dadurch wurde die religiöse Annäherung zwischen westgotischer Führung und der mehrheitlich katholischen Bevölkerung gefördert."],
+      ["es-017","Muslimische Eroberung der Iberischen Halbinsel","711–718","Mittelalter","Eroberung","Truppen aus Nordafrika überquerten die Straße von Gibraltar und besiegten das westgotische Heer. Große Teile der Iberischen Halbinsel kamen unter muslimische Herrschaft, während sich im Norden christliche Herrschaftsgebiete hielten."],
+      ["es-018","Entstehung von al-Andalus","ab 711","Mittelalter","Gesellschaft","Unter muslimischer Herrschaft entwickelte sich al-Andalus zu einem vielfältigen politischen und kulturellen Raum. Muslimische, christliche und jüdische Gemeinschaften lebten dort in wechselnden politischen Verhältnissen zusammen."],
+      ["es-019","Emirat von Córdoba","756","Mittelalter","Staatlichkeit","Abd ar-Rahman I. gründete ein unabhängiges Emirat in Córdoba. Damit entstand ein eigenständiges politisches Zentrum, das sich von der Herrschaft der Abbasiden in Bagdad löste."],
+      ["es-020","Kalifat von Córdoba","929","Mittelalter","Staatlichkeit","Abd ar-Rahman III. nahm den Kalifentitel an und machte Córdoba zum Zentrum eines mächtigen Staates. Die Stadt entwickelte sich zu einem bedeutenden Ort für Handel, Wissenschaft und Architektur."],
+      ["es-021","Blütezeit von Córdoba","10. Jahrhundert","Mittelalter","Wissenschaft","Córdoba wurde zu einer der bedeutendsten Städte Europas. Bibliotheken, Bildungseinrichtungen, Handwerk und internationale Handelskontakte machten die Stadt zu einem wichtigen kulturellen Zentrum."],
+      ["es-022","Auflösung des Kalifats von Córdoba","1031","Mittelalter","Politik","Innere Konflikte führten zum Ende des Kalifats von Córdoba. Das Gebiet zerfiel in zahlreiche kleinere Taifa-Königreiche, die untereinander konkurrierten und zeitweise mit christlichen Herrschern Bündnisse schlossen."],
+      ["es-023","Schlacht von Las Navas de Tolosa","1212","Mittelalter","Krieg","Ein Bündnis christlicher Königreiche besiegte die Almohaden in einer entscheidenden Schlacht. Der Sieg schwächte die muslimische Herrschaft in großen Teilen der Iberischen Halbinsel nachhaltig."],
+      ["es-024","Eroberung Sevillas durch Kastilien","1248","Mittelalter","Eroberung","König Ferdinand III. eroberte Sevilla für Kastilien. Die Stadt wurde zu einem bedeutenden Zentrum des christlichen Königreichs und spielte später eine wichtige Rolle im atlantischen Handel."],
+      ["es-025","Königreich Granada als letztes muslimisches Herrschaftsgebiet","13.–15. Jahrhundert","Mittelalter","Staatlichkeit","Das Nasridenreich von Granada blieb nach den großen christlichen Eroberungen als letztes muslimisches Königreich auf der Iberischen Halbinsel bestehen. Seine Architektur und Kultur prägten die Region nachhaltig."],
+      ["es-026","Heirat von Isabella von Kastilien und Ferdinand von Aragón","1469","Frühe Neuzeit","Politik","Die Heirat der beiden Herrscher verband die Kronen von Kastilien und Aragón dynastisch. Sie schuf eine wichtige Grundlage für die spätere politische Einigung großer Teile Spaniens, ohne die Königreiche sofort vollständig zu vereinheitlichen."],
+      ["es-027","Eroberung Granadas","1492","Frühe Neuzeit","Krieg","Die katholischen Monarchen eroberten Granada und beendeten damit die muslimische Herrschaft auf der Iberischen Halbinsel. Das Ereignis war ein wichtiger Wendepunkt für die politische und religiöse Entwicklung Spaniens."],
+      ["es-028","Vertreibung der Juden aus Spanien","1492","Frühe Neuzeit","Religion","Das Alhambra-Edikt ordnete die Ausweisung der Juden an, die nicht zum Christentum übertreten wollten. Viele Menschen mussten ihre Heimat verlassen und verbreiteten sephardische Traditionen in anderen Regionen."],
+      ["es-029","Kolumbus erreicht Amerika","1492","Frühe Neuzeit","Entdeckung","Die von den spanischen Monarchen unterstützte Expedition von Christoph Kolumbus erreichte die Karibik. Damit begann eine neue Phase europäischer Expansion, die tiefgreifende Folgen für die Gesellschaften Amerikas hatte."],
+      ["es-030","Beginn des spanischen Weltreichs","16. Jahrhundert","Frühe Neuzeit","Kolonialismus","Spanien baute ein weitreichendes Kolonialreich in Amerika und anderen Weltregionen auf. Silber, Handel und militärische Macht machten das Land zu einer der einflussreichsten Mächte der frühen Neuzeit."],
+      ["es-031","Aufstand der Comuneros","1520–1521","Frühe Neuzeit","Widerstand","In Kastilien erhoben sich Städte und Teile der Bevölkerung gegen die Politik König Karls I. Der Aufstand wurde niedergeschlagen, zeigte aber Konflikte um Steuern, Machtverteilung und politische Mitbestimmung."],
+      ["es-032","Spanische Armada","1588","Frühe Neuzeit","Krieg","König Philipp II. entsandte eine große Flotte gegen England. Das Unternehmen scheiterte und wurde zu einem bedeutenden Ereignis im Machtkampf zwischen den europäischen Seemächten."],
+      ["es-033","Aufstand in Katalonien","1640","Frühe Neuzeit","Widerstand","Der Aufstand der Schnitter begann im Zusammenhang mit den Belastungen durch den Krieg und der zentralistischen Politik der spanischen Monarchie. Er führte zu einem längeren Konflikt um die politische Stellung Kataloniens."],
+      ["es-034","Spanischer Erbfolgekrieg","1701–1714","Frühe Neuzeit","Krieg","Nach dem Tod Karls II. entbrannte ein europäischer Krieg um die spanische Thronfolge. Der Konflikt endete mit einer neuen Dynastie und veränderte die Machtverhältnisse in Europa."],
+      ["es-035","Decretos de Nueva Planta","1707–1716","Frühe Neuzeit","Politik","Die Bourbonen führten nach dem Erbfolgekrieg Verwaltungsreformen durch und schränkten die traditionellen Institutionen mehrerer Gebiete ein. Die Maßnahmen stärkten die Zentralisierung des spanischen Staates."],
+      ["es-036","Napoleonische Besetzung Spaniens","1808","Moderne","Krieg","Französische Truppen besetzten Spanien und setzten die spanische Monarchie unter Druck. Die Krise löste Widerstand, einen langjährigen Unabhängigkeitskrieg und politische Umbrüche aus."],
+      ["es-037","Spanischer Unabhängigkeitskrieg","1808–1814","Moderne","Krieg","Spanische und verbündete portugiesische sowie britische Truppen kämpften gegen die französische Besatzung. Der Krieg prägte die spanische Politik und schwächte die monarchische Ordnung."],
+      ["es-038","Verfassung von Cádiz","1812","Moderne","Politik","Die Cortes von Cádiz verabschiedeten eine liberale Verfassung, die Volkssouveränität und politische Rechte betonte. Sie wurde zu einem wichtigen Bezugspunkt des spanischen Liberalismus."],
+      ["es-039","Verlust der meisten amerikanischen Kolonien","1810er–1820er-Jahre","Moderne","Unabhängigkeit","Unabhängigkeitsbewegungen in Lateinamerika führten zum Verlust eines großen Teils des spanischen Kolonialreichs. Die Entwicklung veränderte Spaniens internationale Stellung und wirtschaftliche Grundlagen."],
+      ["es-040","Glorreiche Revolution","1868","Moderne","Revolution","Ein Aufstand führte zum Sturz von Königin Isabella II. und leitete eine Phase politischer Experimente ein. Spanien erlebte wechselnde Regierungsformen und Konflikte über die zukünftige Staatsordnung."],
+      ["es-041","Erste Spanische Republik","1873–1874","Moderne","Politik","Die Monarchie wurde zeitweise durch eine Republik ersetzt. Innere Konflikte, regionale Aufstände und politische Instabilität führten jedoch dazu, dass die Republik nur kurze Zeit bestand."],
+      ["es-042","Spanisch-Amerikanischer Krieg","1898","Moderne","Krieg","Spanien verlor den Krieg gegen die Vereinigten Staaten und gab die Kontrolle über Kuba, Puerto Rico, Guam und die Philippinen auf. Das Ende des alten Kolonialreichs löste eine tiefgreifende nationale Debatte aus."],
+      ["es-043","Zweite Spanische Republik","1931","Moderne","Politik","Nach dem Ende der Monarchie wurde die Zweite Republik ausgerufen. Sie leitete Reformen in Bildung, Militär, Landwirtschaft und Kirche ein, stieß aber auf starken politischen Widerstand."],
+      ["es-044","Spanischer Bürgerkrieg","1936–1939","Moderne","Krieg","Der Konflikt zwischen republikanischen Kräften und den aufständischen Nationalisten führte zu einem verheerenden Bürgerkrieg. Ausländische Unterstützung und politische Polarisierung machten Spanien zu einem internationalen Brennpunkt."],
+      ["es-045","Diktatur Francisco Francos","1939–1975","Moderne","Politik","Nach dem Sieg der Nationalisten errichtete Francisco Franco eine autoritäre Diktatur. Politische Opposition wurde unterdrückt, während sich Wirtschaft und Gesellschaft im Laufe der Jahrzehnte veränderten."],
+      ["es-046","Spanien im Übergang zur Demokratie","1975–1978","Moderne","Demokratie","Nach Francos Tod begann der Übergang zu einer parlamentarischen Demokratie. König Juan Carlos I. und politische Parteien spielten eine wichtige Rolle bei Verhandlungen und Reformen."],
+      ["es-047","Spanische Verfassung","1978","Moderne","Politik","Die neue Verfassung legte die Grundlagen der heutigen parlamentarischen Monarchie fest. Sie erkannte regionale Autonomie an und schuf einen politischen Rahmen für demokratische Institutionen."],
+      ["es-048","Spanien tritt der Europäischen Gemeinschaft bei","1986","Moderne","Politik","Spanien wurde Mitglied der Europäischen Gemeinschaft und vertiefte damit seine wirtschaftliche und politische Integration in Westeuropa. Der Beitritt unterstützte Modernisierung und internationale Zusammenarbeit."],
+      ["es-049","Einführung des Euro in Spanien","1999–2002","Gegenwart","Wirtschaft","Spanien gehörte zu den Gründungsmitgliedern der Eurozone. Der Euro wurde zunächst als Buchgeld und 2002 als Bargeld eingeführt und veränderte den Alltag sowie die wirtschaftlichen Beziehungen des Landes."],
+      ["es-050","Spanien und die Herausforderungen des 21. Jahrhunderts","seit 2000","Gegenwart","Gesellschaft","Spanien erlebt tiefgreifende Veränderungen durch wirtschaftliche Krisen, Migration, gesellschaftlichen Wandel und Debatten über regionale Autonomie. Diese Entwicklungen prägen die politische Diskussion und die Zukunft des Landes."]
+    ].map(([id,title,date,epoch,category,context]) => ({
+      id,title,date,epoch,category,
+      description: `${context} Das Ereignis steht in Verbindung mit den politischen, kulturellen und gesellschaftlichen Veränderungen der Iberischen Halbinsel. Seine Auswirkungen reichten häufig über die Region hinaus und beeinflussten die Beziehungen Spaniens zu Europa, dem Mittelmeerraum und anderen Weltregionen.`,
+      subtopics: ["Politische und gesellschaftliche Hintergründe","Langfristige Auswirkungen auf Spanien und Europa"],
+      significance: "Das Ereignis ist ein wichtiger Baustein zum Verständnis der spanischen Geschichte und ihrer internationalen Verflechtungen."
+    })),
+
+    it: [
+      ["it-001","Frühe Besiedlung der Italienischen Halbinsel","Altsteinzeit","Vorgeschichte","Besiedlung","Die Italienische Halbinsel wurde bereits in der Altsteinzeit von frühen Menschen bewohnt. Fossilien und Werkzeuge zeigen, dass verschiedene Menschenarten die Landschaften nutzten und sich an unterschiedliche Umweltbedingungen anpassten."],
+      ["it-002","Neolithische Revolution in Italien","ab etwa 6000 v. Chr.","Vorgeschichte","Landwirtschaft","Mit der Ausbreitung von Ackerbau und Viehzucht entstanden in Italien sesshafte Gemeinschaften. Neue Techniken, Keramik und Handelskontakte veränderten die Lebensweise und führten zu größeren Siedlungen."],
+      ["it-003","Etruskische Kultur","um 900–100 v. Chr.","Antike","Kultur","Die Etrusker entwickelten in Mittelitalien eine eigenständige Kultur mit Städten, Kunsthandwerk und religiösen Traditionen. Ihr Einfluss auf die frühe römische Gesellschaft war bedeutend."],
+      ["it-004","Griechische Kolonien in Süditalien","ab dem 8. Jahrhundert v. Chr.","Antike","Besiedlung","Griechische Siedler gründeten zahlreiche Kolonien in Süditalien und auf Sizilien. Die Region wurde als Magna Graecia bekannt und entwickelte sich zu einem wichtigen Zentrum griechischer Sprache, Kunst und Philosophie."],
+      ["it-005","Gründung Roms","traditionell 753 v. Chr.","Antike","Stadtgeschichte","Nach der römischen Überlieferung wurde Rom im Jahr 753 v. Chr. gegründet. Historisch entwickelte sich die Stadt über längere Zeit aus mehreren Siedlungen am Tiber zu einem bedeutenden politischen Zentrum."],
+      ["it-006","Römische Königszeit","traditionell 753–509 v. Chr.","Antike","Politik","Der Überlieferung nach wurde Rom zunächst von Königen regiert. In dieser Zeit entstanden wichtige religiöse und politische Einrichtungen, die später die Entwicklung der römischen Republik beeinflussten."],
+      ["it-007","Gründung der Römischen Republik","509 v. Chr.","Antike","Politik","Nach der traditionellen Überlieferung wurde der letzte König vertrieben und eine Republik eingerichtet. Die politische Ordnung beruhte auf gewählten Ämtern, Senat und Volksversammlungen, wobei die Macht zunächst stark auf die Oberschicht konzentriert war."],
+      ["it-008","Ständekämpfe in Rom","494–287 v. Chr.","Antike","Gesellschaft","Die Plebejer kämpften über Generationen um politische Rechte und Schutz vor willkürlicher Behandlung. Die Konflikte führten zu wichtigen Reformen und erweiterten schrittweise die Beteiligungsmöglichkeiten verschiedener Bevölkerungsgruppen."],
+      ["it-009","Römische Eroberung Mittelitaliens","5.–3. Jahrhundert v. Chr.","Antike","Eroberung","Rom weitete seinen Einfluss zunächst über Latium und anschließend über große Teile Mittelitaliens aus. Bündnisse, Kriege und Verträge bildeten die Grundlage für den Aufstieg der Stadt zur regionalen Macht."],
+      ["it-010","Pyrrhischer Krieg","280–275 v. Chr.","Antike","Krieg","Rom kämpfte gegen König Pyrrhos von Epirus, der süditalienische Städte unterstützte. Obwohl Pyrrhos mehrere Schlachten gewann, konnte er seine Ziele nicht dauerhaft erreichen und Rom setzte seine Expansion fort."],
+      ["it-011","Erster Punischer Krieg","264–241 v. Chr.","Antike","Krieg","Rom und Karthago kämpften um die Kontrolle über Sizilien und das westliche Mittelmeer. Der römische Sieg führte dazu, dass Sizilien zur ersten römischen Provinz außerhalb der Italienischen Halbinsel wurde."],
+      ["it-012","Zweiter Punischer Krieg in Italien","218–201 v. Chr.","Antike","Krieg","Hannibal überquerte die Alpen und führte den Krieg direkt nach Italien. Trotz schwerer römischer Niederlagen gelang es Rom, den Konflikt zu überstehen und schließlich Karthago zu besiegen."],
+      ["it-013","Dritter Punischer Krieg und Zerstörung Karthagos","149–146 v. Chr.","Antike","Krieg","Rom zerstörte Karthago nach einem weiteren Krieg und wurde zur dominierenden Macht im westlichen Mittelmeer. Die Entwicklung verstärkte den Einfluss Roms auch auf die Politik der Italienischen Halbinsel."],
+      ["it-014","Spartacus-Aufstand","73–71 v. Chr.","Antike","Aufstand","Ein Aufstand versklavter Menschen unter Führung des Spartacus erschütterte die Römische Republik. Die Bewegung wurde militärisch niedergeschlagen, machte aber die sozialen Spannungen und die Abhängigkeit von Sklavenarbeit sichtbar."],
+      ["it-015","Caesar überschreitet den Rubikon","49 v. Chr.","Antike","Politik","Julius Caesar überschritt mit seinen Truppen den Rubikon und löste damit einen Bürgerkrieg aus. Der Schritt symbolisierte den Bruch mit der republikanischen Ordnung und führte zur Konzentration politischer Macht."],
+      ["it-016","Ermordung Julius Caesars","44 v. Chr.","Antike","Politik","Eine Gruppe von Senatoren ermordete Caesar an den Iden des März. Das Attentat sollte die Republik retten, führte jedoch zu weiteren Bürgerkriegen und ebnete den Weg für die Alleinherrschaft des Augustus."],
+      ["it-017","Beginn des Römischen Kaiserreichs","27 v. Chr.","Antike","Staatlichkeit","Octavian erhielt den Ehrennamen Augustus und begründete eine neue politische Ordnung. Die Republik blieb formal bestehen, doch die entscheidende Macht lag nun beim Kaiser."],
+      ["it-018","Pompeji wird beim Vesuvausbruch verschüttet","79 n. Chr.","Antike","Naturereignis","Der Ausbruch des Vesuvs verschüttete Pompeji und weitere Orte am Golf von Neapel. Die erhaltenen Gebäude, Gegenstände und Wandmalereien liefern außergewöhnlich detaillierte Einblicke in den Alltag der römischen Welt."],
+      ["it-019","Krise des Römischen Reiches","3. Jahrhundert","Antike","Politik","Das Römische Reich erlebte schwere politische, militärische und wirtschaftliche Krisen. Häufige Kaiserwechsel, Grenzkonflikte und wirtschaftliche Schwierigkeiten bedrohten die Stabilität des Staates."],
+      ["it-020","Konstantin und das Christentum","313","Antike","Religion","Kaiser Konstantin und Licinius vereinbarten eine Politik der religiösen Duldung, die häufig mit dem Mailänder Edikt verbunden wird. Das Christentum konnte sich dadurch freier entwickeln und gewann zunehmend politischen Einfluss."],
+      ["it-021","Gründung Konstantinopels","330","Antike","Stadtgeschichte","Kaiser Konstantin machte Byzantion zur neuen kaiserlichen Hauptstadt und benannte die Stadt nach sich. Obwohl sie außerhalb Italiens lag, veränderte die Gründung die politische Bedeutung Roms und der Italienischen Halbinsel."],
+      ["it-022","Ende des Weströmischen Reiches","476","Spätantike","Politik","Der germanische Heerführer Odoaker setzte den letzten weströmischen Kaiser Romulus Augustulus ab. Das Ereignis gilt traditionell als Ende des Weströmischen Reiches und markiert einen wichtigen Übergang zur mittelalterlichen Geschichte Italiens."],
+      ["it-023","Ostgotenreich in Italien","493–553","Frühes Mittelalter","Staatlichkeit","Theoderich der Große errichtete ein ostgotisches Königreich in Italien. Er versuchte, römische Verwaltungstraditionen mit der Herrschaft der Goten zu verbinden und förderte die Stabilität des Landes."],
+      ["it-024","Justinianische Rückeroberung Italiens","535–554","Frühes Mittelalter","Krieg","Das Byzantinische Reich führte einen langen Krieg gegen die Ostgoten, um Italien zurückzugewinnen. Die Kämpfe verwüsteten große Teile der Halbinsel und schwächten ihre wirtschaftlichen und gesellschaftlichen Strukturen."],
+      ["it-025","Langobardische Invasion","568","Frühes Mittelalter","Eroberung","Die Langobarden drangen nach Italien ein und gründeten mehrere Herrschaftsgebiete. Dadurch entstand eine politische Aufteilung, die die Geschichte der Halbinsel über viele Jahrhunderte beeinflusste."],
+      ["it-026","Kirchenstaat entsteht","8. Jahrhundert","Mittelalter","Religion","Die Päpste bauten ihre weltliche Herrschaft in Mittelitalien aus. Daraus entwickelte sich der Kirchenstaat, der über Jahrhunderte eine eigenständige politische Macht neben den italienischen Städten und Königreichen blieb."],
+      ["it-027","Krönung Karls des Großen in Rom","800","Mittelalter","Politik","Papst Leo III. krönte Karl den Großen in Rom zum Kaiser. Die Krönung stärkte die Verbindung zwischen Papsttum und fränkischer Herrschaft und beeinflusste die europäische Politik des Mittelalters."],
+      ["it-028","Seerepublik Venedig wird bedeutende Handelsmacht","10.–15. Jahrhundert","Mittelalter","Handel","Venedig entwickelte sich zu einer mächtigen Seerepublik mit weitreichenden Handelsverbindungen. Die Stadt verband Europa mit dem östlichen Mittelmeer und spielte eine wichtige Rolle im Handel mit Luxusgütern."],
+      ["it-029","Seerepublik Genua","11.–15. Jahrhundert","Mittelalter","Handel","Genua wurde zu einer bedeutenden Handels- und Seemacht im Mittelmeer. Kaufleute und Schiffe der Stadt waren in zahlreichen Häfen aktiv und konkurrierten mit anderen Handelsrepubliken."],
+      ["it-030","Normannische Eroberung Süditaliens","11. Jahrhundert","Mittelalter","Eroberung","Normannische Herrscher eroberten schrittweise Gebiete in Süditalien und auf Sizilien. Sie schufen neue politische Strukturen und verbanden lateinische, griechische und arabische Einflüsse."],
+      ["it-031","Königreich Sizilien unter Roger II.","1130","Mittelalter","Staatlichkeit","Roger II. wurde zum König von Sizilien gekrönt und vereinte große Teile Süditaliens unter seiner Herrschaft. Sein Reich war für eine vielfältige Verwaltung und den kulturellen Austausch bekannt."],
+      ["it-032","Italienische Renaissance beginnt","14. Jahrhundert","Renaissance","Kunst","In italienischen Städten wie Florenz entwickelten sich neue Formen von Kunst, Literatur und Wissenschaft. Die Renaissance griff antike Vorbilder auf und förderte zugleich neue Ideen über Mensch, Natur und Gesellschaft."],
+      ["it-033","Florenz unter den Medici","15. Jahrhundert","Renaissance","Politik","Die Familie Medici gewann großen politischen und wirtschaftlichen Einfluss in Florenz. Durch ihre Förderung von Kunst und Wissenschaft wurde die Stadt zu einem zentralen Ort der Renaissance."],
+      ["it-034","Leonardo da Vinci und die Hochrenaissance","15.–16. Jahrhundert","Renaissance","Kunst","Leonardo da Vinci verband künstlerische Arbeit mit Beobachtungen aus Naturwissenschaft und Technik. Seine Werke und Notizbücher wurden zu bedeutenden Beispielen des vielseitigen Denkens der Renaissance."],
+      ["it-035","Michelangelo gestaltet die Sixtinische Kapelle","1508–1512","Renaissance","Kunst","Michelangelo schuf die berühmten Deckenfresken der Sixtinischen Kapelle in Rom. Das Werk wurde zu einem Höhepunkt der Renaissancekunst und beeinflusste die europäische Malerei nachhaltig."],
+      ["it-036","Sack von Rom","1527","Frühe Neuzeit","Krieg","Truppen des Kaisers Karl V. plünderten Rom und verursachten schwere Zerstörungen. Das Ereignis erschütterte das Papsttum und gilt als ein Wendepunkt der italienischen Renaissance."],
+      ["it-037","Konzil von Trient","1545–1563","Frühe Neuzeit","Religion","Das Konzil von Trient reagierte auf die Reformation und leitete wichtige Reformen innerhalb der katholischen Kirche ein. Die Beschlüsse prägten die katholische Konfession und ihre Institutionen über Jahrhunderte."],
+      ["it-038","Italien im Spanischen Erbfolgekrieg","1701–1714","Frühe Neuzeit","Krieg","Italienische Gebiete wurden zu wichtigen Schauplätzen des Spanischen Erbfolgekriegs. Die Friedensverträge veränderten die Herrschaftsverhältnisse und stärkten den Einfluss der Habsburger in Teilen der Halbinsel."],
+      ["it-039","Napoleonische Herrschaft in Italien","1796–1814","Moderne","Politik","Napoleonische Truppen eroberten große Teile Italiens und führten neue Verwaltungs- und Rechtsstrukturen ein. Die französische Herrschaft verbreitete Reformideen, löste aber auch Widerstand und politische Konflikte aus."],
+      ["it-040","Kongress von Wien und Neuordnung Italiens","1814–1815","Moderne","Politik","Der Wiener Kongress stellte nach den Napoleonischen Kriegen viele frühere Herrschaftsverhältnisse wieder her. Italien blieb politisch zersplittert und wurde weiterhin von verschiedenen europäischen Mächten beeinflusst."],
+      ["it-041","Risorgimento","19. Jahrhundert","Moderne","Nationalbewegung","Die italienische Nationalbewegung setzte sich für die politische Einigung der Halbinsel ein. Liberale, Republikaner und Monarchisten verfolgten dabei unterschiedliche Vorstellungen davon, wie ein geeintes Italien aussehen sollte."],
+      ["it-042","Revolutionen von 1848 in Italien","1848","Moderne","Revolution","In mehreren italienischen Staaten kam es zu Aufständen und Forderungen nach Verfassungen sowie nationaler Einheit. Die Revolutionen scheiterten zunächst, verstärkten aber die Einigungsbewegung."],
+      ["it-043","Garibaldis Zug der Tausend","1860","Moderne","Nationalbewegung","Giuseppe Garibaldi führte eine Freiwilligentruppe nach Sizilien und Süditalien. Seine militärischen Erfolge trugen entscheidend dazu bei, große Teile der Halbinsel unter der Führung des Hauses Savoyen zu vereinen."],
+      ["it-044","Gründung des Königreichs Italien","1861","Moderne","Staatlichkeit","Victor Emanuel II. wurde zum König des vereinigten Italien erklärt. Die Einigung war damit weit fortgeschritten, doch Venetien und Rom gehörten zunächst noch nicht zum neuen Staat."],
+      ["it-045","Rom wird Hauptstadt Italiens","1871","Moderne","Politik","Nach dem Ende der weltlichen Herrschaft des Papstes wurde Rom zur Hauptstadt des Königreichs Italien. Damit erhielt die nationale Einigung eine wichtige symbolische und politische Vollendung."],
+      ["it-046","Italien im Ersten Weltkrieg","1915–1918","Moderne","Krieg","Italien trat 1915 auf Seiten der Entente in den Ersten Weltkrieg ein. Die Kämpfe an der Alpenfront waren verlustreich und prägten die politische Entwicklung des Landes nach Kriegsende."],
+      ["it-047","Marsch auf Rom und Aufstieg Mussolinis","1922","Moderne","Politik","Benito Mussolinis faschistische Bewegung nutzte politische Instabilität und Gewalt, um die Macht zu übernehmen. Der König ernannte Mussolini zum Ministerpräsidenten und ermöglichte damit den Beginn der faschistischen Diktatur."],
+      ["it-048","Italien im Zweiten Weltkrieg und Waffenstillstand","1940–1943","Moderne","Krieg","Italien trat 1940 an der Seite Deutschlands in den Zweiten Weltkrieg ein. Nach militärischen Niederlagen und dem Sturz Mussolinis schloss die neue Regierung 1943 einen Waffenstillstand mit den Alliierten."],
+      ["it-049","Italienische Republik entsteht","1946","Moderne","Politik","In einem Referendum stimmte die Mehrheit für die Abschaffung der Monarchie. Italien wurde zur Republik und begann mit dem Aufbau einer neuen demokratischen Staatsordnung."],
+      ["it-050","Italien wird Gründungsmitglied der Europäischen Wirtschaftsgemeinschaft","1957","Moderne","Politik","Italien unterzeichnete gemeinsam mit fünf weiteren Staaten die Römischen Verträge. Damit wurde die Grundlage der Europäischen Wirtschaftsgemeinschaft geschaffen, aus der sich später die Europäische Union entwickelte."]
+    ].map(([id,title,date,epoch,category,context]) => ({
+      id,title,date,epoch,category,
+      description: `${context} Das Ereignis steht im Zusammenhang mit der langen Geschichte der Italienischen Halbinsel, die von regionalen Kulturen, politischen Umbrüchen und intensiven Kontakten zum Mittelmeerraum geprägt wurde. Seine Bedeutung reicht von lokalen Entwicklungen bis zu weitreichenden europäischen Veränderungen.`,
+      subtopics: ["Historische Hintergründe und beteiligte Kräfte","Kulturelle, politische und gesellschaftliche Folgen"],
+      significance: "Das Ereignis trägt wesentlich zum Verständnis der italienischen Geschichte und der Entwicklung Europas bei."
+    })),
