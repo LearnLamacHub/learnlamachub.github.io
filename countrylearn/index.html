@@ -3792,647 +3792,486 @@ const universes = {    /* =====================================================
       description: `${context} Das Ereignis prägte die Entwicklung Finnlands und seine Beziehungen zu Schweden, Russland und dem übrigen Europa. Seine Folgen beeinflussten politische Institutionen, Sprache, Wirtschaft und Gesellschaft.`,
       subtopics: ["Historischer Hintergrund","Langfristige Auswirkungen"],
       significance: `${title} ist ein wichtiger Bezugspunkt für das Verständnis der finnischen Geschichte.`
-    })),    };
+    })),    
+    };
 
     // ============================================================
     // HISTORY UNIVERSE – PART 8/8
-    // FINAL LOGIC, INTERACTIONS AND INITIALIZATION
+    // FUNKTIONEN UND EVENT-HANDLER
     // ============================================================
 
-    (() => {
-      "use strict";
+    let HU_currentCountry = "fr";
+    let HU_currentEvents = [];
+    let HU_filteredEvents = [];
+    let HU_currentEventIndex = 0;
+    let HU_activeEpoch = "all";
+    let HU_currentSearch = "";
+    let HU_currentFavorite = false;
 
-      const STORAGE = {
-        favorites: "historyUniverse_favorites",
-        visited: "historyUniverse_visited",
-        theme: "historyUniverse_theme"
-      };
+    const HU_favorites = new Set(
+      JSON.parse(localStorage.getItem("hu_favorites") || "[]")
+    );
 
-      const $ = (id) => document.getElementById(id);
+    const HU_progress = new Set(
+      JSON.parse(localStorage.getItem("hu_progress") || "[]")
+    );
 
-      const findElement = (...ids) => {
-        for (const id of ids) {
-          const element = $(id);
-          if (element) return element;
-        }
-        return null;
-      };
+    const HU_$ = id => document.getElementById(id);
 
-      const state = {
-        region: Object.keys(universes)[0],
-        events: [],
-        filtered: [],
-        currentIndex: 0,
-        favorites: load(STORAGE.favorites, []),
-        visited: load(STORAGE.visited, []),
-        favoritesOnly: false,
-        search: "",
-        epoch: "all",
-        category: "all"
-      };
+    function HU_save() {
+      localStorage.setItem("hu_favorites", JSON.stringify([...HU_favorites]));
+      localStorage.setItem("hu_progress", JSON.stringify([...HU_progress]));
+    }
 
-      function load(key, fallback) {
-        try {
-          const value = JSON.parse(localStorage.getItem(key));
-          return value ?? fallback;
-        } catch {
-          return fallback;
-        }
+    function HU_escape(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[c]);
+    }
+
+    function HU_countryName(id) {
+      const country = countries[id];
+      if (!country) return id.toUpperCase();
+
+      return typeof country === "string"
+        ? country
+        : country.name || country.title || id.toUpperCase();
+    }
+
+    function HU_eventKey(event) {
+      return `${HU_currentCountry}:${event.id}`;
+    }
+
+    function HU_getAllEvents() {
+      return universes[HU_currentCountry] || [];
+    }
+
+    function HU_updateProgress() {
+      const total = HU_getAllEvents().length;
+      const completed = HU_getAllEvents().filter(
+        event => HU_progress.has(HU_eventKey(event))
+      ).length;
+
+      const percentage = total
+        ? Math.round(completed / total * 100)
+        : 0;
+
+      if (HU$("progressText")) {
+        HU$("progressText").textContent =
+          `${completed} von ${total} Ereignissen gelesen`;
       }
 
-      function save(key, value) {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-        } catch (error) {
-          console.warn("Speichern nicht möglich:", error);
-        }
+      if (HU$("progressFill")) {
+        HU$("progressFill").style.width = `${percentage}%`;
+      }
+    }
+
+    function HU$(id) {
+      return document.getElementById(id);
+    }
+
+    // ------------------------------------------------------------
+    // SEITENNAVIGATION
+    // ------------------------------------------------------------
+
+    function showPage(page) {
+      document.querySelectorAll('[id^="page-"]').forEach(element => {
+        element.classList.remove("active");
+        element.hidden = true;
+      });
+
+      const target = HU$("page-" + page);
+
+      if (target) {
+        target.hidden = false;
+        target.classList.add("active");
       }
 
-      function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;"
-        })[char]);
-      }
-
-      function getRegionName(key) {
-        const names = {
-          fr: "Frankreich", de: "Deutschland", us: "USA",
-          af: "Afrika", gl: "Grönland", es: "Spanien",
-          it: "Italien", ru: "Russland", al: "Albanien",
-          ca: "Kanada", nz: "Neuseeland", jp: "Japan",
-          cn: "China", bd: "Bangladesch", gh: "Ghana",
-          ug: "Uganda", il: "Israel", no: "Norwegen",
-          se: "Schweden", fi: "Finnland", nl: "Niederlande",
-          pl: "Polen", tz: "Tansania", gr: "Griechenland",
-          mg: "Madagaskar", ak: "Alaska"
-        };
-
-        return names[key] || key.toUpperCase();
-      }
-
-      function getEventId(event) {
-        return String(event.id ?? event.title ?? "");
-      }
-
-      function isFavorite(event) {
-        return state.favorites.includes(
-          `${state.region}:${getEventId(event)}`
+      document.querySelectorAll("[data-page]").forEach(link => {
+        link.classList.toggle(
+          "active",
+          link.dataset.page === page
         );
-      }
+      });
 
-      function isVisited(event) {
-        return state.visited.includes(
-          `${state.region}:${getEventId(event)}`
+      if (page === "countries") filterCountries("");
+      if (page === "search") searchEvents();
+      if (page === "favorites") renderFavorites();
+
+      HU_updateProgress();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleMobileMenu() {
+      const nav = HU$("navLinks");
+      if (nav) nav.classList.toggle("open");
+    }
+
+    // ------------------------------------------------------------
+    // LÄNDERÜBERSICHT
+    // ------------------------------------------------------------
+
+    function filterCountries(query = "") {
+      const grid = HU$("countryGrid");
+      if (!grid) return;
+
+      const search = String(query).toLowerCase();
+
+      const entries = Object.entries(countries).filter(([id, country]) => {
+        const name = HU_countryName(id);
+        const description = typeof country === "object"
+          ? country.description || ""
+          : "";
+
+        return `${name} ${description} ${id}`
+          .toLowerCase()
+          .includes(search);
+      });
+
+      grid.innerHTML = entries.map(([id, country]) => {
+        const name = HU_countryName(id);
+        const count = (universes[id] || []).length;
+
+        const flag = typeof country === "object"
+          ? country.flag || "🌍"
+          : "🌍";
+
+        return `
+          <button class="country-card"
+            type="button"
+            onclick="selectCountry('${HU_escape(id)}')">
+            <span class="country-flag">${HU_escape(flag)}</span>
+            <span class="country-name">${HU_escape(name)}</span>
+            <span class="country-count">${count} historische Ereignisse</span>
+          </button>
+        `;
+      }).join("");
+
+      if (!entries.length) {
+        grid.innerHTML = "<p>Keine passenden Länder gefunden.</p>";
+      }
+    }
+
+    function selectCountry(id) {
+      if (!universes[id]) return;
+
+      HU_currentCountry = id;
+      HU_currentEvents = HU_getAllEvents();
+      HU_activeEpoch = "all";
+      HU_currentSearch = "";
+
+      const title = HU$("universeTitle");
+      if (title) title.textContent = HU_countryName(id);
+
+      showPage("universe");
+      renderUniverse();
+    }
+
+    // ------------------------------------------------------------
+    // UNIVERSUM UND EPOCHENFILTER
+    // ------------------------------------------------------------
+
+    function filterEpoch(epoch) {
+      HU_activeEpoch = epoch;
+
+      document.querySelectorAll("[data-epoch]").forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.epoch === epoch
         );
+      });
+
+      renderUniverse();
+    }
+
+    function renderUniverse() {
+      HU_currentEvents = HU_getAllEvents();
+
+      HU_filteredEvents = HU_currentEvents.filter(event => {
+        const matchesEpoch =
+          HU_activeEpoch === "all" ||
+          event.epoch === HU_activeEpoch;
+
+        const searchText = [
+          event.title,
+          event.date,
+          event.description,
+          event.category
+        ].join(" ").toLowerCase();
+
+        const matchesSearch =
+          !HU_currentSearch ||
+          searchText.includes(HU_currentSearch.toLowerCase());
+
+        return matchesEpoch && matchesSearch;
+      });
+
+      const stars = HU$("universeStars");
+      const connections = HU$("universeConnections");
+
+      if (stars) {
+        stars.innerHTML = HU_filteredEvents.map((event, index) => {
+          const x = 5 + ((index * 37) % 90);
+          const y = 8 + ((index * 53) % 82);
+
+          return `
+            <circle class="universe-star"
+              cx="${x}%"
+              cy="${y}%"
+              r="5"
+              tabindex="0"
+              role="button"
+              aria-label="${HU_escape(event.title)}"
+              onclick="openDetail(${HU_currentEvents.indexOf(event)})"
+              style="cursor:pointer">
+              <title>${HU_escape(event.title)}</title>
+            </circle>
+          `;
+        }).join("");
       }
 
-      function getDescription(event) {
-        return event.description || event.context || event.significance || "";
+      if (connections) {
+        connections.innerHTML = "";
       }
 
-      function getEpoch(event) {
-        return event.epoch || "Weitere Epochen";
-      }
+      const count = HU$("epochCountAll");
+      if (count) count.textContent = HU_filteredEvents.length;
 
-      function getCategory(event) {
-        return event.category || "Allgemeine Geschichte";
-      }
+      HU_updateProgress();
+    }
 
-      function getSubtopics(event) {
-        if (Array.isArray(event.subtopics)) return event.subtopics;
-        if (Array.isArray(event.topics)) return event.topics;
-        return [];
-      }
+    // ------------------------------------------------------------
+    // GLOBALE SUCHE
+    // ------------------------------------------------------------
 
-      function updateRegion() {
-        const select = findElement("countrySelect", "regionSelect", "countrySelector");
+    function searchEvents() {
+      const search = HU$("eventSearch")?.value.toLowerCase() || "";
+      const countryFilter = HU$("searchCountry")?.value || "all";
+      const epochFilter = HU$("searchEpoch")?.value || "all";
+      const centuryFilter = HU$("searchCentury")?.value || "all";
+      const categoryFilter = HU$("searchCategory")?.value || "all";
 
-        if (select && universes[select.value]) {
-          state.region = select.value;
-        }
+      const results = [];
 
-        state.events = Array.isArray(universes[state.region])
-          ? universes[state.region]
-          : [];
+      Object.entries(universes).forEach(([countryId, events]) => {
+        if (countryFilter !== "all" && countryFilter !== countryId) return;
 
-        state.currentIndex = 0;
-        state.favoritesOnly = false;
-
-        const title = findElement("regionTitle", "countryTitle", "currentCountry");
-        if (title) title.textContent = getRegionName(state.region);
-
-        filterEvents();
-        renderUniverse();
-      }
-
-      function filterEvents() {
-        const searchInput = findElement("searchInput", "eventSearch", "search");
-        const epochSelect = findElement("epochFilter", "periodFilter");
-        const categorySelect = findElement("categoryFilter", "typeFilter");
-
-        state.search = searchInput?.value.trim().toLowerCase() || "";
-        state.epoch = epochSelect?.value || "all";
-        state.category = categorySelect?.value || "all";
-
-        state.filtered = state.events.filter(event => {
+        events.forEach(event => {
           const searchable = [
             event.title,
             event.date,
-            getDescription(event),
-            getEpoch(event),
-            getCategory(event),
-            ...(getSubtopics(event))
+            event.description,
+            event.category,
+            event.epoch
           ].join(" ").toLowerCase();
 
-          const matchesSearch = !state.search ||
-            searchable.includes(state.search);
+          if (search && !searchable.includes(search)) return;
+          if (epochFilter !== "all" && event.epoch !== epochFilter) return;
+          if (categoryFilter !== "all" && event.category !== categoryFilter) return;
 
-          const matchesEpoch = state.epoch === "all" ||
-            getEpoch(event) === state.epoch;
+          if (centuryFilter !== "all") {
+            const year = parseInt(String(event.date).match(/\d{3,4}/)?.[0]);
+            const century = year ? Math.ceil(year / 100) : null;
 
-          const matchesCategory = state.category === "all" ||
-            getCategory(event) === state.category;
+            if (String(century) !== centuryFilter) return;
+          }
 
-          const matchesFavorites = !state.favoritesOnly ||
-            isFavorite(event);
-
-          return matchesSearch &&
-            matchesEpoch &&
-            matchesCategory &&
-            matchesFavorites;
+          results.push({ countryId, event });
         });
+      });
 
-        state.currentIndex = Math.min(
-          state.currentIndex,
-          Math.max(0, state.filtered.length - 1)
-        );
+      const container = HU$("searchResults");
+      if (!container) return;
 
-        renderEvents();
-        updateCounters();
+      container.innerHTML = results.map(({ countryId, event }) => `
+        <button class="search-result"
+          type="button"
+          onclick="selectCountry('${HU_escape(countryId)}');openDetail(${universes[countryId].indexOf(event)})">
+          <span>${HU_escape(HU_countryName(countryId))}</span>
+          <strong>${HU_escape(event.title)}</strong>
+          <small>${HU_escape(event.date)} · ${HU_escape(event.epoch)}</small>
+        </button>
+      `).join("");
+
+      if (!results.length) {
+        container.innerHTML = "<p>Keine Ergebnisse gefunden.</p>";
       }
+    }
 
-      function renderUniverse() {
-        renderEvents();
-        renderFilters();
-        renderCounters();
-        renderProgress();
-        renderMap();
-      }
+    // ------------------------------------------------------------
+    // DETAILANSICHT
+    // ------------------------------------------------------------
 
-      function renderEvents() {
-        const container = findElement(
-          "eventsGrid", "eventGrid", "timeline", "eventsContainer",
-          "historyEvents"
-        );
+    function openDetail(index) {
+      const event = HU_currentEvents[index];
+      if (!event) return;
 
-        if (!container) return;
+      HU_currentEventIndex = index;
 
-        if (state.filtered.length === 0) {
-          container.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-icon">⌕</div>
-              <h3>Keine Ereignisse gefunden</h3>
-              <p>Ändere deine Suche oder passe die Filter an.</p>
-              <button type="button" class="reset-filters" data-action="reset">
-                Filter zurücksetzen
-              </button>
-            </div>
-          `;
-          return;
-        }
+      const fields = {
+        detailCountry: HU_countryName(HU_currentCountry),
+        detailCategory: event.category || "",
+        detailTitle: event.title || "",
+        detailDate: event.date || "",
+        detailDescription: event.description || "",
+        detailSignificance: event.significance || ""
+      };
 
-        container.innerHTML = state.filtered.map((event, index) => {
-          const favorite = isFavorite(event);
-          const visited = isVisited(event);
+      Object.entries(fields).forEach(([id, value]) => {
+        const element = HU$(id);
+        if (element) element.textContent = value;
+      });
+
+      const subtopics = HU$("detailSubtopics");
+
+      if (subtopics) {
+        subtopics.innerHTML = (event.subtopics || []).map(topic => {
+          if (typeof topic === "string") {
+            return `<div class="subtopic">${HU_escape(topic)}</div>`;
+          }
 
           return `
-            <article class="event-card ${visited ? "is-visited" : ""}"
-              data-event-index="${index}" tabindex="0">
-              <div class="event-card-top">
-                <span class="event-epoch">${escapeHTML(getEpoch(event))}</span>
-                <button class="favorite-button ${favorite ? "active" : ""}"
-                  data-action="favorite"
-                  data-index="${index}"
-                  aria-label="${favorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen"}">
-                  ${favorite ? "★" : "☆"}
-                </button>
-              </div>
-              <div class="event-date">${escapeHTML(event.date || "Undatiert")}</div>
-              <h3>${escapeHTML(event.title)}</h3>
-              <p>${escapeHTML(getDescription(event))}</p>
-              <div class="event-card-bottom">
-                <span class="event-category">${escapeHTML(getCategory(event))}</span>
-                <span class="event-open">Details ansehen →</span>
-              </div>
-            </article>
+            <div class="subtopic">
+              <strong>${HU_escape(topic.title || "")}</strong>
+              <p>${HU_escape(topic.text || "")}</p>
+            </div>
           `;
         }).join("");
       }
 
-      function renderFilters() {
-        const epochSelect = findElement("epochFilter", "periodFilter");
-        const categorySelect = findElement("categoryFilter", "typeFilter");
+      HU_currentFavorite = HU_favorites.has(HU_eventKey(event));
 
-        if (epochSelect) {
-          const selected = epochSelect.value || "all";
-          const epochs = [...new Set(state.events.map(getEpoch))].sort();
-
-          epochSelect.innerHTML =
-            `<option value="all">Alle Epochen</option>` +
-            epochs.map(epoch =>
-              `<option value="${escapeHTML(epoch)}">${escapeHTML(epoch)}</option>`
-            ).join("");
-
-          epochSelect.value = epochs.includes(selected) ? selected : "all";
-        }
-
-        if (categorySelect) {
-          const selected = categorySelect.value || "all";
-          const categories = [...new Set(state.events.map(getCategory))].sort();
-
-          categorySelect.innerHTML =
-            `<option value="all">Alle Kategorien</option>` +
-            categories.map(category =>
-              `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
-            ).join("");
-
-          categorySelect.value = categories.includes(selected) ? selected : "all";
-        }
+      const favoriteButton = HU$("favoriteEventButton");
+      if (favoriteButton) {
+        favoriteButton.textContent = HU_currentFavorite
+          ? "★ Aus Favoriten entfernen"
+          : "☆ Zu Favoriten hinzufügen";
       }
 
-      function renderCounters() {
-        const total = state.events.length;
-        const favorites = state.events.filter(isFavorite).length;
-        const visited = state.events.filter(isVisited).length;
-
-        setText(["totalEvents", "eventCount"], total);
-        setText(["favoriteCount", "favoritesCount"], favorites);
-        setText(["visitedCount", "completedCount"], visited);
-        setText(["filteredCount", "resultsCount"], state.filtered.length);
+      const overlay = HU$("detailOverlay");
+      if (overlay) {
+        overlay.classList.add("active");
+        overlay.hidden = false;
       }
 
-      function updateCounters() {
-        setText(["filteredCount", "resultsCount"], state.filtered.length);
-        renderCounters();
+      document.body.classList.add("modal-open");
+    }
+
+    function closeDetail() {
+      const overlay = HU$("detailOverlay");
+
+      if (overlay) {
+        overlay.classList.remove("active");
+        overlay.hidden = true;
       }
 
-      function setText(ids, value) {
-        const element = findElement(...ids);
-        if (element) element.textContent = String(value);
+      document.body.classList.remove("modal-open");
+    }
+
+    function closeDetailOutside(event) {
+      if (event.target === HU$("detailOverlay")) {
+        closeDetail();
       }
+    }
 
-      function renderProgress() {
-        const total = state.events.length;
-        const visited = state.events.filter(isVisited).length;
-        const percentage = total ? Math.round(visited / total * 100) : 0;
+    function navigateEvent(direction) {
+      const next = HU_currentEventIndex + direction;
 
-        setText(["progressText", "progressPercentage"], `${percentage}%`);
-        setText(["progressCount"], `${visited} / ${total}`);
+      if (next < 0 || next >= HU_currentEvents.length) return;
 
-        const bar = findElement("progressBar", "progressFill");
-        if (bar) {
-          bar.style.width = `${percentage}%`;
-          bar.setAttribute("aria-valuenow", String(percentage));
-        }
-      }
+      openDetail(next);
+    }
 
-      function renderMap() {
-        const map = findElement("starMap", "universeMap", "worldMap");
-        if (!map) return;
+    function toggleCurrentFavorite() {
+      const event = HU_currentEvents[HU_currentEventIndex];
+      if (!event) return;
 
-        const regions = Object.keys(universes);
-        const positions = [
-          [15, 25], [25, 45], [38, 22], [50, 55], [65, 20],
-          [78, 42], [88, 25], [20, 75], [42, 80], [62, 75],
-          [80, 78], [91, 60], [8, 55], [33, 12], [54, 35],
-          [72, 10], [12, 88], [47, 90], [68, 50], [95, 88],
-          [30, 65], [57, 8], [75, 92], [4, 35], [88, 12],
-          [44, 43]
-        ];
+      const key = HU_eventKey(event);
 
-        map.innerHTML = regions.map((region, index) => {
-          const [x, y] = positions[index % positions.length];
-          const active = region === state.region;
-
-          return `
-            <button class="map-node ${active ? "active" : ""}"
-              style="left:${x}%;top:${y}%"
-              data-action="region"
-              data-region="${escapeHTML(region)}"
-              title="${escapeHTML(getRegionName(region))}">
-              <span class="map-node-dot"></span>
-              <span class="map-node-label">${escapeHTML(getRegionName(region))}</span>
-            </button>
-          `;
-        }).join("");
-      }
-
-      function openEvent(index) {
-        const event = state.filtered[index];
-        if (!event) return;
-
-        state.currentIndex = index;
-
-        const modal = findElement("eventModal", "detailModal", "modal");
-        const content = findElement("modalContent", "eventDetails", "detailContent");
-
-        const subtopics = getSubtopics(event);
-        const favorite = isFavorite(event);
-
-        const html = `
-          <div class="detail-header">
-            <span class="event-epoch">${escapeHTML(getEpoch(event))}</span>
-            <span class="detail-date">${escapeHTML(event.date || "Undatiert")}</span>
-          </div>
-          <h2>${escapeHTML(event.title)}</h2>
-          <p class="detail-region">${escapeHTML(getRegionName(state.region))}</p>
-          <div class="detail-divider"></div>
-          <h3>Historischer Hintergrund</h3>
-          <p>${escapeHTML(getDescription(event))}</p>
-          ${event.significance ? `
-            <h3>Historische Bedeutung</h3>
-            <p>${escapeHTML(event.significance)}</p>
-          ` : ""}
-          ${subtopics.length ? `
-            <h3>Weitere Themen</h3>
-            <div class="detail-tags">
-              ${subtopics.map(topic =>
-                `<span class="detail-tag">${escapeHTML(topic)}</span>`
-              ).join("")}
-            </div>
-          ` : ""}
-          <div class="detail-actions">
-            <button type="button" data-action="modal-favorite">
-              ${favorite ? "★ Aus Favoriten entfernen" : "☆ Zu Favoriten hinzufügen"}
-            </button>
-            <button type="button" data-action="visited">
-              ${isVisited(event) ? "✓ Bereits gelesen" : "Als gelesen markieren"}
-            </button>
-          </div>
-        `;
-
-        if (content) content.innerHTML = html;
-        else if (modal) modal.innerHTML = html;
-
-        if (modal) {
-          modal.hidden = false;
-          modal.classList.add("open");
-          modal.setAttribute("aria-hidden", "false");
-        }
-
-        document.body.classList.add("modal-open");
-      }
-
-      function closeModal() {
-        const modal = findElement("eventModal", "detailModal", "modal");
-        if (!modal) return;
-
-        modal.classList.remove("open");
-        modal.hidden = true;
-        modal.setAttribute("aria-hidden", "true");
-        document.body.classList.remove("modal-open");
-      }
-
-      function toggleFavorite(event) {
-        const key = `${state.region}:${getEventId(event)}`;
-        const index = state.favorites.indexOf(key);
-
-        if (index >= 0) {
-          state.favorites.splice(index, 1);
-        } else {
-          state.favorites.push(key);
-        }
-
-        save(STORAGE.favorites, state.favorites);
-        filterEvents();
-        renderProgress();
-      }
-
-      function toggleVisited(event) {
-        const key = `${state.region}:${getEventId(event)}`;
-        const index = state.visited.indexOf(key);
-
-        if (index >= 0) {
-          state.visited.splice(index, 1);
-        } else {
-          state.visited.push(key);
-        }
-
-        save(STORAGE.visited, state.visited);
-        filterEvents();
-        renderProgress();
-      }
-
-      function navigateEvent(direction) {
-        const next = state.currentIndex + direction;
-
-        if (next >= 0 && next < state.filtered.length) {
-          openEvent(next);
-        }
-      }
-
-      function resetFilters() {
-        const search = findElement("searchInput", "eventSearch", "search");
-        const epoch = findElement("epochFilter", "periodFilter");
-        const category = findElement("categoryFilter", "typeFilter");
-
-        if (search) search.value = "";
-        if (epoch) epoch.value = "all";
-        if (category) category.value = "all";
-
-        state.favoritesOnly = false;
-        filterEvents();
-      }
-
-      function setTheme(theme) {
-        document.documentElement.dataset.theme = theme;
-        document.body.dataset.theme = theme;
-        save(STORAGE.theme, theme);
-
-        const button = findElement("themeToggle", "darkModeToggle");
-        if (button) {
-          button.textContent = theme === "dark" ? "☀️" : "🌙";
-          button.setAttribute(
-            "aria-label",
-            theme === "dark" ? "Helles Design aktivieren" : "Dunkles Design aktivieren"
-          );
-        }
-      }
-
-      function initializeTheme() {
-        const savedTheme = load(STORAGE.theme, "light");
-        setTheme(savedTheme === "dark" ? "dark" : "light");
-      }
-
-      function showFavorites() {
-        state.favoritesOnly = !state.favoritesOnly;
-
-        const button = findElement("favoritesToggle", "showFavorites");
-        if (button) {
-          button.classList.toggle("active", state.favoritesOnly);
-          button.textContent = state.favoritesOnly
-            ? "Alle Ereignisse anzeigen"
-            : "★ Favoriten";
-        }
-
-        filterEvents();
-      }
-
-      function bindEvents() {
-        const regionSelect = findElement(
-          "countrySelect", "regionSelect", "countrySelector"
-        );
-
-        regionSelect?.addEventListener("change", updateRegion);
-
-        const search = findElement("searchInput", "eventSearch", "search");
-        search?.addEventListener("input", filterEvents);
-
-        const epoch = findElement("epochFilter", "periodFilter");
-        epoch?.addEventListener("change", filterEvents);
-
-        const category = findElement("categoryFilter", "typeFilter");
-        category?.addEventListener("change", filterEvents);
-
-        const themeButton = findElement("themeToggle", "darkModeToggle");
-        themeButton?.addEventListener("click", () => {
-          const current = document.documentElement.dataset.theme ||
-            document.body.dataset.theme || "light";
-
-          setTheme(current === "dark" ? "light" : "dark");
-        });
-
-        const favoritesButton = findElement("favoritesToggle", "showFavorites");
-        favoritesButton?.addEventListener("click", showFavorites);
-
-        const resetButton = findElement("resetFilters", "clearFilters");
-        resetButton?.addEventListener("click", resetFilters);
-
-        const previousButton = findElement("prevBtn", "previousEvent");
-        previousButton?.addEventListener("click", () => navigateEvent(-1));
-
-        const nextButton = findElement("nextBtn", "nextEvent");
-        nextButton?.addEventListener("click", () => navigateEvent(1));
-
-        const closeButton = findElement("closeModal", "modalClose");
-        closeButton?.addEventListener("click", closeModal);
-
-        document.addEventListener("click", event => {
-          const actionElement = event.target.closest("[data-action]");
-
-          if (actionElement) {
-            const action = actionElement.dataset.action;
-
-            if (action === "reset") resetFilters();
-
-            if (action === "region") {
-              const region = actionElement.dataset.region;
-              if (universes[region]) {
-                state.region = region;
-
-                if (regionSelect) regionSelect.value = region;
-                updateRegion();
-              }
-            }
-
-            if (action === "favorite") {
-              const selected = state.filtered[
-                Number(actionElement.dataset.index)
-              ];
-              if (selected) toggleFavorite(selected);
-            }
-
-            if (action === "modal-favorite") {
-              const selected = state.filtered[state.currentIndex];
-              if (selected) {
-                toggleFavorite(selected);
-                openEvent(state.currentIndex);
-              }
-            }
-
-            if (action === "visited") {
-              const selected = state.filtered[state.currentIndex];
-              if (selected) {
-                toggleVisited(selected);
-                openEvent(state.currentIndex);
-              }
-            }
-
-            return;
-          }
-
-          const card = event.target.closest("[data-event-index]");
-          if (card) {
-            openEvent(Number(card.dataset.eventIndex));
-            return;
-          }
-
-          const modal = findElement("eventModal", "detailModal", "modal");
-          if (modal && event.target === modal) closeModal();
-        });
-
-        document.addEventListener("keydown", event => {
-          if (event.key === "Escape") closeModal();
-
-          const modal = findElement("eventModal", "detailModal", "modal");
-          const isOpen = modal && !modal.hidden &&
-            modal.classList.contains("open");
-
-          if (isOpen && event.key === "ArrowRight") navigateEvent(1);
-          if (isOpen && event.key === "ArrowLeft") navigateEvent(-1);
-
-          if (!isOpen && event.key === "/" &&
-              !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
-            event.preventDefault();
-            findElement("searchInput", "eventSearch", "search")?.focus();
-          }
-        });
-      }
-
-      function initializeRegionSelector() {
-        const select = findElement(
-          "countrySelect", "regionSelect", "countrySelector"
-        );
-
-        if (!select) return;
-
-        const currentOptions = [...select.options].map(option => option.value);
-        const hasAllRegions = Object.keys(universes)
-          .every(region => currentOptions.includes(region));
-
-        if (!hasAllRegions) {
-          select.innerHTML = Object.keys(universes).map(region =>
-            `<option value="${escapeHTML(region)}">${escapeHTML(getRegionName(region))}</option>`
-          ).join("");
-        }
-
-        if (universes[state.region]) {
-          select.value = state.region;
-        }
-      }
-
-      function initialize() {
-        initializeTheme();
-        initializeRegionSelector();
-        bindEvents();
-        updateRegion();
-
-        console.info(
-          `HISTORY UNIVERSE gestartet: ${Object.keys(universes).length} Regionen, ` +
-          `${Object.values(universes).reduce((sum, events) => sum + events.length, 0)} Ereignisse.`
-        );
-      }
-
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initialize);
+      if (HU_favorites.has(key)) {
+        HU_favorites.delete(key);
       } else {
-        initialize();
+        HU_favorites.add(key);
       }
-    })();
-  </script>
+
+      HU_save();
+      HU_currentFavorite = HU_favorites.has(key);
+
+      const button = HU$("favoriteEventButton");
+      if (button) {
+        button.textContent = HU_currentFavorite
+          ? "★ Aus Favoriten entfernen"
+          : "☆ Zu Favoriten hinzufügen";
+      }
+
+      renderFavorites();
+    }
+
+    // ------------------------------------------------------------
+    // FAVORITEN
+    // ------------------------------------------------------------
+
+    function renderFavorites() {
+      const container = HU$("favoritesList");
+      if (!container) return;
+
+      const favorites = [];
+
+      HU_favorites.forEach(key => {
+        const [countryId, eventId] = key.split(":");
+        const event = universes[countryId]?.find(
+          item => String(item.id) === eventId
+        );
+
+        if (event) favorites.push({ countryId, event });
+      });
+
+      container.innerHTML = favorites.map(({ countryId, event }) => `
+        <button class="favorite-card"
+          type="button"
+          onclick="selectCountry('${HU_escape(countryId)}');openDetail(${universes[countryId].indexOf(event)})">
+          <strong>${HU_escape(event.title)}</strong>
+          <span>${HU_escape(HU_countryName(countryId))} · ${HU_escape(event.date)}</span>
+        </button>
+      `).join("");
+
+      if (!favorites.length) {
+        container.innerHTML = "<p>Du hast noch keine Favoriten gespeichert.</p>";
+      }
+    }
+
+    // ------------------------------------------------------------
+    // START
+    // ------------------------------------------------------------
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const countrySearch = HU$("countrySearch");
+
+      if (countrySearch) {
+        countrySearch.addEventListener("input", () => {
+          filterCountries(countrySearch.value);
+        });
+      }
+
+      const searchInput = HU$("eventSearch");
+      if (searchInput) {
+        searchInput.addEventListener("input", searchEvents);
+      }
+
+      HU_currentEvents = HU_getAllEvents();
+
+      filterCountries("");
+      renderUniverse();
+      renderFavorites();
+      HU_updateProgress();
+
+      console.log("HISTORY UNIVERSE erfolgreich initialisiert.");
+    });
+</script>
 </body>
 </html>
