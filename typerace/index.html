@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TypeRace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:850px;margin:35px auto;padding:15px}.card{background:white;padding:23px;border:1px solid #eee;border-radius:17px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,select,textarea{font:inherit;padding:13px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}textarea{width:100%;height:130px;resize:vertical}.sample{font-size:20px;line-height:2}.good{color:#159447}.bad{color:#d33;text-decoration:underline}.muted{color:#888}.hidden{display:none!important}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+</style>
+</head>
+<body>
+<header><div class="logo">Type<span class="orange">Race.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+<main>
+<h1>Werde zum Tastatur-Profi. ⌨️</h1>
+<div class="grid"><div class="stat">⚡ WPM <h2 id="wpm">0</h2></div><div class="stat">🎯 Genauigkeit <h2 id="accuracy">100%</h2></div><div class="stat">🏆 Rekord <h2 id="best">0</h2></div><div class="stat">⭐ XP <h2 id="xp">0</h2></div></div>
+<div class="card">
+<h2>Training konfigurieren</h2>
+<select id="duration"><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option><option value="120">120 Sekunden</option></select>
+<select id="difficulty"><option value="easy">Einfach</option><option value="medium">Mittel</option><option value="hard">Schwer</option></select>
+<button class="primary" id="start">Training starten →</button>
+</div>
+<section id="game" class="hidden">
+<div class="card"><div class="grid"><div>⏱️ Zeit: <b id="time">60</b></div><div>❌ Fehler: <b id="errors">0</b></div><div>📝 Zeichen: <b id="chars">0</b></div></div><p class="sample" id="sample"></p><textarea id="typed" placeholder="Tippe hier den Text ab ..." disabled></textarea><p id="status" class="muted"></p><button id="finish" class="primary">Training beenden</button></div>
+</section>
+<div class="card"><h2>Persönliche Bestleistungen</h2><p>Trainings: <b id="played">0</b></p><p>Durchschnittliche WPM: <b id="average">0</b></p><div id="history"></div></div>
+</main>
+<div id="auth" class="hidden"><div class="authbox"><h2>TypeRace-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="typerace",$=id=>document.getElementById(id);
+const texts={
+easy:["Lernen macht Spaß und jeden Tag kann man etwas Neues entdecken.","Ein guter Plan hilft dabei, Ziele Schritt für Schritt zu erreichen.","Heute ist ein schöner Tag, um etwas Neues auszuprobieren."],
+medium:["Wer neugierig bleibt, entdeckt ständig neue Möglichkeiten und spannende Ideen.","Eine gute Vorbereitung erleichtert viele Aufgaben und sorgt für mehr Sicherheit."],
+hard:["Wissenschaftliche Erkenntnisse entstehen durch sorgfältige Beobachtung, Experimente und kritisches Denken.","Komplexe Zusammenhänge lassen sich verständlicher erklären, wenn man sie systematisch untersucht."]
+};
+let user=null,timer=null,remaining=60,active=false,started=0,target="",saveTimer;
+let data={xp:0,best:0,played:0,totalWpm:0,history:[]};
+try{data=JSON.parse(localStorage.typeRaceV3)||data}catch{}
+function save(){localStorage.typeRaceV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
+function render(){$("xp").textContent=data.xp;$("best").textContent=data.best;$("played").textContent=data.played;$("average").textContent=data.played?Math.round(data.totalWpm/data.played):0;$("history").innerHTML=data.history.slice(0,10).map(x=>`<p>${x.date}: ${x.wpm} WPM · ${x.accuracy}% Genauigkeit</p>`).join("")||"Noch keine Trainings."}
+function start(){clearInterval(timer);target=texts[difficulty.value][Math.floor(Math.random()*texts[difficulty.value].length)];$("sample").textContent=target;$("typed").value="";$("typed").disabled=false;$("typed").focus();remaining=+duration.value;$("time").textContent=remaining;$("errors").textContent=0;$("chars").textContent=0;$("status").textContent="Los geht's!";active=true;started=Date.now();$("game").classList.remove("hidden");timer=setInterval(()=>{remaining--;$("time").textContent=remaining;stats();if(remaining<=0)finish()},1000)}
+function stats(){let t=$("typed").value,errors=0;for(let i=0;i<t.length;i++)if(t[i]!==target[i])errors++;let minutes=Math.max((Date.now()-started)/60000,0.001),wpm=Math.round(t.trim().split(/\s+/).filter(Boolean).length/minutes),acc=t.length?Math.round((t.length-errors)/t.length*100):100;$("wpm").textContent=wpm;$("accuracy").textContent=acc+"%";$("errors").textContent=errors;$("chars").textContent=t.length;return{wpm,acc,errors}}
+function finish(){if(!active)return;active=false;clearInterval(timer);$("typed").disabled=true;let s=stats();data.played++;data.best=Math.max(data.best,s.wpm);data.totalWpm+=s.wpm;data.xp+=Math.max(5,Math.round(s.wpm/2));data.history.unshift({date:new Date().toLocaleDateString("de-DE"),wpm:s.wpm,accuracy:s.acc});save();$("status").textContent=`Training beendet: ${s.wpm} WPM und ${s.acc}% Genauigkeit. +XP!`}
+$("typed").oninput=()=>{if(active)stats()};$("start").onclick=start;$("finish").onclick=finish;
+$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
+$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
+$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.typeRaceV3=JSON.stringify(data);render()}})});
+render();
+</script>
+</body></html>
