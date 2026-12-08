@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VocabFlow</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;font-family:Inter,Arial,sans-serif;color:#222}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-weight:800;font-size:22px}.orange{color:#ff7a00}main{max-width:900px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,select{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}input{max-width:100%}.word{font-size:35px;font-weight:800;text-align:center;padding:35px}.muted{color:#888;font-size:14px}.hidden{display:none!important}.answer{display:block;width:100%;text-align:left}.correct{background:#e2f7e7}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+</style>
+</head>
+<body>
+<header><div class="logo">Vocab<span class="orange">Flow.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+<main>
+<h1>Dein persönlicher Vokabeltrainer. 📚</h1>
+<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">📖 Vokabeln <h2 id="total">0</h2></div><div class="stat">✓ Gewusst <h2 id="known">0</h2></div><div class="stat">🔥 Level <h2 id="level">1</h2></div></div>
+<section id="home">
+<div class="card"><h2>Lernsprache</h2><select id="language"><option value="en">Englisch</option><option value="fr">Französisch</option><option value="de">Deutsch</option></select><select id="direction"><option value="forward">Fremdsprache → Deutsch</option><option value="reverse">Deutsch → Fremdsprache</option></select><select id="mode"><option value="typing">Eingabe</option><option value="choice">Multiple Choice</option></select><button class="primary" id="start">Lernen starten →</button></div>
+<div class="card"><h2>Eigene Vokabel erstellen</h2><input id="foreign" placeholder="Fremdsprachiges Wort"><input id="german" placeholder="Deutsche Übersetzung"><button class="primary" id="add">+ Speichern</button><p id="message" class="muted"></p></div>
+<div class="card"><h2>Deine Vokabeln</h2><input id="search" placeholder="Suchen ..."><div id="list"></div></div>
+<div class="card"><h2>Backup</h2><button id="export">Exportieren</button><input type="file" id="file" accept=".json"><button id="import">Importieren</button></div>
+</section>
+<section id="game" class="hidden"><div class="card"><button id="back">← Zurück</button><p id="counter"></p><div class="word" id="word"></div><div id="choices"></div><input id="answer" placeholder="Deine Antwort"><button class="primary" id="check">Überprüfen</button><p id="feedback"></p><button id="next">Nächste Vokabel →</button></div></section>
+</main>
+<div id="auth" class="hidden"><div class="authbox"><h2>VocabFlow-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="vocabflow",$=id=>document.getElementById(id);
+const defaults={
+en:[["apple","Apfel"],["house","Haus"],["although","obwohl"],["knowledge","Wissen"],["beautiful","schön"],["environment","Umwelt"],["journey","Reise"],["quiet","ruhig"],["improve","verbessern"],["challenge","Herausforderung"],["friendship","Freundschaft"],["although","obwohl"],["to discover","entdecken"],["to explain","erklären"]],
+fr:[["maison","Haus"],["chien","Hund"],["chat","Katze"],["bonjour","Guten Tag"],["merci","Danke"],["école","Schule"],["livre","Buch"],["eau","Wasser"],["apprendre","lernen"],["toujours","immer"],["aujourd'hui","heute"],["ensemble","zusammen"],["voyage","Reise"],["connaissance","Wissen"]],
+de:[["Haus","Haus"],["Baum","Baum"],["Freund","Freund"],["Wasser","Wasser"]]
+};
+let user=null,saveTimer,index=0,queue=[],answered=false;
+let data={words:[],xp:0,known:[],wrong:[],history:[]};
+try{data=JSON.parse(localStorage.vocabV3)||data}catch{}
+function allWords(){return [...defaults[$("language").value],...data.words.filter(x=>x.lang===$("language").value).map(x=>[x.word,x.translation])]}
+function save(){localStorage.vocabV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
+function render(){let w=allWords();$("total").textContent=w.length;$("xp").textContent=data.xp;$("level").textContent=Math.floor(data.xp/100)+1;$("known").textContent=data.known.length;$("list").innerHTML="";let search=$("search").value.toLowerCase();w.filter(x=>x.join(" ").toLowerCase().includes(search)).forEach(x=>{let p=document.createElement("p");p.textContent=x[0]+" → "+x[1];$("list").append(p)})}
+$("language").onchange=render;$("search").oninput=render;
+$("add").onclick=()=>{let a=$("foreign").value.trim(),b=$("german").value.trim();if(!a||!b)return;data.words.push({word:a,translation:b,lang:$("language").value});$("foreign").value=$("german").value="";$("message").textContent="Vokabel gespeichert.";save()};
+function view(id){$("home").classList.toggle("hidden",id!=="home");$("game").classList.toggle("hidden",id!=="game")}
+function start(){queue=allWords().sort(()=>Math.random()-.5);index=0;if(!queue.length)return;view("game");ask()}
+function ask(){answered=false;let x=queue[index],reverse=$("direction").value==="reverse";$("counter").textContent=`Vokabel ${index+1} von ${queue.length}`;$("word").textContent=reverse?x[1]:x[0];$("feedback").textContent="";$("answer").value="";$("answer").classList.toggle("hidden",$("mode").value==="choice");$("choices").innerHTML="";if($("mode").value==="choice"){let correct=reverse?x[0]:x[1],opts=[correct];while(opts.length<4){let y=queue[Math.floor(Math.random()*queue.length)];let z=reverse?y[0]:y[1];if(!opts.includes(z))opts.push(z)}opts.sort(()=>Math.random()-.5).forEach(z=>{let b=document.createElement("button");b.className="answer";b.textContent=z;b.onclick=()=>check(z);$("choices").append(b)})}}
+function check(value){if(answered)return;let x=queue[index],correct=$("direction").value==="reverse"?x[0]:x[1];answered=true;if(value.trim().toLowerCase()===correct.toLowerCase()){data.xp+=10;data.known.push(x[0]);$("feedback").textContent="Richtig! +10 XP 🎉";}else{data.wrong.push(x[0]);$("feedback").textContent="Richtige Antwort: "+correct}save()}
+$("check").onclick=()=>check($("answer").value);$("answer").onkeydown=e=>{if(e.key==="Enter")check($("answer").value)};
+$("next").onclick=()=>{if(++index>=queue.length){$("feedback").textContent="Lernrunde abgeschlossen! 🎉";index=0;return}ask()};
+$("start").onclick=start;$("back").onclick=()=>view("home");
+$("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=u;a.download="vocabflow.json";a.click();URL.revokeObjectURL(u)};
+$("import").onclick=async()=>{try{let x=JSON.parse(await $("file").files[0].text());if(!Array.isArray(x.words))throw Error("Ungültige Datei");data={...data,...x};save()}catch(e){$("message").textContent=e.message}};
+$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
+$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
+$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.vocabV3=JSON.stringify(data);render()}})});
+render();view("home");
+</script>
+</body></html>
