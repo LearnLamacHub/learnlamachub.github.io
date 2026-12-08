@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoChallenge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;font-family:Inter,Arial,sans-serif;color:#222}header{padding:18px 6%;background:white;display:flex;justify-content:space-between;border-bottom:1px solid #eee}.logo{font-weight:800;font-size:22px}.orange{color:#ff7a00}main{max-width:900px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,select,input{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px;background:white}button{cursor:pointer}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}.flag{font-size:100px;text-align:center;padding:20px}.answer{display:block;width:100%;text-align:left;margin:7px 0}.good{background:#e1f7e8}.bad{background:#ffe4e1}.muted{color:#888}.hidden{display:none!important}#auth{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:5;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+</style>
+</head>
+<body>
+<header><div class="logo">Geo<span class="orange">Challenge.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+<main>
+<h1>Entdecke die Welt. 🌍</h1>
+<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">🏆 Rekord <h2 id="best">0</h2></div><div class="stat">🌎 Runden <h2 id="rounds">0</h2></div></div>
+<section id="home">
+<div class="card"><h2>Spielmodus</h2><select id="mode"><option value="capital">Hauptstädte</option><option value="country">Länder erkennen</option><option value="flag">Flaggenquiz</option></select><select id="continent"><option value="all">Alle Kontinente</option><option value="Europe">Europa</option><option value="Asia">Asien</option><option value="Africa">Afrika</option><option value="North America">Nordamerika</option><option value="South America">Südamerika</option><option value="Oceania">Ozeanien</option></select><select id="difficulty"><option value="4">Einfach</option><option value="3">Mittel</option><option value="2">Schwer</option></select><button class="primary" id="start">Spiel starten →</button></div>
+<div class="card"><h2>Länderlexikon</h2><input id="search" placeholder="Land suchen ..."><div id="dictionary"></div></div>
+<div class="card"><h2>Deine letzten Runden</h2><div id="history"></div></div>
+</section>
+<section id="game" class="hidden"><div class="card"><button id="back">← Zurück</button><p id="counter"></p><div class="flag" id="flag"></div><h2 id="question"></h2><div id="answers"></div><p id="feedback"></p><button class="primary" id="next" disabled>Weiter →</button></div></section>
+</main>
+<div id="auth" class="hidden"><div class="authbox"><h2>GeoChallenge-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="geochallenge", $=id=>document.getElementById(id);
+const countries=[
+["Deutschland","Berlin","🇩🇪","Europe"],["Frankreich","Paris","🇫🇷","Europe"],["Italien","Rom","🇮🇹","Europe"],["Spanien","Madrid","🇪🇸","Europe"],["Portugal","Lissabon","🇵🇹","Europe"],["Norwegen","Oslo","🇳🇴","Europe"],["Schweden","Stockholm","🇸🇪","Europe"],["Polen","Warschau","🇵🇱","Europe"],["Griechenland","Athen","🇬🇷","Europe"],["Schweiz","Bern","🇨🇭","Europe"],["Japan","Tokio","🇯🇵","Asia"],["China","Peking","🇨🇳","Asia"],["Indien","Neu-Delhi","🇮🇳","Asia"],["Südkorea","Seoul","🇰🇷","Asia"],["Thailand","Bangkok","🇹🇭","Asia"],["Ägypten","Kairo","🇪🇬","Africa"],["Kenia","Nairobi","🇰🇪","Africa"],["Marokko","Rabat","🇲🇦","Africa"],["Nigeria","Abuja","🇳🇬","Africa"],["Kanada","Ottawa","🇨🇦","North America"],["USA","Washington, D.C.","🇺🇸","North America"],["Mexiko","Mexiko-Stadt","🇲🇽","North America"],["Brasilien","Brasília","🇧🇷","South America"],["Argentinien","Buenos Aires","🇦🇷","South America"],["Peru","Lima","🇵🇪","South America"],["Australien","Canberra","🇦🇺","Oceania"],["Neuseeland","Wellington","🇳🇿","Oceania"]
+];
+let user=null,saveTimer,round=[],index=0,score=0,locked=false;
+let data={xp:0,best:0,rounds:0,history:[]};
+try{data=JSON.parse(localStorage.geoV3)||data}catch{}
+function save(){localStorage.geoV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data),500)}render()}
+function render(){for(let k of ["xp","best","rounds"])$(k).textContent=data[k];$("history").innerHTML=data.history.slice(0,8).map(x=>`<p>${x.date}: ${x.score}/50 Punkte</p>`).join("")||"Noch keine Runden."}
+function view(id){$("home").classList.toggle("hidden",id!=="home");$("game").classList.toggle("hidden",id!=="game")}
+function dictionary(){let term=$("search").value.toLowerCase();$("dictionary").innerHTML=countries.filter(c=>c[0].toLowerCase().includes(term)).map(c=>`<p>${c[2]} <b>${c[0]}</b> – ${c[1]} <small>(${c[3]})</small></p>`).join("")}
+$("search").oninput=dictionary;
+function start(){let pool=countries.filter(c=>$("continent").value==="all"||c[3]===$("continent").value);if(pool.length<5){alert("Zu wenige Länder für diese Auswahl.");return}round=pool.sort(()=>Math.random()-.5).slice(0,5);index=0;score=0;view("game");ask()}
+function ask(){locked=false;let c=round[index],mode=$("mode").value;$("counter").textContent=`Frage ${index+1} / 5`;$("flag").textContent=mode==="flag"?c[2]:"🌍";$("question").textContent=mode==="capital"?`Was ist die Hauptstadt von ${c[0]}?`:mode==="country"?"Welches Land hat diese Hauptstadt? "+c[1]:"Zu welchem Land gehört diese Flagge?";let correct=mode==="capital"?c[1]:c[0],choices=[correct];while(choices.length<4){let x=poolAnswer(mode);if(!choices.includes(x))choices.push(x)}choices.sort(()=>Math.random()-.5);$("answers").innerHTML="";$("feedback").textContent="";$("next").disabled=true;choices.forEach(x=>{let b=document.createElement("button");b.className="answer";b.textContent=x;b.onclick=()=>check(x,correct,b);$("answers").append(b)})}
+function poolAnswer(mode){let c=countries[Math.floor(Math.random()*countries.length)];return $("mode").value==="capital"?c[1]:c[0]}
+function check(x,correct,b){if(locked)return;locked=true;[...$("answers").children].forEach(z=>{z.disabled=true;if(z.textContent===correct)z.classList.add("good")});if(x===correct){score+=10;$("feedback").textContent="Richtig! +10 XP 🎉"}else{$("feedback").textContent="Richtig wäre: "+correct;b.classList.add("bad")}$("next").disabled=false}
+function finish(){data.xp+=score;data.best=Math.max(data.best,score);data.rounds++;data.history.unshift({date:new Date().toLocaleDateString("de-DE"),score});save();$("question").textContent=`Runde beendet! ${score}/50 Punkte 🎉`;$("flag").textContent="🏆";$("answers").innerHTML="";$("feedback").textContent="Du kannst eine neue Runde starten.";$("next").disabled=true}
+$("next").onclick=()=>{if(++index<round.length)ask();else finish()};$("start").onclick=start;$("back").onclick=()=>view("home");
+$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
+$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
+$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data=s.val();localStorage.geoV3=JSON.stringify(data);render()}})});
+dictionary();render();view("home");
+</script>
+</body></html>
