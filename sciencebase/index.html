@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScienceBase</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:950px;margin:35px auto;padding:15px}.card{background:white;padding:22px;border:1px solid #eee;border-radius:17px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}textarea,input{width:100%}.muted{color:#888}.hidden{display:none!important}.lesson{padding:15px;border-radius:12px;background:#fafafa;margin:10px 0}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+</style>
+</head>
+<body>
+<header><div class="logo">Science<span class="orange">Base.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+<main>
+<h1>Wissenschaft entdecken. 🔬</h1>
+<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">📚 Kapitel <h2 id="completed">0</h2></div><div class="stat">🏆 Level <h2 id="level">1</h2></div></div>
+<section id="home">
+<div class="grid"><button onclick="selectSubject('bio')">🧬 Biologie</button><button onclick="selectSubject('chem')">⚗️ Chemie</button><button onclick="selectSubject('phys')">⚡ Physik</button></div>
+<div class="card"><h2 id="subjectTitle">Wähle ein Fach</h2><div id="lessons"></div></div>
+<div class="card"><h2>Deine Notizen</h2><textarea id="notes" rows="5" placeholder="Eigene Zusammenfassungen ..."></textarea><button class="primary" id="saveNotes">Notizen speichern</button><p id="noteMessage"></p></div>
+<div class="card"><h2>Eigene Quizfrage</h2><input id="newQ" placeholder="Frage"><input id="newA" placeholder="Richtige Antwort"><button id="addQ">Frage hinzufügen</button></div>
+<div class="card"><h2>Favoriten</h2><div id="favorites"></div></div>
+</section>
+<section id="lessonView" class="hidden"><div class="card"><button id="back">← Zurück</button><h2 id="lessonTitle"></h2><p id="lessonText"></p><button id="favorite">☆ Favorit</button><button class="primary" id="complete">Kapitel abschließen +20 XP</button></div><div class="card"><h2>Wissenstest</h2><h3 id="question"></h3><div id="answers"></div><p id="feedback"></p><button id="next">Nächste Frage</button></div></section>
+</main>
+<div id="auth" class="hidden"><div class="authbox"><h2>ScienceBase-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="sciencebase",$=id=>document.getElementById(id);
+const subjects={
+bio:{title:"Biologie 🧬",lessons:[["Die Zelle","Zellen sind grundlegende Baueinheiten des Lebens. Tierische und pflanzliche Zellen besitzen eine Zellmembran und Zellplasma. Der Zellkern enthält einen Großteil der Erbinformation. Mitochondrien stellen Energie für die Zelle bereit."],["Fotosynthese","Pflanzen nutzen Lichtenergie, um aus Wasser und Kohlenstoffdioxid Glucose herzustellen. Dabei entsteht Sauerstoff. Dieser Prozess findet in den Chloroplasten statt."],["Ökosysteme","Ein Ökosystem besteht aus Lebensraum und Lebensgemeinschaft. Pflanzen, Tiere, Pilze und Mikroorganismen beeinflussen sich gegenseitig. Nahrungsketten zeigen einen Teil dieser Beziehungen."]],q:[["Welches Zellorganell stellt viel Energie bereit?",["Mitochondrium","Zellwand","Zellkern"],0],["Welches Gas entsteht bei der Fotosynthese?",["Stickstoff","Sauerstoff","Helium"],1]]},
+chem:{title:"Chemie ⚗️",lessons:[["Atome","Atome bestehen aus Protonen und Neutronen im Kern sowie Elektronen in der Hülle. Die Protonenzahl bestimmt, um welches Element es sich handelt."],["Periodensystem","Das Periodensystem ordnet die Elemente nach ihrer Ordnungszahl. Elemente einer Gruppe besitzen ähnliche chemische Eigenschaften."],["Chemische Reaktionen","Bei einer chemischen Reaktion werden Atome neu angeordnet. Die Gesamtmasse bleibt in einem abgeschlossenen System erhalten."]],q:[["Welches Symbol hat Sauerstoff?",["O","S","W"],0],["Wie heißt die kleinste Einheit eines Elements?",["Molekül","Atom","Zelle"],1]]},
+phys:{title:"Physik ⚡",lessons:[["Kräfte","Kräfte können Körper beschleunigen, abbremsen oder verformen. Die Einheit der Kraft ist Newton."],["Energie","Energie kann verschiedene Formen haben, etwa Bewegungsenergie, Lageenergie und Wärmeenergie. Sie kann umgewandelt werden."],["Elektrizität","Elektrischer Strom ist eine gerichtete Bewegung elektrischer Ladungen. Spannung wird in Volt, Stromstärke in Ampere gemessen."]],q:[["Einheit der Kraft?",["Watt","Newton","Volt"],1],["Einheit der Spannung?",["Volt","Meter","Kilogramm"],0]]}
+};
+let user=null,saveTimer,subject="bio",lessonIndex=0,questionIndex=0,answered=false;
+let data={xp:0,completed:[],favorites:[],notes:"",custom:[]};
+try{data=JSON.parse(localStorage.scienceV3)||data}catch{}
+function save(){localStorage.scienceV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
+function render(){ $("xp").textContent=data.xp;$("level").textContent=Math.floor(data.xp/100)+1;$("completed").textContent=data.completed.length;$("notes").value=data.notes;$("favorites").innerHTML=data.favorites.map(x=>`<p>${x}</p>`).join("")||"Noch keine Favoriten."}
+function selectSubject(s){subject=s;$("subjectTitle").textContent=subjects[s].title;$("lessons").innerHTML="";subjects[s].lessons.forEach((l,i)=>{let d=document.createElement("div");d.className="lesson";let h=document.createElement("h3");h.textContent=l[0];let b=document.createElement("button");b.textContent="Kapitel öffnen";b.onclick=()=>openLesson(i);d.append(h,b);$("lessons").append(d)})}
+function openLesson(i){lessonIndex=i;let l=subjects[subject].lessons[i];$("lessonTitle").textContent=l[0];$("lessonText").textContent=l[1];$("favorite").textContent=data.favorites.includes(l[0])?"★ Favorit":"☆ Favorit";$("lessonView").classList.remove("hidden");$("home").classList.add("hidden");questionIndex=0;ask()}
+function ask(){answered=false;let q=subjects[subject].q[questionIndex%subjects[subject].q.length];$("question").textContent=q[0];$("feedback").textContent="";$("answers").innerHTML="";q[1].forEach((x,i)=>{let b=document.createElement("button");b.textContent=x;b.onclick=()=>{if(answered)return;answered=true;if(i===q[2]){$("feedback").textContent="Richtig! 🎉";data.xp+=5;save()}else $("feedback").textContent="Richtige Antwort: "+q[1][q[2]];[...$("answers").children].forEach(y=>y.disabled=true)};$("answers").append(b)})}
+$("next").onclick=()=>{questionIndex++;ask()};
+$("back").onclick=()=>{$("lessonView").classList.add("hidden");$("home").classList.remove("hidden")};
+$("favorite").onclick=()=>{let name=subjects[subject].lessons[lessonIndex][0];data.favorites=data.favorites.includes(name)?data.favorites.filter(x=>x!==name):[...data.favorites,name];save();$("favorite").textContent=data.favorites.includes(name)?"★ Favorit":"☆ Favorit"};
+$("complete").onclick=()=>{let name=subject+"-"+lessonIndex;if(!data.completed.includes(name)){data.completed.push(name);data.xp+=20;save()}$("feedback").textContent="Kapitel abgeschlossen! +20 XP"};
+$("saveNotes").onclick=()=>{data.notes=$("notes").value;save();$("noteMessage").textContent="Notizen gespeichert."};
+$("addQ").onclick=()=>{if(!$("newQ").value.trim()||!$("newA").value.trim())return;data.custom.push({q:$("newQ").value,a:$("newA").value});$("newQ").value=$("newA").value="";save()};
+$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
+$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
+$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.scienceV3=JSON.stringify(data);render()}})});
+selectSubject("bio");render();
+</script>
+</body></html>
