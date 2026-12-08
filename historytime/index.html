@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HistoryTime</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;font-family:Inter,Arial,sans-serif;color:#222}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:950px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}input,textarea{max-width:100%;width:100%}.event{border-left:3px solid #ff7a00;padding:12px 18px;margin:18px 0;background:#fafafa;border-radius:0 12px 12px 0}.year{font-weight:800;color:#ff7a00;font-size:21px}.muted{color:#888}.hidden{display:none!important}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+</style>
+</head>
+<body>
+<header><div class="logo">History<span class="orange">Time.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+<main>
+<h1>Die Geschichte entdecken. 🏛️</h1>
+<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">📚 Favoriten <h2 id="favCount">0</h2></div><div class="stat">🏆 Level <h2 id="level">1</h2></div></div>
+<section id="home">
+<div class="card"><h2>Zeitleiste</h2><input id="search" placeholder="Ereignis suchen ..."><select id="period"><option value="all">Alle Epochen</option><option value="ancient">Antike</option><option value="middle">Mittelalter</option><option value="modern">Neuzeit</option><option value="contemporary">Zeitgeschichte</option></select><div id="timeline"></div></div>
+<div class="card"><h2>Eigenes Ereignis erstellen</h2><input id="eventYear" type="number" placeholder="Jahr (z. B. 1989)"><input id="eventTitle" placeholder="Titel"><textarea id="eventDescription" placeholder="Beschreibung"></textarea><button class="primary" id="addEvent">Ereignis hinzufügen</button></div>
+<div class="card"><h2>Deine Favoriten</h2><div id="favorites"></div></div>
+<div class="card"><h2>Deine Notizen</h2><textarea id="notes" rows="5" placeholder="Historische Notizen ..."></textarea><button id="saveNotes">Notizen speichern</button></div>
+<div class="card"><h2>Geschichtsquiz</h2><h3 id="question"></h3><div id="answers"></div><p id="feedback"></p><button class="primary" id="newQuiz">Neue Frage</button></div>
+</section>
+</main>
+<div id="auth" class="hidden"><div class="authbox"><h2>HistoryTime-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="historytime",$=id=>document.getElementById(id);
+const events=[
+[-3000,"ancient","Frühe Schrift","In Mesopotamien entstehen frühe Schriftsysteme. Sie ermöglichen die dauerhafte Aufzeichnung von Informationen."],
+[-776,"ancient","Olympische Spiele","In Olympia finden die ersten überlieferten antiken Olympischen Spiele statt."],
+[-753,"ancient","Gründung Roms","Der Überlieferung nach wird Rom gegründet. Die Stadt entwickelt sich später zum Zentrum eines großen Reiches."],
+[476,"middle","Ende des Weströmischen Reiches","Das Ende des weströmischen Kaisertums gilt als wichtige Epochengrenze."],
+[800,"middle","Krönung Karls des Großen","Karl wird in Rom zum Kaiser gekrönt und prägt die europäische Geschichte."],
+[1066,"middle","Normannische Eroberung Englands","Die normannische Eroberung verändert die politische und gesellschaftliche Ordnung Englands."],
+[1492,"modern","Kolumbus erreicht die Karibik","Die europäische Ankunft in Amerika hat tiefgreifende Folgen, insbesondere für die dort lebenden indigenen Gesellschaften."],
+[1517,"modern","Reformation","Martin Luther veröffentlicht seine Kritik an kirchlichen Praktiken. Die Reformation verändert Europa."],
+[1789,"modern","Französische Revolution","Die Revolution stellt die politische Ordnung Frankreichs grundlegend infrage."],
+[1848,"modern","Revolutionen in Europa","In zahlreichen europäischen Staaten kommt es zu revolutionären Bewegungen."],
+[1914,"contemporary","Beginn des Ersten Weltkriegs","Ein Krieg beginnt, der große Teile Europas und weitere Weltregionen betrifft."],
+[1939,"contemporary","Beginn des Zweiten Weltkriegs","Der deutsche Überfall auf Polen führt zum Beginn des Zweiten Weltkriegs in Europa."],
+[1945,"contemporary","Ende des Zweiten Weltkriegs in Europa","Die nationalsozialistische Herrschaft endet und Europa steht vor einem tiefgreifenden Wiederaufbau."],
+[1949,"contemporary","Gründung der Bundesrepublik Deutschland","Die Bundesrepublik Deutschland wird gegründet."],
+[1989,"contemporary","Fall der Berliner Mauer","Die Berliner Mauer öffnet sich und die deutsche Teilung geht ihrem Ende entgegen."],
+[1990,"contemporary","Deutsche Wiedervereinigung","Die DDR tritt der Bundesrepublik Deutschland bei."]
+];
+let user=null,saveTimer,quizIndex=0,answered=false;
+let data={xp:0,favorites:[],notes:"",custom:[]};
+try{data=JSON.parse(localStorage.historyV3)||data}catch{}
+function save(){localStorage.historyV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
+function formatYear(y){return y<0?Math.abs(y)+" v. Chr.":y}
+function render(){ $("xp").textContent=data.xp;$("favCount").textContent=data.favorites.length;$("level").textContent=Math.floor(data.xp/100)+1;$("notes").value=data.notes;timeline()}
+function timeline(){let q=$("search").value.toLowerCase(),p=$("period").value;let all=[...events,...data.custom.map(e=>[e.year,e.period,e.title,e.description])];all.sort((a,b)=>a[0]-b[0]);$("timeline").innerHTML="";all.filter(e=>(p==="all"||e[1]===p)&&(e[2]+" "+e[3]).toLowerCase().includes(q)).forEach(e=>{let d=document.createElement("div");d.className="event";let y=document.createElement("div");y.className="year";y.textContent=formatYear(e[0]);let h=document.createElement("h3");h.textContent=e[2];let t=document.createElement("p");t.textContent=e[3];let b=document.createElement("button");b.textContent=data.favorites.includes(e[2])?"★ Favorit":"☆ Favorit";b.onclick=()=>{data.favorites=data.favorites.includes(e[2])?data.favorites.filter(x=>x!==e[2]):[...data.favorites,e[2]];save();timeline()};d.append(y,h,t,b);$("timeline").append(d)});$("favorites").innerHTML=data.favorites.map(x=>`<p>★ ${x}</p>`).join("")||"Keine Favoriten."}
+$("search").oninput=timeline;$("period").onchange=timeline;
+$("addEvent").onclick=()=>{let y=+$("eventYear").value,t=$("eventTitle").value.trim(),d=$("eventDescription").value.trim();if(!y||!t||!d)return;data.custom.push({year:y,period:y<500?"ancient":y<1500?"middle":y<1900?"modern":"contemporary",title:t,description:d});$("eventYear").value=$("eventTitle").value=$("eventDescription").value="";save()};
+$("saveNotes").onclick=()=>{data.notes=$("notes").value;save()};
+const questions=[["Wann begann die Französische Revolution?",["1789","1492","1914"],0],["Wann fiel die Berliner Mauer?",["1945","1989","1991"],1],["Wann endete der Zweite Weltkrieg in Europa?",["1939","1941","1945"],2],["In welchem Jahr wurde die Bundesrepublik gegründet?",["1945","1949","1955"],1],["Wann wurde Deutschland wiedervereinigt?",["1989","1990","1991"],1]];
+function quiz(){answered=false;let q=questions[Math.floor(Math.random()*questions.length)];$("question").textContent=q[0];$("answers").innerHTML="";$("feedback").textContent="";q[1].forEach((x,i)=>{let b=document.createElement("button");b.textContent=x;b.onclick=()=>{if(answered)return;answered=true;if(i===q[2]){data.xp+=10;$("feedback").textContent="Richtig! +10 XP";save()}else $("feedback").textContent="Richtige Antwort: "+q[1][q[2]];[...$("answers").children].forEach(y=>y.disabled=true)};$("answers").append(b)})}
+$("newQuiz").onclick=quiz;
+$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
+$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
+$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.historyV3=JSON.stringify(data);render()}})});
+render();quiz();
+</script>
+</body></html>
