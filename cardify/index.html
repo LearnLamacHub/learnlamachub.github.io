@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardify</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}.logo{font-size:23px;font-weight:800}.orange{color:#ff7a00}main{max-width:900px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}input,textarea{width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.set{padding:17px;background:#fafafa;border:1px solid #eee;border-radius:13px}.flash{min-height:220px;display:grid;place-items:center;text-align:center;font-size:30px;font-weight:700;cursor:pointer;background:#fffaf5;border:1px solid #ffe4cc;border-radius:16px;padding:20px}.muted{color:#888;font-size:14px}.hidden{display:none!important}.bar{height:8px;background:#eee;border-radius:8px}.bar div{height:100%;background:#ff7a00;border-radius:8px}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox button{width:100%}
+</style>
+</head>
+<body>
+<header><div class="logo">Card<span class="orange">ify.</span></div><div><span id="userLabel">Gastmodus</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+<main>
+<h1>Dein Wissen. Deine Karten. 📚</h1><p class="muted">Erstelle Lernsets und lerne überall weiter.</p>
+<div class="grid">
+<div class="card">📇 Karten <h2 id="totalCards">0</h2></div>
+<div class="card">✅ Gewusst <h2 id="knownCount">0</h2></div>
+<div class="card">📖 Lernsets <h2 id="setCount">0</h2></div>
+</div>
+<section id="overview">
+<div class="card"><h2>Deine Lernsets</h2><div id="sets" class="grid"></div></div>
+<div class="card"><h2>Neues Lernset</h2><input id="setName" placeholder="Name des Lernsets"><input id="setDescription" placeholder="Beschreibung"><button class="primary" id="createSet">+ Lernset erstellen</button></div>
+<div class="card"><h3>Daten sichern</h3><button id="export">JSON exportieren</button><input id="importFile" type="file" accept=".json,application/json"><button id="import">JSON importieren</button><p id="message" class="muted"></p></div>
+</section>
+<section id="editor" class="hidden">
+<div class="card"><button id="back">← Zurück</button><h2 id="currentSet"></h2><p id="description"></p><div class="grid"><input id="front" placeholder="Vorderseite / Frage"><input id="backText" placeholder="Rückseite / Antwort"></div><button class="primary" id="addCard">Karte hinzufügen</button><div id="cardList"></div></div>
+</section>
+<section id="study" class="hidden">
+<div class="card"><button id="backStudy">← Zurück</button><h2 id="studyTitle"></h2><p id="studyNumber" class="muted"></p><div class="bar"><div id="studyProgress" style="width:0%"></div></div><div class="flash" id="flash">Karte</div><p style="text-align:center"><button id="flip">Umdrehen ↻</button></p><div class="grid"><button id="unknown">↻ Noch üben</button><button class="primary" id="known">✓ Gewusst</button></div><button id="testMode">Prüfungsmodus</button><p id="studyFeedback"></p></div>
+</section>
+</main>
+<div id="auth" class="hidden"><div class="authbox">
+<h2>Cardify-Konto</h2><p class="muted">Synchronisiere deine Lernkarten.</p>
+<input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort">
+<button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button>
+<hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage" class="muted"></p>
+</div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="cardify";
+const $=id=>document.getElementById(id);
+let user=null,current=null,position=0,flipped=false,exam=false,saveTimer;
+let data={sets:[]};
+try{data=JSON.parse(localStorage.cardifyV3)||data}catch{}
+function save(){localStorage.cardifyV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(showError),500)}render()}
+function showError(e){$("message").textContent="Speichern fehlgeschlagen: "+e.message}
+function view(id){["overview","editor","study"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function render(){let total=0,known=0;data.sets.forEach(s=>s.cards.forEach(c=>{total++;if(c.known)known++}));$("totalCards").textContent=total;$("knownCount").textContent=known;$("setCount").textContent=data.sets.length;$("sets").innerHTML="";data.sets.forEach(s=>{let d=document.createElement("div");d.className="set";let h=document.createElement("h3");h.textContent=s.name;let p=document.createElement("p");p.textContent=s.description+" · "+s.cards.length+" Karten";let edit=document.createElement("button");edit.textContent="Bearbeiten";edit.onclick=()=>openSet(s.id);let learn=document.createElement("button");learn.textContent="Lernen";learn.onclick=()=>studySet(s.id);d.append(h,p,edit,learn);$("sets").append(d)})}
+$("createSet").onclick=()=>{let name=$("setName").value.trim();if(!name)return;data.sets.push({id:crypto.randomUUID(),name,description:$("setDescription").value,cards:[]});$("setName").value=$("setDescription").value="";save()};
+function openSet(id){current=data.sets.find(s=>s.id===id);$("currentSet").textContent=current.name;$("description").textContent=current.description;renderCards();view("editor")}
+function renderCards(){$("cardList").innerHTML="";current.cards.forEach((c,i)=>{let d=document.createElement("div");d.className="set";let p=document.createElement("p");p.textContent=c.front+" → "+c.back;let del=document.createElement("button");del.textContent="Löschen";del.onclick=()=>{current.cards.splice(i,1);save();renderCards()};let edit=document.createElement("button");edit.textContent="Bearbeiten";edit.onclick=()=>{let a=prompt("Vorderseite",c.front);if(a===null)return;let b=prompt("Rückseite",c.back);if(b===null)return;c.front=a;c.back=b;save();renderCards()};d.append(p,edit,del);$("cardList").append(d)})}
+$("addCard").onclick=()=>{let a=$("front").value.trim(),b=$("backText").value.trim();if(!a||!b)return;current.cards.push({front:a,back:b,known:false});$("front").value=$("backText").value="";save();renderCards()};
+function studySet(id){current=data.sets.find(s=>s.id===id);if(!current.cards.length){alert("Dieses Lernset hat noch keine Karten.");return}position=0;exam=false;view("study");renderStudy()}
+function renderStudy(){let c=current.cards[position];flipped=false;$("studyTitle").textContent=current.name;$("studyNumber").textContent=`Karte ${position+1} von ${current.cards.length}`;$("studyProgress").style.width=(position/current.cards.length*100)+"%";$("flash").textContent=c.front;$("studyFeedback").textContent=""}
+function flip(){if(!current)return;flipped=!flipped;$("flash").textContent=flipped?current.cards[position].back:current.cards[position].front}
+function mark(known){if(!current)return;current.cards[position].known=known;save();if(exam){$("studyFeedback").textContent=known?"Als gewusst markiert":"Zum Wiederholen vorgemerkt"};position++;if(position>=current.cards.length){position=0;if(exam){$("studyFeedback").textContent="Runde beendet! Alle Karten wurden durchgesehen.";exam=false;return}}renderStudy()}
+$("flip").onclick=flip;$("flash").onclick=flip;$("known").onclick=()=>mark(true);$("unknown").onclick=()=>mark(false);$("testMode").onclick=()=>{exam=true;position=0;renderStudy()};
+$("back").onclick=()=>{view("overview");render()};$("backStudy").onclick=()=>{view("overview");render()};
+$("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cardify-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("import").onclick=async()=>{let f=$("importFile").files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.sets))throw Error("Ungültiges Format");data=x;save();$("message").textContent="Import erfolgreich."}catch(e){$("message").textContent="Import fehlgeschlagen: "+e.message}};
+$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
+$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
+$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gastmodus";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data=s.val();localStorage.cardifyV3=JSON.stringify(data);render()}})});
+render();view("overview");
+</script>
+</body>
+</html>
