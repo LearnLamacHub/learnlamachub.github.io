@@ -2,57 +2,662 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StudyQuest</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ff7a00">
+<title>StudyQuest – LearnlamaHub</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:950px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}input,textarea{max-width:100%}.task{padding:13px;border-bottom:1px solid #eee;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.taskname{flex:1;min-width:130px}.done{text-decoration:line-through;color:#999}.muted{color:#888}.hidden{display:none!important}.bar{height:9px;background:#eee;border-radius:9px;overflow:hidden}.bar div{height:100%;background:#ff7a00}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+:root{
+ --accent:#ff7a00;--bg:#f5f6f8;--surface:#fff;--surface2:#f0f1f3;
+ --text:#171717;--muted:#777;--border:#e8e8e8;
+ --green:#16a36a;--red:#e34d59;--shadow:0 5px 25px #00000008;
+}
+.dark{
+ --bg:#141414;--surface:#202020;--surface2:#2b2b2b;
+ --text:#f5f5f5;--muted:#aaa;--border:#383838;
+ --shadow:0 5px 25px #00000025;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:.2s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--surface);border-right:1px solid var(--border);padding:25px 17px;display:flex;flex-direction:column;gap:25px;flex-shrink:0}
+.logo{font-size:23px;font-weight:850;letter-spacing:-1px;padding:4px 8px}
+.logo span{color:var(--accent)}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;color:var(--muted);padding:12px;border-radius:11px;text-align:left;display:flex;gap:12px;align-items:center;font-weight:600}
+.nav button.active,.nav button:hover{background:var(--surface2);color:var(--text)}
+.nav button.active{color:var(--accent)}
+.sidebar-bottom{margin-top:auto}
+.profile{padding:14px;background:var(--surface2);border-radius:14px;font-size:13px}
+.main{flex:1;min-width:0;padding:30px 35px;max-width:1500px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+h1{font-size:30px;letter-spacing:-1px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:14px}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:10px;font-weight:650}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn:hover{filter:brightness(.96)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:17px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:19px;box-shadow:var(--shadow);min-width:0}
+.span-3{grid-column:span 3}.span-4{grid-column:span 4}
+.span-5{grid-column:span 5}.span-6{grid-column:span 6}
+.span-7{grid-column:span 7}.span-8{grid-column:span 8}
+.span-12{grid-column:span 12}
+.stat-label{font-size:13px;color:var(--muted);font-weight:600}
+.stat-number{font-size:29px;font-weight:800;margin:9px 0 4px;letter-spacing:-1px}
+.stat-extra{font-size:12px;color:var(--muted)}
+.card-title{font-size:16px;font-weight:750;margin:0 0 16px}
+.progress{height:8px;background:var(--surface2);border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:var(--accent);border-radius:20px;transition:width .3s}
+.task{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.task:last-child{border:0}
+.task input{accent-color:var(--accent);width:18px;height:18px}
+.task-content{flex:1;min-width:0}
+.task-name{font-weight:650;font-size:14px;overflow-wrap:anywhere}
+.task.done .task-name{text-decoration:line-through;color:var(--muted)}
+.task-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.tag{font-size:11px;font-weight:700;padding:5px 8px;border-radius:7px;background:var(--surface2);white-space:nowrap}
+.tag.high{color:var(--red)}.tag.medium{color:var(--accent)}.tag.low{color:var(--green)}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:14px}
+.field{display:grid;gap:7px;margin-bottom:13px}
+.field label{font-size:13px;font-weight:650;color:var(--muted)}
+.field input,.field select,.field textarea{
+ width:100%;padding:11px 12px;border:1px solid var(--border);
+ background:var(--surface);color:var(--text);border-radius:10px;outline:none;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:110px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal.show{display:flex}
+.modal-box{background:var(--surface);border-radius:18px;padding:23px;width:min(460px,100%);max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{margin:0;font-size:20px}
+.close{border:0;background:var(--surface2);color:var(--text);border-radius:9px;padding:8px}
+.page{display:none}.page.active{display:block}
+.timer{text-align:center;padding:20px}
+.timer-display{font-size:65px;font-weight:850;letter-spacing:-3px;margin:20px 0}
+.timer-ring{width:220px;height:220px;border-radius:50%;border:9px solid var(--surface2);border-top-color:var(--accent);margin:10px auto;display:flex;align-items:center;justify-content:center}
+.timer-ring .timer-display{font-size:45px}
+.timer-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.subject{padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.note{padding:14px;background:var(--surface2);border-radius:12px;margin-bottom:10px}
+.note-title{font-weight:700;margin-bottom:6px}
+.note-body{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.day{background:var(--surface2);border-radius:10px;padding:10px 5px;min-height:95px;text-align:center;font-size:12px}
+.day strong{display:block;margin-bottom:9px}
+.day.today{outline:2px solid var(--accent)}
+.bar-chart{display:flex;align-items:end;gap:9px;height:150px;padding-top:10px}
+.bar-col{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:7px;min-width:0}
+.bar{width:100%;max-width:35px;background:var(--accent);border-radius:6px 6px 2px 2px;min-height:3px}
+.bar-label{font-size:10px;color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:12px 18px;border-radius:12px;display:none;z-index:20;font-size:13px;box-shadow:var(--shadow)}
+.toast.show{display:block}
+.mobile-nav{display:none}
+.small{font-size:12px;color:var(--muted)}
+@media(max-width:900px){
+ .sidebar{width:205px}.main{padding:25px 20px}
+ .span-3{grid-column:span 6}.span-4{grid-column:span 6}
+ .span-5,.span-7,.span-8{grid-column:span 12}
+}
+@media(max-width:650px){
+ .app{display:block}.sidebar{display:none}.main{padding:22px 14px 90px}
+ .topbar{align-items:flex-start}.topbar h1{font-size:25px}
+ .actions .btn:not(.primary){display:none}
+ .span-3,.span-4,.span-5,.span-6,.span-7,.span-8{grid-column:span 12}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:5}
+ .mobile-nav button{border:0;background:transparent;color:var(--muted);font-size:10px;display:grid;justify-items:center;gap:4px}
+ .mobile-nav button.active{color:var(--accent)}
+ .week{gap:3px}.day{font-size:10px;padding:8px 2px}
+}
 </style>
 </head>
 <body>
-<header><div class="logo">Study<span class="orange">Quest.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
-<main>
-<h1>Dein Lernen. Dein Abenteuer. 🚀</h1>
-<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">🏆 Level <h2 id="level">1</h2></div><div class="stat">🔥 Lerntage <h2 id="days">0</h2></div><div class="stat">✓ Aufgaben <h2 id="completed">0</h2></div></div>
-<div class="card"><h2>Level-Fortschritt</h2><div class="bar"><div id="progress" style="width:0%"></div></div><p id="progressText" class="muted">0 / 100 XP</p></div>
-<section id="home">
-<div class="card"><h2>Neue Aufgabe</h2><input id="taskName" placeholder="Was möchtest du lernen?"><select id="subject"><option>Mathe</option><option>Englisch</option><option>Französisch</option><option>Geschichte</option><option>Biologie</option><option>Chemie</option><option>Physik</option><option>Informatik</option><option>Sonstiges</option></select><select id="priority"><option value="normal">Normal</option><option value="high">Wichtig</option><option value="urgent">Sehr wichtig</option></select><input id="due" type="date"><button class="primary" id="add">+ Aufgabe hinzufügen</button></div>
-<div class="card"><h2>Deine Aufgaben</h2><select id="filter"><option value="all">Alle Aufgaben</option><option value="open">Offen</option><option value="done">Erledigt</option></select><div id="tasks"></div></div>
-<div class="card"><h2>Tagesziel</h2><p>Wie viele Aufgaben möchtest du heute erledigen?</p><select id="goal"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>10</option></select><p id="goalStatus"></p></div>
-<div class="card"><h2>Deine Lernnotizen</h2><textarea id="notes" rows="5" placeholder="Notizen, Ideen und Lernziele ..."></textarea><button id="saveNotes">Notizen speichern</button><p id="noteMessage"></p></div>
-<div class="card"><h2>Erfolge 🏅</h2><div id="achievements"></div></div>
-<div class="card"><h2>Backup</h2><button id="export">Daten exportieren</button><input type="file" id="importFile" accept=".json"><button id="import">Importieren</button></div>
-</section>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">Study<span>Quest</span></div>
+ <div class="nav" id="sideNav">
+  <button class="active" data-page="dashboard">🏠 Übersicht</button>
+  <button data-page="tasks">☑️ Aufgaben</button>
+  <button data-page="planner">📅 Lernplan</button>
+  <button data-page="timer">⏱️ Lern-Timer</button>
+  <button data-page="notes">📝 Notizen</button>
+  <button data-page="subjects">📚 Fächer</button>
+  <button data-page="stats">📊 Statistiken</button>
+ </div>
+ <div class="sidebar-bottom">
+  <div class="profile">
+   <strong id="userName">Mein Lernkonto</strong>
+   <div class="small" id="syncStatus">Lokal gespeichert</div>
+   <div style="margin-top:10px" class="progress"><div id="sideXpBar" style="width:0%"></div></div>
+   <div class="small" id="sideXp">0 XP · Level 1</div>
+  </div>
+  <button class="btn" style="width:100%;margin-top:10px" onclick="toggleTheme()">🌙 Design wechseln</button>
+ </div>
+</aside>
+<main class="main">
+ <div class="topbar">
+  <div>
+   <h1 id="pageTitle">Guten Tag! 👋</h1>
+   <div class="subtitle" id="pageSubtitle">Bereit für eine erfolgreiche Lernsession?</div>
+  </div>
+  <div class="actions">
+   <button class="btn" onclick="exportData()">↓ Export</button>
+   <button class="btn primary" onclick="openTaskModal()">+ Aufgabe</button>
+  </div>
+ </div>
+
+ <section class="page active" id="dashboard">
+  <div class="grid">
+   <div class="card span-3"><div class="stat-label">Erledigte Aufgaben</div><div class="stat-number" id="statDone">0</div><div class="stat-extra">Insgesamt abgeschlossen</div></div>
+   <div class="card span-3"><div class="stat-label">Offene Aufgaben</div><div class="stat-number" id="statOpen">0</div><div class="stat-extra">Noch zu erledigen</div></div>
+   <div class="card span-3"><div class="stat-label">Lernzeit gesamt</div><div class="stat-number" id="statTime">0h</div><div class="stat-extra">Aufgezeichnete Lernzeit</div></div>
+   <div class="card span-3"><div class="stat-label">Deine XP</div><div class="stat-number" id="statXP">0</div><div class="stat-extra" id="statLevel">Level 1</div></div>
+   <div class="card span-7">
+    <h3 class="card-title">Deine nächsten Aufgaben</h3>
+    <div id="upcomingTasks"></div>
+   </div>
+   <div class="card span-5">
+    <h3 class="card-title">Dein Lernfortschritt</h3>
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px"><span>Aufgaben erledigt</span><strong id="completionText">0%</strong></div>
+    <div class="progress"><div id="completionBar" style="width:0%"></div></div>
+    <div style="margin-top:25px;font-size:13px;color:var(--muted)">XP bis zum nächsten Level</div>
+    <div class="stat-number" id="xpProgressText">0 / 100</div>
+    <div class="progress"><div id="xpProgressBar" style="width:0%"></div></div>
+    <p class="small">Erledige Aufgaben und lerne regelmäßig, um XP zu sammeln.</p>
+   </div>
+   <div class="card span-12">
+    <h3 class="card-title">Diese Woche</h3>
+    <div class="week" id="weekView"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="tasks">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+    <h3 class="card-title">Alle Aufgaben</h3>
+    <div style="display:flex;gap:8px">
+     <select id="taskFilter" class="btn" onchange="renderTasks()"><option value="all">Alle</option><option value="open">Offen</option><option value="done">Erledigt</option></select>
+     <button class="btn primary" onclick="openTaskModal()">+ Neu</button>
+    </div>
+   </div>
+   <div id="allTasks"></div>
+  </div>
+ </section>
+
+ <section class="page" id="planner">
+  <div class="card">
+   <h3 class="card-title">Deine Wochenübersicht</h3>
+   <p class="small">Deine Aufgaben werden automatisch nach Fälligkeitsdatum eingeordnet.</p>
+   <div class="week" id="plannerWeek"></div>
+  </div>
+  <div class="card" style="margin-top:17px">
+   <h3 class="card-title">Lernziel für diese Woche</h3>
+   <div class="field"><label>Was möchtest du erreichen?</label><input id="weeklyGoal" placeholder="z. B. Matheprüfung vorbereiten"></div>
+   <div class="field"><label>Geplante Lernstunden</label><input id="weeklyHours" type="number" min="1" max="100" placeholder="5"></div>
+   <button class="btn primary" onclick="saveGoal()">Lernziel speichern</button>
+   <p class="small" id="goalDisplay"></p>
+  </div>
+ </section>
+
+ <section class="page" id="timer">
+  <div class="card timer">
+   <h3 class="card-title">Fokus-Modus</h3>
+   <p class="small">Konzentriere dich auf eine Sache nach der anderen.</p>
+   <div class="timer-ring"><div class="timer-display" id="timerDisplay">25:00</div></div>
+   <div class="field" style="max-width:280px;margin:15px auto">
+    <label>Was möchtest du lernen?</label>
+    <input id="timerSubject" placeholder="z. B. Mathematik">
+   </div>
+   <div class="timer-controls">
+    <button class="btn primary" id="timerStart" onclick="startTimer()">▶ Start</button>
+    <button class="btn" onclick="pauseTimer()">Ⅱ Pause</button>
+    <button class="btn" onclick="resetTimer()">↻ Zurücksetzen</button>
+   </div>
+   <div style="margin-top:22px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+    <button class="btn" onclick="setTimer(15)">15 Min.</button>
+    <button class="btn" onclick="setTimer(25)">25 Min.</button>
+    <button class="btn" onclick="setTimer(45)">45 Min.</button>
+    <button class="btn" onclick="setTimer(60)">60 Min.</button>
+   </div>
+   <p class="small" id="timerStatus" style="margin-top:17px">Deine nächste Lernsession wartet auf dich.</p>
+  </div>
+ </section>
+
+ <section class="page" id="notes">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h3 class="card-title">Deine Lernnotizen</h3>
+    <button class="btn primary" onclick="openNoteModal()">+ Notiz</button>
+   </div>
+   <div id="notesList"></div>
+  </div>
+ </section>
+
+ <section class="page" id="subjects">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h3 class="card-title">Deine Fächer</h3>
+    <button class="btn primary" onclick="addSubject()">+ Fach</button>
+   </div>
+   <div id="subjectsList"></div>
+  </div>
+ </section>
+
+ <section class="page" id="stats">
+  <div class="grid">
+   <div class="card span-4"><div class="stat-label">Gesamte Lernzeit</div><div class="stat-number" id="totalTime">0 Min.</div></div>
+   <div class="card span-4"><div class="stat-label">Erledigte Aufgaben</div><div class="stat-number" id="totalDone">0</div></div>
+   <div class="card span-4"><div class="stat-label">Gesammelte XP</div><div class="stat-number" id="totalXP">0</div></div>
+   <div class="card span-12">
+    <h3 class="card-title">Lernzeit der letzten 7 Tage</h3>
+    <div class="bar-chart" id="chart"></div>
+   </div>
+   <div class="card span-12">
+    <h3 class="card-title">Deine Erfolge</h3>
+    <div id="achievements"></div>
+   </div>
+  </div>
+ </section>
 </main>
-<div id="auth" class="hidden"><div class="authbox"><h2>StudyQuest-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+</div>
+
+<nav class="mobile-nav" id="mobileNav">
+ <button class="active" data-page="dashboard">🏠<span>Start</span></button>
+ <button data-page="tasks">☑️<span>Aufgaben</span></button>
+ <button data-page="planner">📅<span>Plan</span></button>
+ <button data-page="timer">⏱️<span>Timer</span></button>
+ <button data-page="notes">📝<span>Notizen</span></button>
+ <button data-page="stats">📊<span>Stats</span></button>
+</nav>
+
+<div class="modal" id="taskModal">
+ <div class="modal-box">
+  <div class="modal-head"><h2 id="taskModalTitle">Neue Aufgabe</h2><button class="close" onclick="closeModal('taskModal')">✕</button></div>
+  <div class="field"><label>Aufgabe</label><input id="taskName" placeholder="Was musst du erledigen?"></div>
+  <div class="field"><label>Fach</label><select id="taskSubject"></select></div>
+  <div class="field"><label>Fällig am</label><input id="taskDate" type="date"></div>
+  <div class="field"><label>Priorität</label><select id="taskPriority"><option value="low">Niedrig</option><option value="medium" selected>Mittel</option><option value="high">Hoch</option></select></div>
+  <div class="field"><label>Beschreibung</label><textarea id="taskDescription" placeholder="Weitere Informationen ..."></textarea></div>
+  <button class="btn primary" style="width:100%" onclick="saveTask()">Aufgabe speichern</button>
+ </div>
+</div>
+
+<div class="modal" id="noteModal">
+ <div class="modal-box">
+  <div class="modal-head"><h2>Neue Notiz</h2><button class="close" onclick="closeModal('noteModal')">✕</button></div>
+  <div class="field"><label>Titel</label><input id="noteTitle" placeholder="Notiztitel"></div>
+  <div class="field"><label>Fach</label><select id="noteSubject"></select></div>
+  <div class="field"><label>Inhalt</label><textarea id="noteContent" placeholder="Schreibe deine Notizen hier ..."></textarea></div>
+  <button class="btn primary" style="width:100%" onclick="saveNote()">Notiz speichern</button>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
-const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="studyquest",$=id=>document.getElementById(id);
-let user=null,saveTimer;
-let data={xp:0,tasks:[],days:[],notes:"",goal:3};
-try{data=JSON.parse(localStorage.studyQuestV3)||data}catch{}
-function today(){return new Date().toLocaleDateString("en-CA")}
-function save(){localStorage.studyQuestV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
-function render(){let level=Math.floor(data.xp/100)+1,progress=data.xp%100;$("xp").textContent=data.xp;$("level").textContent=level;$("days").textContent=data.days.length;$("completed").textContent=data.tasks.filter(t=>t.done).length;$("progress").style.width=progress+"%";$("progressText").textContent=progress+" / 100 XP";$("notes").value=data.notes;$("goal").value=data.goal||3;
-let list=data.tasks.filter(t=>$("filter").value==="all"||($("filter").value==="done"?t.done:!t.done));$("tasks").innerHTML="";list.forEach(t=>{let i=data.tasks.indexOf(t),d=document.createElement("div");d.className="task";let c=document.createElement("input");c.type="checkbox";c.checked=t.done;c.onchange=()=>complete(i);let name=document.createElement("span");name.className="taskname"+(t.done?" done":"");name.textContent=t.name+" · "+t.subject;let priority=document.createElement("span");priority.className="muted";priority.textContent=t.priority==="urgent"?"🔴 Sehr wichtig":t.priority==="high"?"🟠 Wichtig":"Normal";let date=document.createElement("small");date.textContent=t.due||"";let edit=document.createElement("button");edit.textContent="Bearbeiten";edit.onclick=()=>{let x=prompt("Aufgabe ändern",t.name);if(x){t.name=x;save()}};let del=document.createElement("button");del.textContent="Löschen";del.onclick=()=>{data.tasks.splice(i,1);save()};d.append(c,name,priority,date,edit,del);$("tasks").append(d)});
-let todayDone=data.tasks.filter(t=>t.done&&t.completedDate===today()).length;$("goalStatus").textContent=`Heute erledigt: ${todayDone} / ${data.goal||3}`;
-let achievements=[];if(data.xp>=100)achievements.push("⭐ 100 XP gesammelt");if(data.tasks.length>=10)achievements.push("📚 10 Aufgaben erstellt");if(data.tasks.some(t=>t.done))achievements.push("🎉 Erste Aufgabe abgeschlossen");if(data.days.length>=7)achievements.push("🔥 7 Lerntage erreicht");$("achievements").textContent=achievements.join(" · ")||"Deine ersten Erfolge warten noch auf dich."}
-function complete(i){let t=data.tasks[i];if(t.done)return;t.done=true;t.completedDate=today();data.xp+=25;if(!data.days.includes(today()))data.days.push(today());save()}
-$("add").onclick=()=>{let name=$("taskName").value.trim();if(!name)return;data.tasks.push({name,subject:$("subject").value,priority:$("priority").value,due:$("due").value,done:false,created:Date.now()});$("taskName").value="";$("due").value="";save()};
-$("filter").onchange=render;$("goal").onchange=()=>{data.goal=+$("goal").value;save()};
-$("saveNotes").onclick=()=>{data.notes=$("notes").value;save();$("noteMessage").textContent="Notizen gespeichert."};
-$("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=u;a.download="studyquest-backup.json";a.click();URL.revokeObjectURL(u)};
-$("import").onclick=async()=>{try{let x=JSON.parse(await $("importFile").files[0].text());if(!Array.isArray(x.tasks))throw Error("Ungültiges Format");data=x;save()}catch(e){alert("Import fehlgeschlagen: "+e.message)}};
-$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
-$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
-$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
-$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
-$("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.studyQuestV3=JSON.stringify(data);render()}})});
-render();
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signOut} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getDatabase,ref,get,set,update,runTransaction} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+const config={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
+};
+
+let app,auth,db,user=null;
+let cloudReady=false;
+try{
+ app=initializeApp(config);
+ auth=getAuth(app);
+ db=getDatabase(app);
+}catch(e){console.warn("Firebase nicht verfügbar",e)}
+
+const defaults=["Mathematik","Deutsch","Englisch","Französisch","Biologie","Chemie","Physik","Geschichte","Geografie","Informatik"];
+let data={
+ tasks:[],notes:[],subjects:defaults.map((name,i)=>({id:"s"+i,name})),
+ sessions:[],goal:{text:"",hours:5},awards:[]
+};
+let globalGamification={xp:0,level:1,awards:{}};
+let editingTask=null;
+let timerSeconds=1500,timerRemaining=1500,timerInterval=null,timerRunning=false;
+
+const $=id=>document.getElementById(id);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2);
+const today=()=>new Date().toISOString().slice(0,10);
+const localKey="studyquest_v1";
+const xpKey="studyquest_xp_v1";
+
+function notify(msg){
+ $("toast").textContent=msg;$("toast").classList.add("show");
+ setTimeout(()=>$("toast").classList.remove("show"),2400);
+}
+function saveLocal(){
+ localStorage.setItem(localKey,JSON.stringify(data));
+ localStorage.setItem(xpKey,JSON.stringify(globalGamification));
+}
+function normalize(input){
+ return {
+  tasks:Array.isArray(input?.tasks)?input.tasks:[],
+  notes:Array.isArray(input?.notes)?input.notes:[],
+  subjects:Array.isArray(input?.subjects)&&input.subjects.length?input.subjects:defaults.map((name,i)=>({id:"s"+i,name})),
+  sessions:Array.isArray(input?.sessions)?input.sessions:[],
+  goal:input?.goal||{text:"",hours:5},
+  awards:Array.isArray(input?.awards)?input.awards:[]
+ };
+}
+async function cloudSave(){
+ if(!user||!db)return;
+ try{
+  await set(ref(db,`users/${user.uid}/apps/studyquest`),data);
+  $("syncStatus").textContent="☁️ Synchronisiert";
+ }catch(e){$("syncStatus").textContent="Synchronisierung fehlgeschlagen";console.error(e)}
+}
+function persist(){
+ saveLocal();
+ renderAll();
+ if(user)cloudSave();
+}
+async function awardXP(key,amount){
+ if(!user||!db){
+  if(globalGamification.awards?.[key])return;
+  globalGamification.awards=globalGamification.awards||{};
+  globalGamification.awards[key]=true;
+  globalGamification.xp=(globalGamification.xp||0)+amount;
+  globalGamification.level=Math.floor(globalGamification.xp/100)+1;
+  saveLocal();renderAll();return;
+ }
+ try{
+  const path=ref(db,`users/${user.uid}/gamification`);
+  await runTransaction(path,current=>{
+   current=current||{xp:0,level:1,awards:{}};
+   current.awards=current.awards||{};
+   if(current.awards[key])return current;
+   current.xp=(current.xp||0)+amount;
+   current.level=Math.floor(current.xp/100)+1;
+   current.awards[key]=true;
+   return current;
+  });
+  const snap=await get(path);
+  if(snap.exists())globalGamification=snap.val();
+  saveLocal();renderAll();
+ }catch(e){console.error("XP konnten nicht synchronisiert werden",e)}
+}
+async function loadCloud(){
+ if(!user||!db)return;
+ try{
+  const [a,b]=await Promise.all([
+   get(ref(db,`users/${user.uid}/apps/studyquest`)),
+   get(ref(db,`users/${user.uid}/gamification`))
+  ]);
+  if(a.exists())data=normalize(a.val());
+  else await set(ref(db,`users/${user.uid}/apps/studyquest`),data);
+  if(b.exists())globalGamification=b.val();
+  else globalGamification={xp:0,level:1,awards:{}};
+  saveLocal();$("syncStatus").textContent="☁️ Synchronisiert";renderAll();
+ }catch(e){console.error(e);$("syncStatus").textContent="Cloud nicht erreichbar"}
+}
+onAuthStateChanged(auth||null,async u=>{
+ user=u;
+ if(u){
+  $("userName").textContent=u.displayName||"Mein Lernkonto";
+  await loadCloud();
+ }else{
+  $("userName").textContent="Mein Lernkonto";
+  $("syncStatus").textContent="Lokal gespeichert";
+ }
+ renderAll();
+});
+window.login=async()=>{
+ if(!auth)return notify("Firebase ist nicht verfügbar.");
+ try{await signInWithPopup(auth,new GoogleAuthProvider())}
+ catch(e){notify("Anmeldung fehlgeschlagen: "+e.message)}
+};
+
+const local=localStorage.getItem(localKey);
+const localXp=localStorage.getItem(xpKey);
+if(local){try{data=normalize(JSON.parse(local))}catch(e){}}
+if(localXp){try{globalGamification=JSON.parse(localXp)}catch(e){}}
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));
+ document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===name));
+ const titles={
+  dashboard:["Guten Tag! 👋","Bereit für eine erfolgreiche Lernsession?"],
+  tasks:["Deine Aufgaben ☑️","Behalte alle deine Lernaufgaben im Blick."],
+  planner:["Dein Lernplan 📅","Plane deine Woche und bleib organisiert."],
+  timer:["Fokus-Modus ⏱️","Eine Sache nach der anderen."],
+  notes:["Deine Notizen 📝","Wissen sammeln und jederzeit wiederfinden."],
+  subjects:["Deine Fächer 📚","Organisiere deine Schulfächer."],
+  stats:["Deine Statistiken 📊","Sieh, wie weit du schon gekommen bist."]
+ };
+ $("pageTitle").textContent=titles[name][0];
+ $("pageSubtitle").textContent=titles[name][1];
+ renderAll();
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+window.toggleTheme=()=>{
+ document.body.classList.toggle("dark");
+ localStorage.setItem("studyquest_dark",document.body.classList.contains("dark")?"1":"0");
+};
+if(localStorage.getItem("studyquest_dark")==="1")document.body.classList.add("dark");
+window.closeModal=id=>$(id).classList.remove("show");
+window.openTaskModal=()=>{
+ editingTask=null;
+ $("taskModalTitle").textContent="Neue Aufgabe";
+ $("taskName").value="";$("taskDate").value=today();
+ $("taskPriority").value="medium";$("taskDescription").value="";
+ populateSubjectSelects();$("taskModal").classList.add("show");
+};
+function populateSubjectSelects(){
+ ["taskSubject","noteSubject"].forEach(id=>{
+  $(id).innerHTML=data.subjects.map(s=>`<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("");
+ });
+}
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+window.saveTask=()=>{
+ const name=$("taskName").value.trim();
+ if(!name)return notify("Bitte gib einen Aufgabennamen ein.");
+ const task={
+  id:editingTask||uid(),name,subject:$("taskSubject").value,
+  date:$("taskDate").value,priority:$("taskPriority").value,
+  description:$("taskDescription").value.trim(),
+  done:editingTask?data.tasks.find(t=>t.id===editingTask)?.done||false:false,
+  created:editingTask?data.tasks.find(t=>t.id===editingTask)?.created||Date.now():Date.now()
+ };
+ if(editingTask)data.tasks=data.tasks.map(t=>t.id===editingTask?task:t);
+ else data.tasks.push(task);
+ closeModal("taskModal");persist();notify("Aufgabe gespeichert!");
+};
+window.editTask=id=>{
+ const t=data.tasks.find(x=>x.id===id);if(!t)return;
+ editingTask=id;populateSubjectSelects();
+ $("taskModalTitle").textContent="Aufgabe bearbeiten";
+ $("taskName").value=t.name;$("taskSubject").value=t.subject;
+ $("taskDate").value=t.date||"";$("taskPriority").value=t.priority;
+ $("taskDescription").value=t.description||"";
+ $("taskModal").classList.add("show");
+};
+window.toggleTask=async id=>{
+ const t=data.tasks.find(x=>x.id===id);if(!t)return;
+ t.done=!t.done;
+ persist();
+ if(t.done)await awardXP("task_"+id,15);
+};
+window.deleteTask=id=>{
+ if(!confirm("Diese Aufgabe wirklich löschen?"))return;
+ data.tasks=data.tasks.filter(t=>t.id!==id);persist();notify("Aufgabe gelöscht.");
+};
+function taskHTML(t){
+ const priority={high:"Hoch",medium:"Mittel",low:"Niedrig"}[t.priority]||"Mittel";
+ return `<div class="task ${t.done?"done":""}">
+ <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}')">
+ <div class="task-content"><div class="task-name">${escapeHTML(t.name)}</div>
+ <div class="task-meta">${escapeHTML(t.subject)} · ${t.date?new Date(t.date+"T12:00:00").toLocaleDateString("de-DE"):"Kein Termin"}</div></div>
+ <span class="tag ${t.priority}">${priority}</span>
+ <button class="close" onclick="editTask('${t.id}')">✎</button>
+ <button class="close" onclick="deleteTask('${t.id}')">×</button></div>`;
+}
+window.renderTasks=()=>{
+ const filter=$("taskFilter")?.value||"all";
+ let list=[...data.tasks].sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"));
+ if(filter==="open")list=list.filter(t=>!t.done);
+ if(filter==="done")list=list.filter(t=>t.done);
+ $("allTasks").innerHTML=list.length?list.map(taskHTML).join(""):'<div class="empty">Keine Aufgaben gefunden. 🎉</div>';
+};
+window.openNoteModal=()=>{
+ $("noteTitle").value="";$("noteContent").value="";
+ populateSubjectSelects();$("noteModal").classList.add("show");
+};
+window.saveNote=()=>{
+ const title=$("noteTitle").value.trim(),content=$("noteContent").value.trim();
+ if(!title||!content)return notify("Bitte Titel und Inhalt ausfüllen.");
+ data.notes.unshift({id:uid(),title,content,subject:$("noteSubject").value,date:Date.now()});
+ closeModal("noteModal");persist();notify("Notiz gespeichert!");
+};
+window.deleteNote=id=>{
+ data.notes=data.notes.filter(n=>n.id!==id);persist();
+};
+window.addSubject=()=>{
+ const name=prompt("Wie heißt dein neues Fach?");
+ if(!name?.trim())return;
+ if(data.subjects.some(s=>s.name.toLowerCase()===name.trim().toLowerCase()))return notify("Dieses Fach gibt es bereits.");
+ data.subjects.push({id:uid(),name:name.trim()});persist();
+};
+window.deleteSubject=id=>{
+ const s=data.subjects.find(x=>x.id===id);if(!s)return;
+ if(data.tasks.some(t=>t.subject===s.name)||data.notes.some(n=>n.subject===s.name))return notify("Das Fach wird noch verwendet.");
+ if(!confirm("Fach löschen?"))return;
+ data.subjects=data.subjects.filter(x=>x.id!==id);persist();
+};
+window.saveGoal=()=>{
+ data.goal={text:$("weeklyGoal").value.trim(),hours:Math.max(1,Number($("weeklyHours").value)||5)};
+ persist();notify("Lernziel gespeichert!");
+};
+function getWeek(){
+ const d=new Date(),day=(d.getDay()+6)%7;
+ const monday=new Date(d);monday.setDate(d.getDate()-day);monday.setHours(0,0,0,0);
+ return Array.from({length:7},(_,i)=>{const x=new Date(monday);x.setDate(monday.getDate()+i);return x});
+}
+function weekHTML(){
+ const days=getWeek();
+ return days.map(d=>{
+  const date=d.toISOString().slice(0,10);
+  const count=data.tasks.filter(t=>t.date===date&&!t.done).length;
+  return `<div class="day ${date===today()?"today":""}"><strong>${["Mo","Di","Mi","Do","Fr","Sa","So"][d.getDay()===0?6:d.getDay()-1]}<br>${d.getDate()}.${d.getMonth()+1}.</strong><span>${count?count+" offen":"–"}</span></div>`;
+ }).join("");
+}
+function renderDashboard(){
+ const done=data.tasks.filter(t=>t.done).length,open=data.tasks.length-done;
+ const total=data.tasks.length,percent=total?Math.round(done/total*100):0;
+ const xp=globalGamification.xp||0,level=Math.floor(xp/100)+1,progress=xp%100;
+ const minutes=data.sessions.reduce((a,s)=>a+(s.minutes||0),0);
+ $("statDone").textContent=done;$("statOpen").textContent=open;
+ $("statTime").textContent=(minutes/60).toFixed(1)+"h";
+ $("statXP").textContent=xp;$("statLevel").textContent="Level "+level;
+ $("completionText").textContent=percent+"%";$("completionBar").style.width=percent+"%";
+ $("xpProgressText").textContent=progress+" / 100";
+ $("xpProgressBar").style.width=progress+"%";
+ $("sideXp").textContent=xp+" XP · Level "+level;
+ $("sideXpBar").style.width=progress+"%";
+ const tasks=[...data.tasks].filter(t=>!t.done).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999")).slice(0,5);
+ $("upcomingTasks").innerHTML=tasks.length?tasks.map(taskHTML).join(""):'<div class="empty">Alles erledigt! Zeit für eine Pause. 🎉</div>';
+ $("weekView").innerHTML=weekHTML();
+}
+function renderPlanner(){
+ $("plannerWeek").innerHTML=weekHTML();
+ $("weeklyGoal").value=data.goal.text||"";
+ $("weeklyHours").value=data.goal.hours||5;
+ $("goalDisplay").textContent=data.goal.text?`Dein Ziel: ${data.goal.text} · ${data.goal.hours} Stunden`:"Noch kein Wochenziel festgelegt.";
+}
+function renderTimer(){
+ const min=Math.floor(timerRemaining/60),sec=timerRemaining%60;
+ $("timerDisplay").textContent=String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+}
+window.setTimer=minutes=>{
+ pauseTimer();timerSeconds=minutes*60;timerRemaining=timerSeconds;renderTimer();
+ $("timerStatus").textContent="Timer auf "+minutes+" Minuten eingestellt.";
+};
+window.startTimer=()=>{
+ if(timerRunning)return;
+ timerRunning=true;$("timerStart").textContent="⏳ Läuft";
+ timerInterval=setInterval(()=>{
+  timerRemaining--;renderTimer();
+  if(timerRemaining<=0){
+   pauseTimer();completeSession();
+  }
+ },1000);
+};
+window.pauseTimer=()=>{
+ clearInterval(timerInterval);timerRunning=false;
+ $("timerStart").textContent="▶ Weiter";
+};
+window.resetTimer=()=>{
+ pauseTimer();timerRemaining=timerSeconds;renderTimer();
+ $("timerStatus").textContent="Timer zurückgesetzt.";
+};
+async function completeSession(){
+ const minutes=Math.round(timerSeconds/60);
+ const session={id:uid(),minutes,subject:$("timerSubject").value.trim()||"Allgemein",date:today(),timestamp:Date.now()};
+ data.sessions.push(session);persist();
+ await awardXP("session_"+session.id,Math.max(5,Math.round(minutes/5)*2));
+ $("timerStatus").textContent="Lernsession abgeschlossen! Gut gemacht. 🎉";
+ notify("Session geschafft! +"+Math.max(5,Math.round(minutes/5)*2)+" XP");
+}
+function renderNotes(){
+ $("notesList").innerHTML=data.notes.length?data.notes.map(n=>`<div class="note"><div style="display:flex;justify-content:space-between;gap:8px"><div class="note-title">${escapeHTML(n.title)}</div><button class="close" onclick="deleteNote('${n.id}')">×</button></div><div class="small">${escapeHTML(n.subject)} · ${new Date(n.date).toLocaleDateString("de-DE")}</div><div class="note-body" style="margin-top:9px">${escapeHTML(n.content)}</div></div>`).join(""):'<div class="empty">Noch keine Notizen vorhanden.</div>';
+}
+function renderSubjects(){
+ $("subjectsList").innerHTML=data.subjects.map(s=>{
+  const tasks=data.tasks.filter(t=>t.subject===s.name),done=tasks.filter(t=>t.done).length;
+  return `<div class="subject"><div><strong>${escapeHTML(s.name)}</strong><div class="small">${done} von ${tasks.length} Aufgaben erledigt</div></div><button class="close" onclick="deleteSubject('${s.id}')">×</button></div>`;
+ }).join("");
+}
+function renderStats(){
+ const minutes=data.sessions.reduce((a,s)=>a+(s.minutes||0),0);
+ $("totalTime").textContent=minutes+" Min.";
+ $("totalDone").textContent=data.tasks.filter(t=>t.done).length;
+ $("totalXP").textContent=globalGamification.xp||0;
+ const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return d});
+ const values=days.map(d=>data.sessions.filter(s=>s.date===d.toISOString().slice(0,10)).reduce((a,s)=>a+s.minutes,0));
+ const max=Math.max(30,...values);
+ $("chart").innerHTML=days.map((d,i)=>`<div class="bar-col"><div class="bar" style="height:${Math.max(3,values[i]/max*115)}px" title="${values[i]} Minuten"></div><span class="bar-label">${["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]}</span></div>`).join("");
+ const achievements=[
+  ["🌱","Erster Schritt",data.tasks.some(t=>t.done)],
+  ["📚","Fleißiger Lerner",data.sessions.length>=5],
+  ["🏆","Aufgaben-Profi",data.tasks.filter(t=>t.done).length>=10],
+  ["🔥","Lernmarathon",minutes>=300],
+  ["⭐","Level 5",globalGamification.level>=5]
+ ];
+ $("achievements").innerHTML=achievements.map(a=>`<div class="subject"><span>${a[0]} ${a[1]}</span><span class="tag ${a[2]?"low":""}">${a[2]?"Freigeschaltet":"Noch gesperrt"}</span></div>`).join("");
+}
+function renderAll(){
+ renderDashboard();renderTasks();renderPlanner();renderNotes();renderSubjects();renderStats();renderTimer();
+}
+window.exportData=()=>{
+ const payload={version:1,exportedAt:new Date().toISOString(),data,gamification:globalGamification};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="studyquest-backup.json";a.click();URL.revokeObjectURL(url);
+};
+window.importData=async file=>{
+ try{
+  const parsed=JSON.parse(await file.text());
+  data=normalize(parsed.data||parsed);if(parsed.gamification)globalGamification=parsed.gamification;
+  persist();notify("Backup importiert.");
+ }catch(e){notify("Datei konnte nicht importiert werden.")}
+};
+renderAll();
 </script>
-</body></html>
+</body>
+</html>
