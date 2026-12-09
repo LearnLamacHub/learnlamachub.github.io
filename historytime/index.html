@@ -2,71 +2,527 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HistoryTime</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff7a00">
+<title>HistoryTime – LearnlamaHub</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;font-family:Inter,Arial,sans-serif;color:#222}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:950px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}input,textarea{max-width:100%;width:100%}.event{border-left:3px solid #ff7a00;padding:12px 18px;margin:18px 0;background:#fafafa;border-radius:0 12px 12px 0}.year{font-weight:800;color:#ff7a00;font-size:21px}.muted{color:#888}.hidden{display:none!important}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+:root{
+ --accent:#ff7a00;--bg:#f5f6f8;--surface:#fff;--surface2:#f0f1f3;
+ --text:#191919;--muted:#777;--border:#e7e7e7;--green:#159b65;
+ --red:#dc4e58;--shadow:0 5px 25px #00000008;
+}
+.dark{--bg:#141414;--surface:#202020;--surface2:#2b2b2b;--text:#f5f5f5;--muted:#aaa;--border:#383838;--shadow:0 5px 25px #0003}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--surface);border-right:1px solid var(--border);padding:25px 17px;display:flex;flex-direction:column;gap:25px;flex-shrink:0}
+.logo{font-size:23px;font-weight:850;letter-spacing:-1px;padding:4px 8px}
+.logo span{color:var(--accent)}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;color:var(--muted);padding:12px;border-radius:11px;text-align:left;font-weight:650}
+.nav button.active,.nav button:hover{background:var(--surface2);color:var(--accent)}
+.profile{margin-top:auto;background:var(--surface2);padding:14px;border-radius:13px;font-size:13px}
+.main{flex:1;min-width:0;padding:30px 35px;max-width:1500px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}
+h1{font-size:30px;letter-spacing:-1px;margin:0 0 7px}
+.subtitle,.muted{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:10px;font-weight:650}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn:hover{filter:brightness(.96)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:17px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:19px;box-shadow:var(--shadow);min-width:0}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.stat-label{font-size:13px;color:var(--muted);font-weight:600}
+.stat-number{font-size:29px;font-weight:850;margin:8px 0;letter-spacing:-1px}
+.card-title{font-size:16px;font-weight:750;margin:0 0 15px}
+.page{display:none}.page.active{display:block}
+.progress{height:8px;background:var(--surface2);border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:var(--accent);border-radius:20px}
+.field{display:grid;gap:7px;margin-bottom:13px}
+.field label{font-size:13px;color:var(--muted);font-weight:650}
+.field input,.field select,.field textarea,.search{
+ width:100%;padding:11px 12px;border:1px solid var(--border);
+ background:var(--surface);color:var(--text);border-radius:10px;outline:none;
+}
+.field textarea{resize:vertical;min-height:110px}
+.search{max-width:350px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}
+.event{padding:16px;border:1px solid var(--border);border-radius:13px;margin-bottom:11px;display:grid;grid-template-columns:95px 1fr;gap:14px;cursor:pointer;transition:.15s}
+.event:hover{border-color:var(--accent);transform:translateY(-1px)}
+.event-year{font-size:17px;font-weight:850;color:var(--accent)}
+.event-title{font-weight:750;margin-bottom:6px}
+.event-desc{font-size:13px;color:var(--muted);line-height:1.55}
+.event-meta{font-size:11px;color:var(--muted);margin-top:8px}
+.timeline{position:relative;padding-left:22px}
+.timeline:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:var(--border)}
+.timeline .event:before{content:"";position:absolute;width:10px;height:10px;background:var(--accent);border-radius:50%;left:-22px;top:21px}
+.timeline .event{position:relative}
+.tag{background:var(--surface2);border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal.show{display:flex}
+.modal-box{background:var(--surface);border-radius:18px;padding:23px;width:min(600px,100%);max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modal-head h2{margin:0;font-size:21px}
+.close{border:0;background:var(--surface2);color:var(--text);border-radius:9px;padding:8px}
+.detail-year{font-size:38px;font-weight:900;color:var(--accent);letter-spacing:-2px}
+.detail-title{font-size:24px;font-weight:850;margin:7px 0 15px}
+.detail-body{line-height:1.7;color:var(--muted);font-size:14px;white-space:pre-wrap}
+.detail-section{margin-top:20px}
+.detail-section h3{font-size:14px}
+.quiz-option{display:block;width:100%;padding:14px;text-align:left;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:11px;margin:9px 0}
+.quiz-option:hover{border-color:var(--accent)}
+.quiz-option.correct{border-color:var(--green);background:#159b6512}
+.quiz-option.wrong{border-color:var(--red);background:#dc4e5812}
+.quiz-feedback{padding:13px;border-radius:10px;background:var(--surface2);font-size:13px;margin:15px 0}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:14px}
+.event-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.mobile-nav{display:none}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:12px 18px;border-radius:12px;display:none;z-index:20;font-size:13px}
+.toast.show{display:block}
+@media(max-width:900px){.sidebar{width:205px}.main{padding:25px 20px}.s3{grid-column:span 6}.s4{grid-column:span 6}.s5,.s7,.s8{grid-column:span 12}}
+@media(max-width:650px){
+ .sidebar{display:none}.main{padding:22px 14px 90px}
+ .topbar{align-items:flex-start}.topbar h1{font-size:25px}
+ .s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:5}
+ .mobile-nav button{border:0;background:transparent;color:var(--muted);font-size:10px;display:grid;justify-items:center;gap:4px}
+ .mobile-nav button.active{color:var(--accent)}
+ .event{grid-template-columns:70px 1fr;gap:9px;padding:12px}
+}
 </style>
 </head>
 <body>
-<header><div class="logo">History<span class="orange">Time.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
-<main>
-<h1>Die Geschichte entdecken. 🏛️</h1>
-<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">📚 Favoriten <h2 id="favCount">0</h2></div><div class="stat">🏆 Level <h2 id="level">1</h2></div></div>
-<section id="home">
-<div class="card"><h2>Zeitleiste</h2><input id="search" placeholder="Ereignis suchen ..."><select id="period"><option value="all">Alle Epochen</option><option value="ancient">Antike</option><option value="middle">Mittelalter</option><option value="modern">Neuzeit</option><option value="contemporary">Zeitgeschichte</option></select><div id="timeline"></div></div>
-<div class="card"><h2>Eigenes Ereignis erstellen</h2><input id="eventYear" type="number" placeholder="Jahr (z. B. 1989)"><input id="eventTitle" placeholder="Titel"><textarea id="eventDescription" placeholder="Beschreibung"></textarea><button class="primary" id="addEvent">Ereignis hinzufügen</button></div>
-<div class="card"><h2>Deine Favoriten</h2><div id="favorites"></div></div>
-<div class="card"><h2>Deine Notizen</h2><textarea id="notes" rows="5" placeholder="Historische Notizen ..."></textarea><button id="saveNotes">Notizen speichern</button></div>
-<div class="card"><h2>Geschichtsquiz</h2><h3 id="question"></h3><div id="answers"></div><p id="feedback"></p><button class="primary" id="newQuiz">Neue Frage</button></div>
-</section>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">History<span>Time</span></div>
+ <div class="nav">
+  <button class="active" data-page="home">🏠 Übersicht</button>
+  <button data-page="timeline">⌛ Zeitleiste</button>
+  <button data-page="explore">🌍 Entdecken</button>
+  <button data-page="quiz">🧠 Quiz</button>
+  <button data-page="favorites">⭐ Merkliste</button>
+  <button data-page="myEvents">✍️ Eigene Ereignisse</button>
+  <button data-page="stats">📊 Statistiken</button>
+ </div>
+ <div class="profile">
+  <strong id="userName">Mein Lernkonto</strong>
+  <div class="muted" id="syncStatus">Lokal gespeichert</div>
+  <div class="progress" style="margin-top:12px"><div id="xpBar" style="width:0%"></div></div>
+  <div class="muted" id="xpText" style="margin-top:7px">0 XP · Level 1</div>
+ </div>
+ <button class="btn" onclick="toggleTheme()">🌙 Design wechseln</button>
+</aside>
+<main class="main">
+ <div class="topbar">
+  <div><h1 id="pageTitle">Geschichte entdecken 🌍</h1><div class="subtitle" id="pageSubtitle">Reise durch die Geschichte der Menschheit.</div></div>
+  <div class="actions">
+   <button class="btn" onclick="exportData()">↓ Export</button>
+   <button class="btn primary" onclick="openAddModal()">+ Ereignis</button>
+  </div>
+ </div>
+
+ <section class="page active" id="home">
+  <div class="grid">
+   <div class="card s3"><div class="stat-label">Entdeckte Ereignisse</div><div class="stat-number" id="seenCount">0</div></div>
+   <div class="card s3"><div class="stat-label">Quizfragen richtig</div><div class="stat-number" id="correctCount">0</div></div>
+   <div class="card s3"><div class="stat-label">Favoriten</div><div class="stat-number" id="favoriteCount">0</div></div>
+   <div class="card s3"><div class="stat-label">Deine XP</div><div class="stat-number" id="xpCount">0</div></div>
+   <div class="card s7">
+    <h3 class="card-title">Historische Highlights</h3>
+    <div id="highlights"></div>
+   </div>
+   <div class="card s5">
+    <h3 class="card-title">Dein Fortschritt</h3>
+    <div class="stat-label">Gesehene Ereignisse</div>
+    <div class="stat-number" id="progressNumber">0%</div>
+    <div class="progress"><div id="progressBar" style="width:0%"></div></div>
+    <p class="muted" style="margin-top:17px">Entdecke Ereignisse, beantworte Fragen und sammle XP.</p>
+    <button class="btn primary" onclick="showPage('quiz')">Quiz starten →</button>
+   </div>
+   <div class="card s12">
+    <h3 class="card-title">Epochen entdecken</h3>
+    <div id="epochCards" class="grid"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="timeline">
+  <div class="card">
+   <h3 class="card-title">Die historische Zeitleiste</h3>
+   <div class="filters">
+    <input class="search" id="timelineSearch" placeholder="🔎 Ereignis suchen..." oninput="renderTimeline()">
+    <select class="btn" id="epochFilter" onchange="renderTimeline()"><option value="">Alle Epochen</option></select>
+    <select class="btn" id="countryFilter" onchange="renderTimeline()"><option value="">Alle Regionen</option></select>
+   </div>
+   <div class="timeline" id="timelineList"></div>
+  </div>
+ </section>
+
+ <section class="page" id="explore">
+  <div class="card">
+   <h3 class="card-title">Geschichte entdecken</h3>
+   <p class="muted">Wähle ein Thema und entdecke spannende Ereignisse.</p>
+   <div class="filters" id="topicFilters"></div>
+   <div id="exploreList"></div>
+  </div>
+ </section>
+
+ <section class="page" id="quiz">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h3 class="card-title">Geschichtsquiz 🧠</h3>
+    <span class="tag" id="quizProgress">Frage 1</span>
+   </div>
+   <div class="field"><label>Quiz-Thema</label>
+    <select id="quizTopic" onchange="startQuiz()"><option value="">Alle Themen</option></select>
+   </div>
+   <div id="quizArea"></div>
+  </div>
+ </section>
+
+ <section class="page" id="favorites">
+  <div class="card">
+   <h3 class="card-title">Deine Merkliste ⭐</h3>
+   <div id="favoriteList"></div>
+  </div>
+ </section>
+
+ <section class="page" id="myEvents">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h3 class="card-title">Deine eigenen Ereignisse</h3>
+    <button class="btn primary" onclick="openAddModal()">+ Erstellen</button>
+   </div>
+   <div id="myEventList"></div>
+  </div>
+ </section>
+
+ <section class="page" id="stats">
+  <div class="grid">
+   <div class="card s4"><div class="stat-label">Gesehene Ereignisse</div><div class="stat-number" id="statSeen">0</div></div>
+   <div class="card s4"><div class="stat-label">Richtige Antworten</div><div class="stat-number" id="statCorrect">0</div></div>
+   <div class="card s4"><div class="stat-label">XP insgesamt</div><div class="stat-number" id="statXP">0</div></div>
+   <div class="card s12"><h3 class="card-title">Deine Erfolge</h3><div id="achievements"></div></div>
+  </div>
+ </section>
 </main>
-<div id="auth" class="hidden"><div class="authbox"><h2>HistoryTime-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+</div>
+
+<nav class="mobile-nav">
+ <button class="active" data-page="home">🏠<span>Start</span></button>
+ <button data-page="timeline">⌛<span>Zeit</span></button>
+ <button data-page="quiz">🧠<span>Quiz</span></button>
+ <button data-page="favorites">⭐<span>Merkliste</span></button>
+ <button data-page="stats">📊<span>Stats</span></button>
+</nav>
+
+<div class="modal" id="detailModal"><div class="modal-box">
+ <div class="modal-head"><h2>Historisches Ereignis</h2><button class="close" onclick="closeModal('detailModal')">✕</button></div>
+ <div id="detailContent"></div>
+</div></div>
+<div class="modal" id="addModal"><div class="modal-box">
+ <div class="modal-head"><h2>Eigenes Ereignis erstellen</h2><button class="close" onclick="closeModal('addModal')">✕</button></div>
+ <div class="field"><label>Titel</label><input id="newTitle" placeholder="Titel des Ereignisses"></div>
+ <div class="field"><label>Jahr</label><input id="newYear" type="number" placeholder="z. B. 1848"></div>
+ <div class="field"><label>Region / Land</label><input id="newCountry" placeholder="z. B. Deutschland"></div>
+ <div class="field"><label>Epoche</label><select id="newEpoch"></select></div>
+ <div class="field"><label>Thema</label><input id="newTopic" placeholder="z. B. Politik"></div>
+ <div class="field"><label>Beschreibung</label><textarea id="newDescription" placeholder="Was ist passiert?"></textarea></div>
+ <div class="field"><label>Bedeutung / Folgen</label><textarea id="newImpact" placeholder="Warum war das Ereignis wichtig?"></textarea></div>
+ <button class="btn primary" style="width:100%" onclick="saveNewEvent()">Ereignis speichern</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
-const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="historytime",$=id=>document.getElementById(id);
-const events=[
-[-3000,"ancient","Frühe Schrift","In Mesopotamien entstehen frühe Schriftsysteme. Sie ermöglichen die dauerhafte Aufzeichnung von Informationen."],
-[-776,"ancient","Olympische Spiele","In Olympia finden die ersten überlieferten antiken Olympischen Spiele statt."],
-[-753,"ancient","Gründung Roms","Der Überlieferung nach wird Rom gegründet. Die Stadt entwickelt sich später zum Zentrum eines großen Reiches."],
-[476,"middle","Ende des Weströmischen Reiches","Das Ende des weströmischen Kaisertums gilt als wichtige Epochengrenze."],
-[800,"middle","Krönung Karls des Großen","Karl wird in Rom zum Kaiser gekrönt und prägt die europäische Geschichte."],
-[1066,"middle","Normannische Eroberung Englands","Die normannische Eroberung verändert die politische und gesellschaftliche Ordnung Englands."],
-[1492,"modern","Kolumbus erreicht die Karibik","Die europäische Ankunft in Amerika hat tiefgreifende Folgen, insbesondere für die dort lebenden indigenen Gesellschaften."],
-[1517,"modern","Reformation","Martin Luther veröffentlicht seine Kritik an kirchlichen Praktiken. Die Reformation verändert Europa."],
-[1789,"modern","Französische Revolution","Die Revolution stellt die politische Ordnung Frankreichs grundlegend infrage."],
-[1848,"modern","Revolutionen in Europa","In zahlreichen europäischen Staaten kommt es zu revolutionären Bewegungen."],
-[1914,"contemporary","Beginn des Ersten Weltkriegs","Ein Krieg beginnt, der große Teile Europas und weitere Weltregionen betrifft."],
-[1939,"contemporary","Beginn des Zweiten Weltkriegs","Der deutsche Überfall auf Polen führt zum Beginn des Zweiten Weltkriegs in Europa."],
-[1945,"contemporary","Ende des Zweiten Weltkriegs in Europa","Die nationalsozialistische Herrschaft endet und Europa steht vor einem tiefgreifenden Wiederaufbau."],
-[1949,"contemporary","Gründung der Bundesrepublik Deutschland","Die Bundesrepublik Deutschland wird gegründet."],
-[1989,"contemporary","Fall der Berliner Mauer","Die Berliner Mauer öffnet sich und die deutsche Teilung geht ihrem Ende entgegen."],
-[1990,"contemporary","Deutsche Wiedervereinigung","Die DDR tritt der Bundesrepublik Deutschland bei."]
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getDatabase,ref,get,set,runTransaction} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
+};
+let auth,db,user=null;
+try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app)}catch(e){console.warn(e)}
+
+const epochs=["Antike","Mittelalter","Frühe Neuzeit","Neuzeit","Moderne"];
+const seed=[
+ {id:"e1",year:-776,title:"Die ersten Olympischen Spiele",country:"Griechenland",epoch:"Antike",topic:"Kultur",description:"Die traditionellen antiken Olympischen Spiele fanden in Olympia statt. Sie waren ein bedeutendes religiöses und sportliches Fest zu Ehren des Gottes Zeus. Die Spiele wurden später zu einem wichtigen Bestandteil der griechischen Kultur.",impact:"Die antiken Spiele prägten die Sportgeschichte und dienten als Vorbild für die modernen Olympischen Spiele.",question:"Wo fanden die antiken Olympischen Spiele statt?",options:["Athen","Olympia","Sparta","Korinth"],answer:1,explanation:"Die Spiele wurden in Olympia auf der Halbinsel Peloponnes veranstaltet."},
+ {id:"e2",year:-753,title:"Gründung Roms",country:"Italien",epoch:"Antike",topic:"Politik",description:"Der Überlieferung nach wurde Rom im Jahr 753 v. Chr. gegründet. Die Legende erzählt von den Zwillingen Romulus und Remus, die von einer Wölfin aufgezogen worden sein sollen.",impact:"Aus der kleinen Siedlung entwickelte sich eine Stadt, die später Zentrum eines großen Reiches wurde.",question:"Wer soll Rom der Legende nach gegründet haben?",options:["Julius Caesar","Romulus","Nero","Augustus"],answer:1,explanation:"Romulus gilt der Sage nach als Gründer Roms."},
+ {id:"e3",year:-490,title:"Schlacht bei Marathon",country:"Griechenland",epoch:"Antike",topic:"Krieg",description:"Bei Marathon kämpften griechische Truppen gegen das persische Heer. Der griechische Sieg wurde zu einem wichtigen Ereignis der Perserkriege.",impact:"Der Sieg stärkte das Selbstvertrauen der griechischen Stadtstaaten.",question:"Gegen welches Reich kämpften die Griechen bei Marathon?",options:["Römisches Reich","Persisches Reich","Ägypten","Makedonien"],answer:1,explanation:"Die Perser waren der Gegner in dieser Schlacht."},
+ {id:"e4",year:-44,title:"Ermordung Julius Caesars",country:"Rom",epoch:"Antike",topic:"Politik",description:"Julius Caesar wurde im römischen Senat von einer Gruppe von Senatoren getötet. Sie befürchteten, dass Caesar zu viel Macht an sich ziehen würde.",impact:"Sein Tod löste neue Machtkämpfe aus und beschleunigte das Ende der römischen Republik.",question:"In welchem Jahr wurde Caesar ermordet?",options:["44 v. Chr.","27 v. Chr.","14 n. Chr.","100 v. Chr."],answer:0,explanation:"Caesar starb im Jahr 44 v. Chr."},
+ {id:"e5",year:476,title:"Ende des Weströmischen Reiches",country:"Italien",epoch:"Antike",topic:"Politik",description:"Der germanische Heerführer Odoaker setzte den letzten weströmischen Kaiser Romulus Augustulus ab. Das Ereignis gilt traditionell als Ende des Weströmischen Reiches.",impact:"Es markiert einen wichtigen Übergang von der Antike zum europäischen Frühmittelalter.",question:"Wer setzte den letzten weströmischen Kaiser ab?",options:["Karl der Große","Odoaker","Konstantin","Hannibal"],answer:1,explanation:"Odoaker setzte Romulus Augustulus ab."},
+ {id:"e6",year:800,title:"Kaiserkrönung Karls des Großen",country:"Europa",epoch:"Mittelalter",topic:"Politik",description:"Papst Leo III. krönte Karl den Großen in Rom zum Kaiser. Damit wurde die Idee eines erneuerten westeuropäischen Kaisertums gestärkt.",impact:"Die Krönung beeinflusste die Entwicklung des mittelalterlichen Europas und späterer Kaiserreiche.",question:"Wer krönte Karl den Großen zum Kaiser?",options:["Papst Leo III.","Papst Gregor I.","König Heinrich","Otto I."],answer:0,explanation:"Papst Leo III. nahm die Krönung vor."},
+ {id:"e7",year:1066,title:"Schlacht bei Hastings",country:"England",epoch:"Mittelalter",topic:"Krieg",description:"Wilhelm, Herzog der Normandie, besiegte das Heer des englischen Königs Harald Godwinson. Danach wurde Wilhelm zum König von England.",impact:"Die normannische Eroberung veränderte Englands Herrschaft, Sprache und Gesellschaft.",question:"Wer gewann die Schlacht bei Hastings?",options:["Harald Godwinson","Wilhelm von der Normandie","Richard Löwenherz","Heinrich VIII."],answer:1,explanation:"Wilhelm gewann die Schlacht und wurde König."},
+ {id:"e8",year:1215,title:"Magna Carta",country:"England",epoch:"Mittelalter",topic:"Politik",description:"Der englische König Johann Ohneland bestätigte eine Urkunde, die seine Macht in bestimmten Bereichen begrenzte und Rechte für Teile des Adels festhielt.",impact:"Die Magna Carta wurde später zu einem wichtigen Bezugspunkt für die Entwicklung rechtsstaatlicher Vorstellungen.",question:"In welchem Land entstand die Magna Carta?",options:["Frankreich","England","Spanien","Italien"],answer:1,explanation:"Die Urkunde wurde in England vereinbart."},
+ {id:"e9",year:1347,title:"Beginn der Pestwelle in Europa",country:"Europa",epoch:"Mittelalter",topic:"Gesellschaft",description:"Die Pest breitete sich ab 1347 in vielen Teilen Europas aus. Die Krankheit führte zu tiefgreifenden Veränderungen in Bevölkerung, Wirtschaft und Gesellschaft.",impact:"Der starke Bevölkerungsrückgang veränderte Arbeitsverhältnisse und soziale Strukturen.",question:"In welchem Jahrhundert erreichte die große Pestwelle Europa?",options:["12. Jahrhundert","13. Jahrhundert","14. Jahrhundert","16. Jahrhundert"],answer:2,explanation:"Die Pest erreichte Europa ab 1347, also im 14. Jahrhundert."},
+ {id:"e10",year:1492,title:"Kolumbus erreicht die Karibik",country:"Amerika",epoch:"Frühe Neuzeit",topic:"Entdeckungen",description:"Die Expedition von Christoph Kolumbus erreichte 1492 Inseln der Karibik. Kolumbus glaubte, eine Route nach Asien gefunden zu haben. Die Reise leitete eine neue Phase europäischer Expansion ein.",impact:"Die folgenden Kontakte führten zu tiefgreifenden Veränderungen und zur gewaltsamen Kolonisierung der amerikanischen Kontinente.",question:"Welche Region erreichte Kolumbus 1492?",options:["Australien","Karibik","Japan","Südafrika"],answer:1,explanation:"Kolumbus erreichte Inseln der Karibik."},
+ {id:"e11",year:1517,title:"Beginn der Reformation",country:"Deutschland",epoch:"Frühe Neuzeit",topic:"Religion",description:"Martin Luther veröffentlichte 1517 seine Kritik am Ablasshandel. Die Reformation führte zu einer tiefgreifenden Veränderung des westlichen Christentums.",impact:"Es entstanden neue Kirchen und langanhaltende religiöse und politische Konflikte.",question:"Mit welcher Person ist der Beginn der Reformation verbunden?",options:["Martin Luther","Johannes Gutenberg","Galileo Galilei","Leonardo da Vinci"],answer:0,explanation:"Martin Luther gilt als zentrale Figur des Reformationsbeginns."},
+ {id:"e12",year:1618,title:"Beginn des Dreißigjährigen Krieges",country:"Mitteleuropa",epoch:"Frühe Neuzeit",topic:"Krieg",description:"Der Konflikt begann 1618 im Heiligen Römischen Reich. Religiöse und politische Spannungen weiteten sich zu einem europäischen Krieg aus.",impact:"Der Krieg verwüstete große Gebiete Mitteleuropas und endete 1648 mit dem Westfälischen Frieden.",question:"Wann endete der Dreißigjährige Krieg?",options:["1618","1648","1701","1815"],answer:1,explanation:"Der Westfälische Frieden beendete den Krieg 1648."},
+ {id:"e13",year:1776,title:"Unabhängigkeitserklärung der USA",country:"USA",epoch:"Neuzeit",topic:"Politik",description:"Die Vertreter der dreizehn britischen Kolonien in Nordamerika verabschiedeten die Unabhängigkeitserklärung. Sie begründete den Anspruch auf einen eigenständigen Staat.",impact:"Die Erklärung wurde ein wichtiges Symbol für politische Selbstbestimmung und beeinflusste spätere Bewegungen.",question:"Wie viele Kolonien erklärten ihre Unabhängigkeit?",options:["7","10","13","20"],answer:2,explanation:"Es waren dreizehn britische Kolonien."},
+ {id:"e14",year:1789,title:"Beginn der Französischen Revolution",country:"Frankreich",epoch:"Neuzeit",topic:"Politik",description:"Die Französische Revolution begann 1789. Gesellschaftliche Ungleichheit, Finanzprobleme und politische Konflikte führten zum Umbruch der französischen Monarchie.",impact:"Die Revolution verbreitete Ideen wie Freiheit, Gleichheit und Volkssouveränität in Europa.",question:"In welchem Jahr begann die Französische Revolution?",options:["1776","1789","1815","1848"],answer:1,explanation:"Die Revolution begann im Jahr 1789."},
+ {id:"e15",year:1815,title:"Wiener Kongress",country:"Europa",epoch:"Neuzeit",topic:"Politik",description:"Nach den Napoleonischen Kriegen trafen sich europäische Mächte in Wien, um die politische Ordnung Europas neu zu gestalten.",impact:"Der Kongress prägte die europäische Politik über mehrere Jahrzehnte.",question:"Welche Stadt war Gastgeber des Kongresses?",options:["Paris","Berlin","Wien","London"],answer:2,explanation:"Der Kongress fand in Wien statt."},
+ {id:"e16",year:1848,title:"Revolutionen in Europa",country:"Europa",epoch:"Neuzeit",topic:"Gesellschaft",description:"1848 kam es in vielen europäischen Staaten zu revolutionären Bewegungen. Menschen forderten unter anderem politische Mitbestimmung, Grundrechte und nationale Einheit.",impact:"Viele unmittelbare Ziele scheiterten zunächst, doch die Bewegungen beeinflussten die spätere Demokratisierung.",question:"Was forderten viele Menschen 1848?",options:["Weniger Grundrechte","Mehr Mitbestimmung","Abschaffung aller Schulen","Rückkehr zur Antike"],answer:1,explanation:"Politische Mitbestimmung und Grundrechte waren zentrale Forderungen."},
+ {id:"e17",year:1871,title:"Gründung des Deutschen Kaiserreiches",country:"Deutschland",epoch:"Neuzeit",topic:"Politik",description:"Nach dem Deutsch-Französischen Krieg wurde Wilhelm I. im Spiegelsaal von Versailles zum Deutschen Kaiser ausgerufen. Die deutschen Staaten wurden in einem Nationalstaat vereint.",impact:"Die Reichsgründung veränderte das Machtgefüge Europas.",question:"Wo wurde Wilhelm I. zum Kaiser ausgerufen?",options:["Berlin","Versailles","Frankfurt","München"],answer:1,explanation:"Die Kaiserproklamation fand in Versailles statt."},
+ {id:"e18",year:1914,title:"Beginn des Ersten Weltkriegs",country:"Europa",epoch:"Moderne",topic:"Krieg",description:"Nach der Ermordung des österreichisch-ungarischen Thronfolgers Franz Ferdinand eskalierte eine internationale Krise. Bündnisse und politische Entscheidungen führten zum Krieg.",impact:"Der Krieg veränderte die politische Landkarte Europas und hatte weitreichende Folgen für die Welt.",question:"In welchem Jahr begann der Erste Weltkrieg?",options:["1905","1914","1918","1939"],answer:1,explanation:"Der Erste Weltkrieg begann 1914."},
+ {id:"e19",year:1918,title:"Ende des Ersten Weltkriegs",country:"Europa",epoch:"Moderne",topic:"Krieg",description:"Im November 1918 wurde ein Waffenstillstand vereinbart. Damit endeten die Kampfhandlungen des Ersten Weltkriegs.",impact:"In Europa entstanden neue Staaten und politische Systeme; die Friedensordnung wurde später im Vertrag von Versailles geregelt.",question:"Wann endeten die Kampfhandlungen des Ersten Weltkriegs?",options:["1914","1916","1918","1923"],answer:2,explanation:"Der Waffenstillstand trat 1918 in Kraft."},
+ {id:"e20",year:1939,title:"Beginn des Zweiten Weltkriegs",country:"Europa",epoch:"Moderne",topic:"Krieg",description:"Mit dem deutschen Überfall auf Polen begann der Zweite Weltkrieg in Europa. Der Krieg weitete sich zu einem globalen Konflikt aus und war mit beispiellosem Leid und nationalsozialistischen Verbrechen verbunden.",impact:"Der Krieg führte zur Neuordnung der Weltpolitik und zur Gründung der Vereinten Nationen. Die Erinnerung an die Opfer und die Verbrechen bleibt zentral.",question:"Welches Land wurde 1939 von Deutschland überfallen?",options:["Frankreich","Polen","Dänemark","Norwegen"],answer:1,explanation:"Der deutsche Überfall auf Polen begann am 1. September 1939."},
+ {id:"e21",year:1945,title:"Ende des Zweiten Weltkriegs in Europa",country:"Europa",epoch:"Moderne",topic:"Politik",description:"Im Mai 1945 kapitulierte die deutsche Wehrmacht bedingungslos. Damit endete der Krieg in Europa. Der Zweite Weltkrieg endete weltweit später im selben Jahr.",impact:"Europa wurde neu geordnet und die Besatzungszeit begann. Die Aufarbeitung der NS-Verbrechen wurde zu einer wichtigen Aufgabe.",question:"In welchem Jahr endete der Zweite Weltkrieg in Europa?",options:["1939","1943","1945","1950"],answer:2,explanation:"Das Kriegsende in Europa war 1945."},
+ {id:"e22",year:1961,title:"Bau der Berliner Mauer",country:"Deutschland",epoch:"Moderne",topic:"Politik",description:"Die DDR begann mit der Abriegelung der Grenze zwischen Ost- und West-Berlin. Die Berliner Mauer wurde zum Symbol der deutschen und europäischen Teilung.",impact:"Familien und Freunde wurden getrennt. Die Mauer prägte das Leben vieler Menschen über Jahrzehnte.",question:"In welchem Jahr wurde die Berliner Mauer gebaut?",options:["1949","1953","1961","1989"],answer:2,explanation:"Der Mauerbau begann 1961."},
+ {id:"e23",year:1969,title:"Erste bemannte Mondlandung",country:"USA",epoch:"Moderne",topic:"Wissenschaft",description:"Die Apollo-11-Mission brachte erstmals Menschen auf die Mondoberfläche. Neil Armstrong und Buzz Aldrin betraten den Mond, während Michael Collins im Raumschiff blieb.",impact:"Die Mondlandung wurde zu einem Meilenstein der Raumfahrt und Wissenschaft.",question:"Wie hieß die Mission der ersten Mondlandung?",options:["Apollo 8","Apollo 11","Apollo 13","Gemini 4"],answer:1,explanation:"Die erste bemannte Mondlandung fand mit Apollo 11 statt."},
+ {id:"e24",year:1989,title:"Fall der Berliner Mauer",country:"Deutschland",epoch:"Moderne",topic:"Politik",description:"Am 9. November 1989 wurde die Grenze zwischen Ost- und West-Berlin geöffnet. Viele Menschen konnten wieder frei zwischen den beiden Teilen der Stadt reisen.",impact:"Der Mauerfall ebnete den Weg zur deutschen Wiedervereinigung am 3. Oktober 1990.",question:"An welchem Datum fiel die Berliner Mauer?",options:["3. Oktober 1990","9. November 1989","17. Juni 1953","1. September 1939"],answer:1,explanation:"Die Maueröffnung erfolgte am 9. November 1989."},
+ {id:"e25",year:1990,title:"Deutsche Wiedervereinigung",country:"Deutschland",epoch:"Moderne",topic:"Politik",description:"Am 3. Oktober 1990 trat die DDR dem Geltungsbereich des Grundgesetzes bei. Deutschland wurde nach Jahrzehnten der Teilung wiedervereinigt.",impact:"Die Wiedervereinigung veränderte Deutschland und Europa nachhaltig.",question:"Wann wurde Deutschland wiedervereinigt?",options:["9. November 1989","3. Oktober 1990","1. Januar 1991","17. Juni 1953"],answer:1,explanation:"Der Tag der Deutschen Einheit ist der 3. Oktober 1990."}
 ];
-let user=null,saveTimer,quizIndex=0,answered=false;
-let data={xp:0,favorites:[],notes:"",custom:[]};
-try{data=JSON.parse(localStorage.historyV3)||data}catch{}
-function save(){localStorage.historyV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
-function formatYear(y){return y<0?Math.abs(y)+" v. Chr.":y}
-function render(){ $("xp").textContent=data.xp;$("favCount").textContent=data.favorites.length;$("level").textContent=Math.floor(data.xp/100)+1;$("notes").value=data.notes;timeline()}
-function timeline(){let q=$("search").value.toLowerCase(),p=$("period").value;let all=[...events,...data.custom.map(e=>[e.year,e.period,e.title,e.description])];all.sort((a,b)=>a[0]-b[0]);$("timeline").innerHTML="";all.filter(e=>(p==="all"||e[1]===p)&&(e[2]+" "+e[3]).toLowerCase().includes(q)).forEach(e=>{let d=document.createElement("div");d.className="event";let y=document.createElement("div");y.className="year";y.textContent=formatYear(e[0]);let h=document.createElement("h3");h.textContent=e[2];let t=document.createElement("p");t.textContent=e[3];let b=document.createElement("button");b.textContent=data.favorites.includes(e[2])?"★ Favorit":"☆ Favorit";b.onclick=()=>{data.favorites=data.favorites.includes(e[2])?data.favorites.filter(x=>x!==e[2]):[...data.favorites,e[2]];save();timeline()};d.append(y,h,t,b);$("timeline").append(d)});$("favorites").innerHTML=data.favorites.map(x=>`<p>★ ${x}</p>`).join("")||"Keine Favoriten."}
-$("search").oninput=timeline;$("period").onchange=timeline;
-$("addEvent").onclick=()=>{let y=+$("eventYear").value,t=$("eventTitle").value.trim(),d=$("eventDescription").value.trim();if(!y||!t||!d)return;data.custom.push({year:y,period:y<500?"ancient":y<1500?"middle":y<1900?"modern":"contemporary",title:t,description:d});$("eventYear").value=$("eventTitle").value=$("eventDescription").value="";save()};
-$("saveNotes").onclick=()=>{data.notes=$("notes").value;save()};
-const questions=[["Wann begann die Französische Revolution?",["1789","1492","1914"],0],["Wann fiel die Berliner Mauer?",["1945","1989","1991"],1],["Wann endete der Zweite Weltkrieg in Europa?",["1939","1941","1945"],2],["In welchem Jahr wurde die Bundesrepublik gegründet?",["1945","1949","1955"],1],["Wann wurde Deutschland wiedervereinigt?",["1989","1990","1991"],1]];
-function quiz(){answered=false;let q=questions[Math.floor(Math.random()*questions.length)];$("question").textContent=q[0];$("answers").innerHTML="";$("feedback").textContent="";q[1].forEach((x,i)=>{let b=document.createElement("button");b.textContent=x;b.onclick=()=>{if(answered)return;answered=true;if(i===q[2]){data.xp+=10;$("feedback").textContent="Richtig! +10 XP";save()}else $("feedback").textContent="Richtige Antwort: "+q[1][q[2]];[...$("answers").children].forEach(y=>y.disabled=true)};$("answers").append(b)})}
-$("newQuiz").onclick=quiz;
-$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
-$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
-$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
-$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
-$("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.historyV3=JSON.stringify(data);render()}})});
-render();quiz();
+
+let data={seen:[],favorites:[],custom:[],answers:0,correct:0};
+let gamification={xp:0,level:1,awards:{}};
+let quizQuestions=[],quizIndex=0,quizScore=0,answered=false;
+const $=id=>document.getElementById(id);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2);
+const key="historytime_v1";
+const xpKey="historytime_xp_v1";
+const allEvents=()=>[...seed,...data.custom];
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notify(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300)}
+function persist(){localStorage.setItem(key,JSON.stringify(data));localStorage.setItem(xpKey,JSON.stringify(gamification));renderAll();if(user)cloudSave()}
+function normalize(d){return{seen:Array.isArray(d?.seen)?d.seen:[],favorites:Array.isArray(d?.favorites)?d.favorites:[],custom:Array.isArray(d?.custom)?d.custom:[],answers:Number(d?.answers)||0,correct:Number(d?.correct)||0}}
+async function cloudSave(){
+ if(!user||!db)return;
+ try{await set(ref(db,`users/${user.uid}/apps/historytime`),data);$("syncStatus").textContent="☁️ Synchronisiert"}
+ catch(e){$("syncStatus").textContent="Cloud-Sync fehlgeschlagen";console.error(e)}
+}
+async function awardXP(id,amount){
+ if(!user||!db){
+  gamification.awards=gamification.awards||{};
+  if(gamification.awards[id])return;
+  gamification.awards[id]=true;gamification.xp=(gamification.xp||0)+amount;
+  gamification.level=Math.floor(gamification.xp/100)+1;
+  localStorage.setItem(xpKey,JSON.stringify(gamification));renderAll();return;
+ }
+ try{
+  const p=ref(db,`users/${user.uid}/gamification`);
+  await runTransaction(p,current=>{
+   current=current||{xp:0,level:1,awards:{}};
+   current.awards=current.awards||{};
+   if(current.awards[id])return current;
+   current.xp=(current.xp||0)+amount;
+   current.level=Math.floor(current.xp/100)+1;
+   current.awards[id]=true;
+   return current;
+  });
+  const s=await get(p);if(s.exists())gamification=s.val();
+  localStorage.setItem(xpKey,JSON.stringify(gamification));renderAll();
+ }catch(e){console.error("XP-Synchronisierung fehlgeschlagen",e)}
+}
+async function loadCloud(){
+ if(!user||!db)return;
+ try{
+  const [a,b]=await Promise.all([
+   get(ref(db,`users/${user.uid}/apps/historytime`)),
+   get(ref(db,`users/${user.uid}/gamification`))
+  ]);
+  if(a.exists())data=normalize(a.val());else await set(ref(db,`users/${user.uid}/apps/historytime`),data);
+  if(b.exists())gamification=b.val();
+  localStorage.setItem(key,JSON.stringify(data));localStorage.setItem(xpKey,JSON.stringify(gamification));
+  $("syncStatus").textContent="☁️ Synchronisiert";renderAll();
+ }catch(e){console.error(e);$("syncStatus").textContent="Cloud nicht erreichbar"}
+}
+if(auth)onAuthStateChanged(auth,async u=>{
+ user=u;
+ $("userName").textContent=u?.displayName||"Mein Lernkonto";
+ $("syncStatus").textContent=u?"Cloud wird geladen…":"Lokal gespeichert";
+ if(u)await loadCloud();
+});
+const saved=localStorage.getItem(key),savedXp=localStorage.getItem(xpKey);
+if(saved){try{data=normalize(JSON.parse(saved))}catch(e){}}
+if(savedXp){try{gamification=JSON.parse(savedXp)}catch(e){}}
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));
+ document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===name));
+ const titles={
+ home:["Geschichte entdecken 🌍","Reise durch die Geschichte der Menschheit."],
+ timeline:["Die Zeitleiste ⌛","Historische Ereignisse in chronologischer Reihenfolge."],
+ explore:["Entdecken 🌍","Entdecke Geschichte nach Themen."],
+ quiz:["Geschichtsquiz 🧠","Teste dein Wissen."],
+ favorites:["Deine Merkliste ⭐","Alle deine gespeicherten Ereignisse."],
+ myEvents:["Eigene Ereignisse ✍️","Deine selbst erstellten Einträge."],
+ stats:["Deine Statistiken 📊","Dein persönlicher Lernfortschritt."]
+ };
+ $("pageTitle").textContent=titles[name][0];$("pageSubtitle").textContent=titles[name][1];renderAll();
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+window.toggleTheme=()=>{document.body.classList.toggle("dark");localStorage.setItem("historytime_dark",document.body.classList.contains("dark")?"1":"0")};
+if(localStorage.getItem("historytime_dark")==="1")document.body.classList.add("dark");
+window.closeModal=id=>$(id).classList.remove("show");
+
+function eventCard(e){
+ const year=e.year<0?Math.abs(e.year)+" v. Chr.":e.year+" n. Chr.";
+ return `<div class="event" onclick="openEvent('${e.id}')">
+ <div class="event-year">${year}</div><div><div class="event-title">${escapeHTML(e.title)}</div>
+ <div class="event-desc">${escapeHTML(e.description.slice(0,155))}${e.description.length>155?"…":""}</div>
+ <div class="event-meta">${escapeHTML(e.country)} · ${escapeHTML(e.epoch)} · ${escapeHTML(e.topic)}</div></div></div>`;
+}
+window.openEvent=async id=>{
+ const e=allEvents().find(x=>x.id===id);if(!e)return;
+ if(!data.seen.includes(id)){data.seen.push(id);persist();await awardXP("history_seen_"+id,5)}
+ const year=e.year<0?Math.abs(e.year)+" v. Chr.":e.year+" n. Chr.";
+ $("detailContent").innerHTML=`
+ <div class="detail-year">${year}</div><div class="detail-title">${escapeHTML(e.title)}</div>
+ <div class="muted">${escapeHTML(e.country)} · ${escapeHTML(e.epoch)} · ${escapeHTML(e.topic)}</div>
+ <div class="detail-section"><h3>Was ist passiert?</h3><div class="detail-body">${escapeHTML(e.description)}</div></div>
+ <div class="detail-section"><h3>Historische Bedeutung</h3><div class="detail-body">${escapeHTML(e.impact||"Keine weiteren Angaben.")}</div></div>
+ <div class="event-actions">
+ <button class="btn primary" onclick="toggleFavorite('${e.id}')">${data.favorites.includes(id)?"★ Gespeichert":"☆ Merken"}</button>
+ ${e.question?`<button class="btn" onclick="startQuiz('${e.id}')">Quiz zu diesem Ereignis</button>`:""}
+ </div>`;
+ $("detailModal").classList.add("show");
+};
+window.toggleFavorite=id=>{
+ if(data.favorites.includes(id))data.favorites=data.favorites.filter(x=>x!==id);
+ else data.favorites.push(id);
+ persist();notify("Merkliste aktualisiert.");
+ if($("detailModal").classList.contains("show"))openEvent(id);
+};
+window.renderTimeline=()=>{
+ let list=allEvents().slice().sort((a,b)=>a.year-b.year);
+ const q=$("timelineSearch").value.toLowerCase(),ep=$("epochFilter").value,co=$("countryFilter").value;
+ list=list.filter(e=>(!q||(e.title+" "+e.description+" "+e.country).toLowerCase().includes(q))&&(!ep||e.epoch===ep)&&(!co||e.country===co));
+ $("timelineList").innerHTML=list.length?list.map(eventCard).join(""):'<div class="empty">Keine Ereignisse gefunden.</div>';
+};
+function setupFilters(){
+ $("epochFilter").innerHTML='<option value="">Alle Epochen</option>'+epochs.map(x=>`<option>${x}</option>`).join("");
+ const countries=[...new Set(allEvents().map(e=>e.country))].sort();
+ $("countryFilter").innerHTML='<option value="">Alle Regionen</option>'+countries.map(x=>`<option>${escapeHTML(x)}</option>`).join("");
+ $("newEpoch").innerHTML=epochs.map(x=>`<option>${x}</option>`).join("");
+ const topics=[...new Set(allEvents().map(e=>e.topic))].sort();
+ $("quizTopic").innerHTML='<option value="">Alle Themen</option>'+topics.map(x=>`<option>${escapeHTML(x)}</option>`).join("");
+ $("topicFilters").innerHTML=['Alle',...topics].map(t=>`<button class="btn" onclick="showTopic('${escapeHTML(t)}')">${escapeHTML(t)}</button>`).join("");
+}
+window.showTopic=topic=>{
+ const list=allEvents().filter(e=>topic==="Alle"||e.topic===topic);
+ $("exploreList").innerHTML=list.map(eventCard).join("");
+};
+window.openAddModal=()=>{
+ ["newTitle","newYear","newCountry","newTopic","newDescription","newImpact"].forEach(id=>$(id).value="");
+ $("addModal").classList.add("show");
+};
+window.saveNewEvent=()=>{
+ const title=$("newTitle").value.trim(),year=Number($("newYear").value);
+ const description=$("newDescription").value.trim();
+ if(!title||!Number.isFinite(year)||!description)return notify("Bitte Titel, Jahr und Beschreibung eingeben.");
+ data.custom.push({
+  id:uid(),title,year,country:$("newCountry").value.trim()||"Unbekannt",
+  epoch:$("newEpoch").value,topic:$("newTopic").value.trim()||"Sonstiges",
+  description,impact:$("newImpact").value.trim()
+ });
+ closeModal("addModal");persist();setupFilters();notify("Eigenes Ereignis erstellt!");
+};
+window.deleteCustom=id=>{
+ if(!confirm("Ereignis löschen?"))return;
+ data.custom=data.custom.filter(e=>e.id!==id);
+ data.seen=data.seen.filter(x=>x!==id);data.favorites=data.favorites.filter(x=>x!==id);
+ persist();renderAll();
+};
+window.startQuiz=singleId=>{
+ let list=singleId?allEvents().filter(e=>e.id===singleId&&e.question):allEvents().filter(e=>e.question);
+ const topic=$("quizTopic").value;
+ if(!singleId&&topic)list=list.filter(e=>e.topic===topic);
+ if(!list.length){notify("Für dieses Thema gibt es noch keine Quizfragen.");return}
+ quizQuestions=list.sort(()=>Math.random()-.5);
+ quizIndex=0;quizScore=0;answered=false;
+ renderQuestion();showPage("quiz");
+};
+function renderQuestion(){
+ const e=quizQuestions[quizIndex];if(!e)return;
+ answered=false;$("quizProgress").textContent=`Frage ${quizIndex+1} / ${quizQuestions.length}`;
+ $("quizArea").innerHTML=`
+ <div style="margin:22px 0 10px;color:var(--accent);font-weight:750;font-size:13px">${escapeHTML(e.epoch)} · ${escapeHTML(e.topic)}</div>
+ <h2 style="font-size:21px;line-height:1.4">${escapeHTML(e.question)}</h2>
+ <div id="options">${e.options.map((o,i)=>`<button class="quiz-option" onclick="answerQuiz(${i})">${String.fromCharCode(65+i)}. ${escapeHTML(o)}</button>`).join("")}</div>
+ <div id="quizFeedback"></div>
+ <button id="nextQuestion" class="btn primary" style="display:none" onclick="nextQuestion()">Nächste Frage →</button>`;
+}
+window.answerQuiz=async index=>{
+ if(answered)return;answered=true;
+ const e=quizQuestions[quizIndex],correct=index===e.answer;
+ data.answers++;if(correct){data.correct++;quizScore++}
+ const buttons=[...$("options").querySelectorAll("button")];
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===e.answer)b.classList.add("correct");
+  else if(i===index)b.classList.add("wrong");
+ });
+ $("quizFeedback").innerHTML=`<div class="quiz-feedback"><strong>${correct?"Richtig! 🎉":"Leider nicht ganz."}</strong><br>${escapeHTML(e.explanation)}</div>`;
+ $("nextQuestion").style.display="inline-block";
+ persist();
+ if(correct)await awardXP("history_quiz_"+uid(),10);
+};
+window.nextQuestion=()=>{
+ quizIndex++;
+ if(quizIndex>=quizQuestions.length){
+  $("quizArea").innerHTML=`<div class="empty"><div style="font-size:42px">🏆</div><h2>Quiz abgeschlossen!</h2><p>Du hast ${quizScore} von ${quizQuestions.length} Fragen richtig beantwortet.</p><button class="btn primary" onclick="startQuiz()">Neues Quiz starten</button></div>`;
+  return;
+ }
+ renderQuestion();
+};
+function renderHome(){
+ $("seenCount").textContent=data.seen.length;
+ $("correctCount").textContent=data.correct;
+ $("favoriteCount").textContent=data.favorites.length;
+ $("xpCount").textContent=gamification.xp||0;
+ const pct=Math.round(data.seen.length/allEvents().length*100);
+ $("progressNumber").textContent=pct+"%";$("progressBar").style.width=pct+"%";
+ $("highlights").innerHTML=seed.filter(e=>["e10","e14","e21","e24","e25"].includes(e.id)).map(eventCard).join("");
+ $("epochCards").innerHTML=epochs.map(ep=>`<div class="card s4" style="cursor:pointer" onclick="document.getElementById('epochFilter').value='${ep}';showPage('timeline');renderTimeline()"><strong>${ep}</strong><div class="muted">${allEvents().filter(e=>e.epoch===ep).length} Ereignisse</div></div>`).join("");
+}
+function renderFavorites(){
+ const list=allEvents().filter(e=>data.favorites.includes(e.id));
+ $("favoriteList").innerHTML=list.length?list.map(eventCard).join(""):'<div class="empty">Noch keine Favoriten. Speichere interessante Ereignisse mit ☆.</div>';
+}
+function renderMine(){
+ $("myEventList").innerHTML=data.custom.length?data.custom.map(e=>eventCard(e)+`<button class="btn" onclick="deleteCustom('${e.id}')">Ereignis löschen</button>`).join(""):'<div class="empty">Du hast noch keine eigenen Ereignisse erstellt.</div>';
+}
+function renderStats(){
+ $("statSeen").textContent=data.seen.length;$("statCorrect").textContent=data.correct;$("statXP").textContent=gamification.xp||0;
+ const achievements=[
+ ["🔎","Erstes Ereignis",data.seen.length>=1],
+ ["⭐","Fünf Favoriten",data.favorites.length>=5],
+ ["🧠","Erste richtige Antwort",data.correct>=1],
+ ["🏆","Quiz-Meister",data.correct>=20],
+ ["🌍","Geschichtsfan",data.seen.length>=15]
+ ];
+ $("achievements").innerHTML=achievements.map(a=>`<div class="event"><div style="font-size:24px">${a[0]}</div><div><strong>${a[1]}</strong><div class="muted">${a[2]?"Freigeschaltet":"Noch gesperrt"}</div></div></div>`).join("");
+}
+function renderAll(){
+ setupFilters();renderHome();renderTimeline();renderFavorites();renderMine();renderStats();
+ const xp=gamification.xp||0,level=Math.floor(xp/100)+1;
+ $("xpText").textContent=xp+" XP · Level "+level;
+ $("xpBar").style.width=(xp%100)+"%";
+}
+window.exportData=()=>{
+ const blob=new Blob([JSON.stringify({version:1,data,gamification},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="historytime-backup.json";a.click();URL.revokeObjectURL(url);
+};
+window.importData=async file=>{
+ try{
+  const parsed=JSON.parse(await file.text());
+  data=normalize(parsed.data||parsed);if(parsed.gamification)gamification=parsed.gamification;
+  persist();notify("Backup importiert.");
+ }catch(e){notify("Import fehlgeschlagen.")}
+};
+renderAll();
+window.showTopic("Alle");
 </script>
-</body></html>
+</body>
+</html>
