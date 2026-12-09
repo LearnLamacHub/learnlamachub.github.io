@@ -2,61 +2,557 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CodeQuest</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff7a00">
+<title>CodeQuest – LearnlamaHub</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:950px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}textarea{width:100%;height:210px;background:#1e1e1e;color:#eee;font:14px monospace;resize:vertical}.muted{color:#888}.hidden{display:none!important}pre{background:#f2f2f2;padding:15px;border-radius:10px;white-space:pre-wrap;min-height:55px}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+:root{
+ --accent:#ff7a00;--bg:#f5f6f8;--surface:#fff;--surface2:#f0f1f3;
+ --text:#191919;--muted:#777;--border:#e7e7e7;
+ --green:#159b65;--red:#dc4e58;--shadow:0 5px 25px #00000008;
+}
+.dark{--bg:#141414;--surface:#202020;--surface2:#2b2b2b;--text:#f5f5f5;--muted:#aaa;--border:#383838;--shadow:0 5px 25px #0003}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--surface);border-right:1px solid var(--border);padding:25px 17px;display:flex;flex-direction:column;gap:23px;flex-shrink:0}
+.logo{font-size:23px;font-weight:850;letter-spacing:-1px;padding:4px 8px}
+.logo span{color:var(--accent)}
+.nav{display:grid;gap:5px}
+.nav button{border:0;background:transparent;color:var(--muted);padding:12px;border-radius:11px;text-align:left;font-weight:650}
+.nav button.active,.nav button:hover{background:var(--surface2);color:var(--accent)}
+.profile{margin-top:auto;background:var(--surface2);padding:14px;border-radius:13px;font-size:13px}
+.main{flex:1;min-width:0;padding:30px 35px;max-width:1550px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}
+h1{font-size:30px;letter-spacing:-1px;margin:0 0 7px}
+.subtitle,.muted{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:10px;font-weight:650}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn:hover{filter:brightness(.96)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:17px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:19px;box-shadow:var(--shadow);min-width:0}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.page{display:none}.page.active{display:block}
+.card-title{font-size:16px;font-weight:750;margin:0 0 15px}
+.stat-label{font-size:13px;color:var(--muted);font-weight:600}
+.stat-number{font-size:29px;font-weight:850;margin:8px 0;letter-spacing:-1px}
+.progress{height:8px;background:var(--surface2);border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:var(--accent);border-radius:20px;transition:width .2s}
+.field{display:grid;gap:7px;margin-bottom:13px}
+.field label{font-size:13px;color:var(--muted);font-weight:650}
+.field input,.field select,.field textarea{
+ width:100%;padding:11px 12px;border:1px solid var(--border);
+ background:var(--surface);color:var(--text);border-radius:10px;outline:none;
+}
+.field textarea{resize:vertical;min-height:100px}
+.page-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:17px}
+.lesson-list{display:grid;gap:7px}
+.lesson-button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:11px;padding:12px;text-align:left}
+.lesson-button.active{border-color:var(--accent);background:var(--surface2)}
+.lesson-button strong{display:block;font-size:13px}
+.lesson-button small{color:var(--muted)}
+.lesson-button.done strong:after{content:" ✓";color:var(--green)}
+.editor{width:100%;min-height:310px;resize:vertical;background:#17191f;color:#e8e8ed;border:1px solid #30333c;border-radius:12px;padding:16px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.65;tab-size:4;outline:none;white-space:pre;overflow:auto}
+.editor:focus{border-color:var(--accent)}
+.editor-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.output{background:#17191f;color:#e8e8ed;border-radius:11px;padding:14px;min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace}
+.output.error{color:#ff8585}
+.preview{width:100%;height:260px;background:white;border:1px solid var(--border);border-radius:11px}
+.lesson-content{line-height:1.7;font-size:14px;color:var(--muted)}
+.lesson-content h3{color:var(--text);font-size:16px}
+.lesson-content code{background:var(--surface2);padding:2px 5px;border-radius:5px;color:var(--accent)}
+.lesson-content pre{background:#17191f;color:#eee;padding:13px;border-radius:10px;overflow:auto;font-size:12px}
+.snippet{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:11px;margin-bottom:8px}
+.snippet strong{font-size:13px}
+.tag{background:var(--surface2);border-radius:7px;padding:5px 8px;font-size:11px;font-weight:700}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:14px}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal.show{display:flex}
+.modal-box{background:var(--surface);border-radius:18px;padding:23px;width:min(480px,100%);max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+.modal-head h2{margin:0;font-size:20px}
+.close{border:0;background:var(--surface2);color:var(--text);border-radius:9px;padding:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:12px 18px;border-radius:12px;display:none;z-index:20;font-size:13px}
+.toast.show{display:block}
+.mobile-nav{display:none}
+@media(max-width:950px){.sidebar{width:205px}.main{padding:25px 20px}.page-layout{grid-template-columns:220px minmax(0,1fr)}.s3{grid-column:span 6}.s4{grid-column:span 6}}
+@media(max-width:700px){
+ .sidebar{display:none}.main{padding:22px 14px 90px}
+ .topbar{align-items:flex-start}.topbar h1{font-size:25px}
+ .page-layout{grid-template-columns:1fr}
+ .lesson-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+ .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:5}
+ .mobile-nav button{border:0;background:transparent;color:var(--muted);font-size:10px;display:grid;justify-items:center;gap:4px}
+ .mobile-nav button.active{color:var(--accent)}
+}
 </style>
 </head>
 <body>
-<header><div class="logo">Code<span class="orange">Quest.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
-<main>
-<h1>Code lernen. Selbst programmieren. 💻</h1>
-<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">✓ Aufgaben <h2 id="solved">0</h2></div><div class="stat">🏆 Level <h2 id="level">1</h2></div></div>
-<section id="home">
-<div class="card"><h2>Lernpfad</h2><div id="tasks"></div></div>
-<div class="card"><h2>Eigene Code-Snippets</h2><input id="snippetName" placeholder="Name"><textarea id="snippetCode" placeholder="Code hier einfügen ..."></textarea><button id="saveSnippet" class="primary">Snippet speichern</button><div id="snippets"></div></div>
-</section>
-<section id="editor" class="hidden">
-<div class="card"><button id="back">← Zurück</button><h2 id="taskTitle"></h2><p id="description"></p><p id="hint" class="muted"></p><button id="showHint">Tipp anzeigen</button><textarea id="code" spellcheck="false"></textarea><button id="run" class="primary">▶ Ausführen</button><button id="check">Aufgabe prüfen</button><pre id="output">Ausgabe erscheint hier.</pre><p id="feedback"></p><button id="next">Nächste Aufgabe →</button></div>
-</section>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">Code<span>Quest</span></div>
+ <div class="nav">
+  <button class="active" data-page="home">🏠 Übersicht</button>
+  <button data-page="learn">📚 Lernen</button>
+  <button data-page="editorPage">💻 Code-Editor</button>
+  <button data-page="snippets">🗂️ Meine Codes</button>
+  <button data-page="stats">📊 Statistiken</button>
+ </div>
+ <div class="profile">
+  <strong id="userName">Mein Lernkonto</strong>
+  <div class="muted" id="syncStatus">Lokal gespeichert</div>
+  <div class="progress" style="margin-top:12px"><div id="xpBar" style="width:0%"></div></div>
+  <div class="muted" id="xpText" style="margin-top:7px">0 XP · Level 1</div>
+ </div>
+ <button class="btn" onclick="toggleTheme()">🌙 Design wechseln</button>
+ <button class="btn" onclick="login()">Google anmelden</button>
+</aside>
+
+<main class="main">
+ <div class="topbar">
+  <div><h1 id="pageTitle">CodeQuest 💻</h1><div class="subtitle" id="pageSubtitle">Lerne programmieren – Schritt für Schritt.</div></div>
+  <div class="actions">
+   <button class="btn" onclick="exportData()">↓ Export</button>
+   <button class="btn primary" onclick="showPage('learn')">Weiterlernen →</button>
+  </div>
+ </div>
+
+ <section class="page active" id="home">
+  <div class="grid">
+   <div class="card s3"><div class="stat-label">Abgeschlossene Lektionen</div><div class="stat-number" id="doneCount">0</div></div>
+   <div class="card s3"><div class="stat-label">Verfügbare Lektionen</div><div class="stat-number" id="lessonCount">0</div></div>
+   <div class="card s3"><div class="stat-label">Gespeicherte Codes</div><div class="stat-number" id="snippetCount">0</div></div>
+   <div class="card s3"><div class="stat-label">Deine XP</div><div class="stat-number" id="xpCount">0</div></div>
+   <div class="card s7">
+    <h3 class="card-title">Dein Lernfortschritt</h3>
+    <div style="display:flex;justify-content:space-between;margin-bottom:9px;font-size:13px"><span>Alle Lektionen</span><strong id="progressText">0%</strong></div>
+    <div class="progress"><div id="progressBar" style="width:0%"></div></div>
+    <p class="muted" style="margin-top:18px">Jede abgeschlossene Lektion bringt dir XP. Arbeite dich durch die Kurse und probiere die Beispiele direkt aus.</p>
+    <button class="btn primary" onclick="showPage('learn')">Kurs öffnen</button>
+   </div>
+   <div class="card s5">
+    <h3 class="card-title">Dein nächster Schritt</h3>
+    <div id="nextLesson"></div>
+   </div>
+   <div class="card s12">
+    <h3 class="card-title">Programmiersprachen</h3>
+    <div class="grid">
+     <div class="card s4"><strong>🐍 Python</strong><p class="muted">Variablen, Schleifen, Bedingungen und Funktionen.</p></div>
+     <div class="card s4"><strong>🌐 HTML & CSS</strong><p class="muted">Webseiten erstellen und gestalten.</p></div>
+     <div class="card s4"><strong>⚡ JavaScript</strong><p class="muted">Webseiten interaktiv machen.</p></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="learn">
+  <div class="page-layout">
+   <div class="card">
+    <h3 class="card-title">Deine Lektionen</h3>
+    <div class="field"><label>Programmiersprache</label><select id="languageFilter" onchange="renderLessons()"><option value="Python">Python</option><option value="HTML">HTML</option><option value="CSS">CSS</option><option value="JavaScript">JavaScript</option></select></div>
+    <div class="lesson-list" id="lessonList"></div>
+   </div>
+   <div class="card">
+    <div id="lessonContent"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="editorPage">
+  <div class="card">
+   <div class="editor-toolbar">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+     <h3 class="card-title" style="margin:0">Code-Editor</h3>
+     <select class="btn" id="editorLanguage" onchange="loadTemplate()">
+      <option value="python">Python</option><option value="html">HTML</option><option value="javascript">JavaScript</option>
+     </select>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap">
+     <button class="btn" onclick="saveSnippet()">Speichern</button>
+     <button class="btn primary" onclick="runCode()">▶ Ausführen</button>
+    </div>
+   </div>
+   <textarea class="editor" id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <div style="margin-top:18px">
+    <h3 class="card-title">Ausgabe</h3>
+    <pre class="output" id="output">Dein Programm wartet auf dich …</pre>
+   </div>
+   <div id="previewWrap" style="display:none;margin-top:18px">
+    <h3 class="card-title">HTML-Vorschau</h3>
+    <iframe class="preview" id="htmlPreview" sandbox="allow-scripts"></iframe>
+   </div>
+   <p class="muted" style="margin-top:14px">Python wird mit Pyodide im Browser ausgeführt. Die HTML- und JavaScript-Vorschau läuft in einem isolierten iframe.</p>
+  </div>
+ </section>
+
+ <section class="page" id="snippets">
+  <div class="card">
+   <h3 class="card-title">Meine gespeicherten Codes</h3>
+   <div id="snippetList"></div>
+  </div>
+ </section>
+
+ <section class="page" id="stats">
+  <div class="grid">
+   <div class="card s4"><div class="stat-label">Lektionen abgeschlossen</div><div class="stat-number" id="statDone">0</div></div>
+   <div class="card s4"><div class="stat-label">Gespeicherte Codes</div><div class="stat-number" id="statSnippets">0</div></div>
+   <div class="card s4"><div class="stat-label">XP insgesamt</div><div class="stat-number" id="statXP">0</div></div>
+   <div class="card s12">
+    <h3 class="card-title">Deine Erfolge</h3>
+    <div id="achievements"></div>
+   </div>
+  </div>
+ </section>
 </main>
-<div id="auth" class="hidden"><div class="authbox"><h2>CodeQuest-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+</div>
+
+<nav class="mobile-nav">
+ <button class="active" data-page="home">🏠<span>Start</span></button>
+ <button data-page="learn">📚<span>Lernen</span></button>
+ <button data-page="editorPage">💻<span>Editor</span></button>
+ <button data-page="snippets">🗂️<span>Codes</span></button>
+ <button data-page="stats">📊<span>Stats</span></button>
+</nav>
+
+<div class="modal" id="snippetModal">
+ <div class="modal-box">
+  <div class="modal-head"><h2>Code speichern</h2><button class="close" onclick="closeModal()">✕</button></div>
+  <div class="field"><label>Name</label><input id="snippetName" placeholder="Mein erstes Programm"></div>
+  <button class="btn primary" style="width:100%" onclick="confirmSaveSnippet()">Speichern</button>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
-const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="codequest",$=id=>document.getElementById(id);
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {getDatabase,ref,get,set,runTransaction} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
+};
+let auth,db,user=null;
+try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app)}catch(e){console.warn("Firebase nicht verfügbar",e)}
+
 const lessons=[
-{title:"1. Hallo Welt",description:'Gib mit console.log("Hallo Welt!") den Text Hallo Welt! aus.',hint:"Verwende console.log() mit einem Text.",starter:'console.log("Hallo Welt!");',expected:"Hallo Welt!"},
-{title:"2. Variablen",description:'Erstelle eine Variable namens name mit dem Wert "Alex" und gib sie aus.',hint:"Verwende let name = ...",starter:'let name = "Alex";\nconsole.log(name);',expected:"Alex"},
-{title:"3. Rechnen",description:"Berechne 7 + 5 und gib das Ergebnis aus.",hint:"Verwende den Plus-Operator.",starter:"console.log(7 + 5);",expected:"12"},
-{title:"4. Funktionen",description:"Schreibe eine Funktion hallo, die Hallo! ausgibt, und rufe sie auf.",hint:"Verwende function hallo() {...}",starter:'function hallo(){\n console.log("Hallo!");\n}\nhallo();',expected:"Hallo!"},
-{title:"5. Bedingungen",description:'Gib "Ja" aus, wenn 10 größer als 5 ist.',hint:"Verwende if.",starter:'if(10 > 5){\n console.log("Ja");\n}',expected:"Ja"}
+ {id:"py1",lang:"Python",title:"Dein erstes Python-Programm",level:"Anfänger",desc:"Lerne print() kennen und gib Text aus.",body:"Mit <code>print()</code> kannst du etwas in der Konsole ausgeben. Das ist oft der erste Schritt beim Programmieren.",code:'print("Hallo Welt!")',task:"Gib deinen Namen mit print() aus.",check:c=>/print\s*\(/.test(c)&&/["']/.test(c)},
+ {id:"py2",lang:"Python",title:"Variablen",level:"Anfänger",desc:"Speichere Informationen in Variablen.",body:"Eine Variable speichert einen Wert. Zum Beispiel: <code>name = \"Alex\"</code>. Mit <code>print(name)</code> kannst du ihn ausgeben.",code:'name = "Alex"\nalter = 13\nprint(name)\nprint(alter)',task:"Erstelle eine Variable namens stadt und gib sie aus.",check:c=>/stadt\s*=/.test(c)&&/print\s*\(/.test(c)},
+ {id:"py3",lang:"Python",title:"Zahlen und Rechnen",level:"Anfänger",desc:"Rechne mit Python.",body:"Python kann rechnen: <code>+</code>, <code>-</code>, <code>*</code> und <code>/</code>. Mit Variablen kannst du Ergebnisse speichern.",code:"a = 12\nb = 8\nergebnis = a + b\nprint(ergebnis)",task:"Berechne 25 mal 4 und gib das Ergebnis aus.",check:c=>/25/.test(c)&&/4/.test(c)&&/(\*|25\s*\*\s*4)/.test(c)&&/print\s*\(/.test(c)},
+ {id:"py4",lang:"Python",title:"Bedingungen",level:"Anfänger",desc:"Lass dein Programm Entscheidungen treffen.",body:"Mit <code>if</code> und <code>else</code> kann dein Programm abhängig von einer Bedingung unterschiedliche Dinge tun.",code:'punkte = 80\nif punkte >= 50:\n    print("Bestanden")\nelse:\n    print("Nicht bestanden")',task:"Schreibe eine if-Abfrage mit einer Variable namens alter.",check:c=>/if\s+/.test(c)&&/alter/.test(c)},
+ {id:"py5",lang:"Python",title:"Schleifen",level:"Fortgeschritten",desc:"Wiederhole Code automatisch.",body:"Eine <code>for</code>-Schleife wiederholt einen Codeblock. <code>range(5)</code> erzeugt fünf Zahlen: 0 bis 4.",code:"for zahl in range(5):\n    print(zahl)",task:"Erstelle eine for-Schleife mit range(10).",check:c=>/for\s+/.test(c)&&/range\s*\(\s*10\s*\)/.test(c)},
+ {id:"py6",lang:"Python",title:"Funktionen",level:"Fortgeschritten",desc:"Erstelle eigene Funktionen.",body:"Mit <code>def</code> definierst du eine Funktion. Du kannst sie später mit ihrem Namen aufrufen.",code:'def begruessung(name):\n    print("Hallo " + name)\n\nbegruessung("Alex")',task:"Erstelle eine Funktion namens start mit def.",check:c=>/def\s+start\s*\(/.test(c)},
+ {id:"ht1",lang:"HTML",title:"Deine erste Webseite",level:"Anfänger",desc:"Lerne die HTML-Grundstruktur kennen.",body:"HTML beschreibt die Struktur einer Webseite. <code>&lt;h1&gt;</code> ist eine Überschrift und <code>&lt;p&gt;</code> ein Absatz.",code:"<!DOCTYPE html>\n<html>\n<body>\n  <h1>Hallo Welt!</h1>\n  <p>Meine erste Webseite.</p>\n</body>\n</html>",task:"Erstelle eine Webseite mit einer h1-Überschrift.",check:c=>/<h1[\s>]/i.test(c)&&/<\/h1>/i.test(c)},
+ {id:"ht2",lang:"HTML",title:"Links und Bilder",level:"Anfänger",desc:"Verbinde Webseiten und zeige Bilder.",body:"Mit <code>&lt;a&gt;</code> erstellst du Links. <code>&lt;img&gt;</code> zeigt ein Bild an. Das Bild benötigt eine Quelle im Attribut <code>src</code>.",code:'<h1>Meine Links</h1>\n<a href="https://example.com">Eine Webseite öffnen</a>\n<img src="bild.jpg" alt="Beschreibung">',task:"Erstelle einen Link mit href.",check:c=>/<a\s+[^>]*href=/i.test(c)&&/<\/a>/i.test(c)},
+ {id:"ht3",lang:"HTML",title:"Formulare",level:"Fortgeschritten",desc:"Erstelle Eingabefelder.",body:"Formulare sammeln Eingaben. Ein einfaches Eingabefeld entsteht mit <code>&lt;input&gt;</code>.",code:'<form>\n  <label for="name">Dein Name:</label>\n  <input id="name" type="text">\n  <button type="button">Absenden</button>\n</form>',task:"Erstelle ein input-Feld mit type text.",check:c=>/<input/i.test(c)&&/type\s*=\s*["']text["']/i.test(c)},
+ {id:"cs1",lang:"CSS",title:"Farben und Schrift",level:"Anfänger",desc:"Gestalte Texte und Hintergründe.",body:"CSS verändert das Aussehen von HTML. Mit <code>color</code> bestimmst du die Textfarbe, mit <code>background</code> den Hintergrund.",code:"body {\n  background: #f5f5f5;\n  color: #222;\n}\nh1 {\n  color: #ff7a00;\n}",task:"Gestalte h1 mit einer color-Eigenschaft.",check:c=>/h1\s*\{/.test(c)&&/color\s*:/.test(c)},
+ {id:"cs2",lang:"CSS",title:"Abstände und Rahmen",level:"Anfänger",desc:"Nutze margin, padding und border.",body:"<code>margin</code> ist der äußere Abstand. <code>padding</code> ist der innere Abstand. <code>border</code> erzeugt einen Rahmen.",code:".card {\n  margin: 20px;\n  padding: 16px;\n  border: 1px solid #ddd;\n  border-radius: 12px;\n}",task:"Erstelle eine CSS-Klasse .box mit padding.",check:c=>/\.box\s*\{/.test(c)&&/padding\s*:/.test(c)},
+ {id:"js1",lang:"JavaScript",title:"JavaScript starten",level:"Anfänger",desc:"Gib Nachrichten in der Konsole aus.",body:"JavaScript macht Webseiten interaktiv. Mit <code>console.log()</code> kannst du eine Nachricht ausgeben.",code:'console.log("Hallo Welt!");',task:"Gib mit console.log deinen Namen aus.",check:c=>/console\.log\s*\(/.test(c)},
+ {id:"js2",lang:"JavaScript",title:"Variablen",level:"Anfänger",desc:"Speichere Werte mit let und const.",body:"Mit <code>let</code> kannst du veränderbare Variablen erstellen. <code>const</code> steht für Werte, die nicht neu zugewiesen werden sollen.",code:'const name = "Alex";\nlet punkte = 10;\nconsole.log(name, punkte);',task:"Erstelle eine Variable mit let und gib sie aus.",check:c=>/\blet\s+\w+/.test(c)&&/console\.log/.test(c)},
+ {id:"js3",lang:"JavaScript",title:"Funktionen",level:"Fortgeschritten",desc:"Schreibe wiederverwendbaren Code.",body:"Eine Funktion bündelt Anweisungen. Du kannst sie mit Parametern flexibel machen.",code:'function begruessung(name) {\n  return "Hallo " + name;\n}\nconsole.log(begruessung("Alex"));',task:"Erstelle eine Funktion namens start.",check:c=>/function\s+start\s*\(/.test(c)||/const\s+start\s*=\s*\(/.test(c)},
+ {id:"js4",lang:"JavaScript",title:"Bedingungen",level:"Fortgeschritten",desc:"Treffe Entscheidungen im Code.",body:"Mit <code>if</code> und <code>else</code> reagiert dein Programm auf unterschiedliche Werte.",code:'const punkte = 80;\nif (punkte >= 50) {\n console.log("Bestanden");\n} else {\n console.log("Weiter üben");\n}',task:"Schreibe eine if-Abfrage mit else.",check:c=>/if\s*\(/.test(c)&&/else/.test(c)}
 ];
-let user=null,saveTimer,index=0,solved=[],lastOutput="",data={xp:0,solved:[],snippets:[]};
-try{data=JSON.parse(localStorage.codeQuestV3)||data;solved=data.solved||[]}catch{}
-function save(){data.solved=solved;localStorage.codeQuestV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
-function render(){ $("xp").textContent=data.xp;$("level").textContent=Math.floor(data.xp/100)+1;$("solved").textContent=solved.length;$("tasks").innerHTML="";lessons.forEach((l,i)=>{let b=document.createElement("button");b.style.display="block";b.style.width="100%";b.style.textAlign="left";b.textContent=l.title+(solved.includes(i)?" ✓":" →");b.onclick=()=>openTask(i);$("tasks").append(b)});$("snippets").innerHTML="";data.snippets.forEach((s,i)=>{let d=document.createElement("p"),b=document.createElement("button");d.textContent=s.name+" ";b.textContent="Laden";b.onclick=()=>{$("snippetCode").value=s.code};d.append(b);$("snippets").append(d)})}
-function openTask(i){index=i;let l=lessons[i];$("taskTitle").textContent=l.title;$("description").textContent=l.description;$("hint").textContent="";$("code").value=l.starter;$("output").textContent="Bereit.";$("feedback").textContent="";$("editor").classList.remove("hidden");$("home").classList.add("hidden")}
-$("showHint").onclick=()=>{$("hint").textContent=lessons[index].hint};
-function execute(){let code=$("code").value;let frame=document.createElement("iframe");frame.sandbox="allow-scripts";frame.style.display="none";let safe=JSON.stringify(code);frame.srcdoc=`<!doctype html><script>try{let logs=[];let c={log:(...x)=>logs.push(x.map(String).join(" ")),warn:(...x)=>logs.push(x.join(" ")),error:(...x)=>logs.push(x.join(" "))};new Function("console",${safe})(c);parent.postMessage({type:"cq-result",logs},"*")}catch(e){parent.postMessage({type:"cq-error",error:e.message},"*")}<\/script>`;document.body.append(frame);setTimeout(()=>frame.remove(),2500)}
-let handler=e=>{if(!e.data||!["cq-result","cq-error"].includes(e.data.type))return;lastOutput=e.data.type==="cq-error"?"Fehler: "+e.data.error:e.data.logs.join("\n")||"Code ausgeführt, keine Ausgabe.";if(lastOutput.length>3000)lastOutput=lastOutput.slice(0,3000);$("output").textContent=lastOutput};
-window.addEventListener("message",handler);
-$("run").onclick=execute;
-$("check").onclick=()=>{execute();setTimeout(()=>{if(lastOutput.includes(lessons[index].expected)){if(!solved.includes(index)){solved.push(index);data.xp+=25;save()}$("feedback").textContent="Aufgabe geschafft! +25 XP 🎉"}else $("feedback").textContent="Noch nicht ganz. Prüfe deinen Code und die Ausgabe."},200)};
-$("next").onclick=()=>openTask((index+1)%lessons.length);
-$("back").onclick=()=>{$("editor").classList.add("hidden");$("home").classList.remove("hidden")};
-$("saveSnippet").onclick=()=>{let name=$("snippetName").value.trim(),code=$("snippetCode").value;if(!name||!code)return;data.snippets.push({name,code});$("snippetName").value="";save()};
-$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
-$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
-$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
-$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
-$("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};solved=data.solved||[];localStorage.codeQuestV3=JSON.stringify(data);render()}})});
-render();
+
+const $=id=>document.getElementById(id);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2);
+let data={completed:[],snippets:[]};
+let gamification={xp:0,level:1,awards:{}};
+let currentLesson=null,pyodide=null,pyodideLoading=null;
+const storageKey="codequest_v1",xpKey="codequest_xp_v1";
+
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notify(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300)}
+function normalize(d){return{completed:Array.isArray(d?.completed)?d.completed:[],snippets:Array.isArray(d?.snippets)?d.snippets:[]}}
+function saveLocal(){localStorage.setItem(storageKey,JSON.stringify(data));localStorage.setItem(xpKey,JSON.stringify(gamification))}
+async function cloudSave(){
+ if(!user||!db)return;
+ try{await set(ref(db,`users/${user.uid}/apps/codequest`),data);$("syncStatus").textContent="☁️ Synchronisiert"}
+ catch(e){$("syncStatus").textContent="Cloud-Sync fehlgeschlagen";console.error(e)}
+}
+function persist(){saveLocal();renderAll();if(user)cloudSave()}
+async function awardXP(key,amount){
+ if(!user||!db){
+  gamification.awards=gamification.awards||{};
+  if(gamification.awards[key])return;
+  gamification.awards[key]=true;
+  gamification.xp=(gamification.xp||0)+amount;
+  gamification.level=Math.floor(gamification.xp/100)+1;
+  saveLocal();renderAll();return;
+ }
+ try{
+  const p=ref(db,`users/${user.uid}/gamification`);
+  await runTransaction(p,current=>{
+   current=current||{xp:0,level:1,awards:{}};
+   current.awards=current.awards||{};
+   if(current.awards[key])return current;
+   current.xp=(current.xp||0)+amount;
+   current.level=Math.floor(current.xp/100)+1;
+   current.awards[key]=true;
+   return current;
+  });
+  const s=await get(p);if(s.exists())gamification=s.val();
+  saveLocal();renderAll();
+ }catch(e){console.error("XP-Synchronisierung fehlgeschlagen",e)}
+}
+async function loadCloud(){
+ if(!user||!db)return;
+ try{
+  const [a,b]=await Promise.all([
+   get(ref(db,`users/${user.uid}/apps/codequest`)),
+   get(ref(db,`users/${user.uid}/gamification`))
+  ]);
+  if(a.exists())data=normalize(a.val());
+  else await set(ref(db,`users/${user.uid}/apps/codequest`),data);
+  if(b.exists())gamification=b.val();
+  else gamification={xp:0,level:1,awards:{}};
+  saveLocal();$("syncStatus").textContent="☁️ Synchronisiert";renderAll();
+ }catch(e){console.error(e);$("syncStatus").textContent="Cloud nicht erreichbar"}
+}
+if(auth)onAuthStateChanged(auth,async u=>{
+ user=u;$("userName").textContent=u?.displayName||"Mein Lernkonto";
+ $("syncStatus").textContent=u?"Cloud wird geladen…":"Lokal gespeichert";
+ if(u)await loadCloud();
+});
+window.login=async()=>{
+ if(!auth)return notify("Firebase ist nicht verfügbar.");
+ try{await signInWithPopup(auth,new GoogleAuthProvider())}
+ catch(e){notify("Anmeldung fehlgeschlagen: "+e.message)}
+};
+const saved=localStorage.getItem(storageKey),savedXP=localStorage.getItem(xpKey);
+if(saved){try{data=normalize(JSON.parse(saved))}catch(e){}}
+if(savedXP){try{gamification=JSON.parse(savedXP)}catch(e){}}
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===name));
+ document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===name));
+ const titles={
+ home:["CodeQuest 💻","Lerne programmieren – Schritt für Schritt."],
+ learn:["Deine Kurse 📚","Lerne neue Fähigkeiten mit praktischen Aufgaben."],
+ editorPage:["Code-Editor 💻","Schreibe und teste deinen eigenen Code."],
+ snippets:["Deine Codes 🗂️","Alle deine gespeicherten Programme."],
+ stats:["Deine Statistiken 📊","Dein persönlicher Lernfortschritt."]
+ };
+ $("pageTitle").textContent=titles[name][0];$("pageSubtitle").textContent=titles[name][1];renderAll();
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+window.showPage=showPage;
+window.toggleTheme=()=>{
+ document.body.classList.toggle("dark");
+ localStorage.setItem("codequest_dark",document.body.classList.contains("dark")?"1":"0");
+};
+if(localStorage.getItem("codequest_dark")==="1")document.body.classList.add("dark");
+
+function renderLessons(){
+ const lang=$("languageFilter").value;
+ const list=lessons.filter(l=>l.lang===lang);
+ $("lessonList").innerHTML=list.map(l=>`
+ <button class="lesson-button ${currentLesson===l.id?"active":""} ${data.completed.includes(l.id)?"done":""}" onclick="selectLesson('${l.id}')">
+ <strong>${escapeHTML(l.title)}</strong><small>${escapeHTML(l.level)} · ${data.completed.includes(l.id)?"Abgeschlossen":"Offen"}</small>
+ </button>`).join("");
+ if(!currentLesson||!list.some(l=>l.id===currentLesson))currentLesson=list[0]?.id||null;
+ renderLessonContent();
+}
+function renderLessonContent(){
+ const l=lessons.find(x=>x.id===currentLesson);
+ if(!l){$("lessonContent").innerHTML='<div class="empty">Keine Lektion gefunden.</div>';return}
+ $("lessonContent").innerHTML=`
+ <span class="tag">${escapeHTML(l.lang)} · ${escapeHTML(l.level)}</span>
+ <h2 style="margin:14px 0 5px">${escapeHTML(l.title)}</h2>
+ <p class="muted">${escapeHTML(l.desc)}</p>
+ <div class="lesson-content">${l.body}</div>
+ <h3>Beispielcode</h3>
+ <pre>${escapeHTML(l.code)}</pre>
+ <button class="btn" onclick="sendLessonToEditor('${l.id}')">Im Editor öffnen ↗</button>
+ <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border)">
+ <h3>Deine Aufgabe</h3><p class="lesson-content">${escapeHTML(l.task)}</p>
+ <textarea id="lessonAnswer" class="editor" style="min-height:160px">${escapeHTML(l.code)}</textarea>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+ <button class="btn primary" onclick="checkLesson('${l.id}')">Aufgabe überprüfen</button>
+ <button class="btn" onclick="runLessonAnswer()">Code ausführen</button>
+ </div>
+ <div id="lessonFeedback" class="muted" style="margin-top:12px"></div>
+ </div>`;
+}
+window.selectLesson=id=>{currentLesson=id;renderLessons()};
+window.sendLessonToEditor=id=>{
+ const l=lessons.find(x=>x.id===id);if(!l)return;
+ const map={Python:"python",HTML:"html",CSS:"html",JavaScript:"javascript"};
+ $("editorLanguage").value=map[l.lang]||"python";
+ $("codeEditor").value=l.code;loadTemplate(false);showPage("editorPage");
+};
+window.checkLesson=async id=>{
+ const l=lessons.find(x=>x.id===id);if(!l)return;
+ const answer=$("lessonAnswer").value;
+ if(!l.check(answer)){
+  $("lessonFeedback").textContent="Noch nicht ganz! Vergleiche deinen Code mit der Aufgabe und versuche es erneut.";
+  $("lessonFeedback").style.color="var(--red)";return;
+ }
+ $("lessonFeedback").textContent="Sehr gut! Aufgabe bestanden. 🎉";
+ $("lessonFeedback").style.color="var(--green)";
+ if(!data.completed.includes(id)){
+  data.completed.push(id);persist();await awardXP("codequest_lesson_"+id,20);
+  notify("Lektion abgeschlossen! +20 XP");
+ }else notify("Diese Lektion hast du bereits abgeschlossen.");
+};
+window.runLessonAnswer=async()=>{
+ $("editorLanguage").value="python";
+ const l=lessons.find(x=>x.id===currentLesson);
+ if(l)$("editorLanguage").value=({Python:"python",HTML:"html",CSS:"html",JavaScript:"javascript"})[l.lang];
+ $("codeEditor").value=$("lessonAnswer").value;
+ await runCode();
+};
+window.loadTemplate=(reset=true)=>{
+ const lang=$("editorLanguage").value;
+ const templates={
+ python:'name = "LearnlamaHub"\nprint("Hallo", name)',
+ html:'<!DOCTYPE html>\n<html>\n<head>\n  <title>Meine Webseite</title>\n</head>\n<body>\n  <h1>Hallo Welt!</h1>\n  <p>Meine erste Webseite.</p>\n</body>\n</html>',
+ javascript:'const name = "LearnlamaHub";\nconsole.log("Hallo " + name);'
+ };
+ if(reset)$("codeEditor").value=templates[lang];
+ $("previewWrap").style.display=lang==="html"?"block":"none";
+ $("output").textContent="Bereit zum Ausführen.";
+ $("output").classList.remove("error");
+};
+window.loadTemplate();
+async function loadPython(){
+ if(pyodide)return pyodide;
+ if(pyodideLoading)return pyodideLoading;
+ pyodideLoading=(async()=>{
+  $("output").textContent="Python wird geladen. Das kann beim ersten Mal etwas dauern …";
+  if(!window.loadPyodide){
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+    script.onload=resolve;script.onerror=()=>reject(new Error("Pyodide konnte nicht geladen werden."));
+    document.head.appendChild(script);
+   });
+  }
+  pyodide=await window.loadPyodide();
+  return pyodide;
+ })();
+ try{return await pyodideLoading}catch(e){pyodideLoading=null;throw e}
+}
+window.runCode=async()=>{
+ const code=$("codeEditor").value,lang=$("editorLanguage").value;
+ const out=$("output");out.textContent="Programm wird ausgeführt …";out.classList.remove("error");
+ if(lang==="html"){
+  $("previewWrap").style.display="block";
+  $("htmlPreview").srcdoc=code;
+  out.textContent="HTML-Vorschau aktualisiert.";
+  return;
+ }
+ if(lang==="python"){
+  try{
+   const py=await loadPython();
+   let output="";
+   py.setStdout({batched:s=>output+=s+"\n"});
+   py.setStderr({batched:s=>output+=s+"\n"});
+   await py.runPythonAsync(code);
+   out.textContent=output.trimEnd()||"Programm ausgeführt. (Keine Ausgabe)";
+  }catch(e){out.textContent=String(e);out.classList.add("error")}
+  return;
+ }
+ if(lang==="javascript"){
+  const frame=document.createElement("iframe");
+  frame.sandbox="allow-scripts";
+  frame.style.display="none";
+  document.body.appendChild(frame);
+  const listener=event=>{
+   if(event.source!==frame.contentWindow)return;
+   out.textContent=String(event.data);
+   window.removeEventListener("message",listener);
+   frame.remove();
+  };
+  window.addEventListener("message",listener);
+  const safeCode=JSON.stringify(code).replace(/<\/script/gi,"<\\/script");
+  frame.srcdoc=`<!doctype html><script>
+  const send=(v)=>parent.postMessage(String(v),"*");
+  let lines=[];
+  console.log=(...args)=>lines.push(args.map(x=>typeof x==="object"?JSON.stringify(x):String(x)).join(" "));
+  console.error=(...args)=>lines.push("Fehler: "+args.join(" "));
+  try{
+   const code=${safeCode};
+   (new Function(code))();
+   send(lines.join("\\n")||"Programm ausgeführt. (Keine Ausgabe)");
+  }catch(e){send("Fehler: "+e.message)}
+  <\/script>`;
+  setTimeout(()=>{
+   if(!frame.isConnected)return;
+   window.removeEventListener("message",listener);frame.remove();
+   out.textContent="Keine Rückmeldung vom Programm erhalten.";
+  },5000);
+ }
+};
+window.saveSnippet=()=>{
+ $("snippetName").value="";
+ $("snippetModal").classList.add("show");
+};
+window.closeModal=()=>$("snippetModal").classList.remove("show");
+window.confirmSaveSnippet=()=>{
+ const name=$("snippetName").value.trim();
+ if(!name)return notify("Bitte gib einen Namen ein.");
+ data.snippets.unshift({id:uid(),name,lang:$("editorLanguage").value,code:$("codeEditor").value,date:Date.now()});
+ $("snippetModal").classList.remove("show");persist();notify("Code gespeichert!");
+};
+window.loadSnippet=id=>{
+ const s=data.snippets.find(x=>x.id===id);if(!s)return;
+ $("editorLanguage").value=s.lang;$("codeEditor").value=s.code;
+ loadTemplate(false);showPage("editorPage");
+};
+window.deleteSnippet=id=>{
+ if(!confirm("Code wirklich löschen?"))return;
+ data.snippets=data.snippets.filter(s=>s.id!==id);persist();
+};
+function renderSnippets(){
+ $("snippetList").innerHTML=data.snippets.length?data.snippets.map(s=>`
+ <div class="snippet"><div><strong>${escapeHTML(s.name)}</strong><div class="muted">${escapeHTML(s.lang)} · ${new Date(s.date).toLocaleDateString("de-DE")}</div></div>
+ <div style="display:flex;gap:6px"><button class="btn" onclick="loadSnippet('${s.id}')">Öffnen</button><button class="close" onclick="deleteSnippet('${s.id}')">×</button></div></div>`).join(""):'<div class="empty">Noch keine gespeicherten Codes. Speichere dein erstes Programm im Editor.</div>';
+}
+function renderHome(){
+ const done=data.completed.length;
+ const pct=Math.round(done/lessons.length*100);
+ $("doneCount").textContent=done;$("lessonCount").textContent=lessons.length;
+ $("snippetCount").textContent=data.snippets.length;$("xpCount").textContent=gamification.xp||0;
+ $("progressText").textContent=pct+"%";$("progressBar").style.width=pct+"%";
+ const next=lessons.find(l=>!data.completed.includes(l.id));
+ $("nextLesson").innerHTML=next?`<strong>${escapeHTML(next.title)}</strong><p class="muted">${escapeHTML(next.lang)} · ${escapeHTML(next.desc)}</p><button class="btn primary" onclick="languageFilter.value='${next.lang}';showPage('learn');renderLessons()">Weiterlernen →</button>`:'<strong>Alle Lektionen abgeschlossen! 🏆</strong><p class="muted">Du hast alle Kurse geschafft.</p>';
+}
+function renderStats(){
+ $("statDone").textContent=data.completed.length;
+ $("statSnippets").textContent=data.snippets.length;
+ $("statXP").textContent=gamification.xp||0;
+ const achievements=[
+ ["🌱","Erste Lektion",data.completed.length>=1],
+ ["🐍","Python lernen",data.completed.some(id=>id.startsWith("py"))],
+ ["🌐","Webentwickler",data.completed.some(id=>id.startsWith("ht"))],
+ ["⚡","JavaScript lernen",data.completed.some(id=>id.startsWith("js"))],
+ ["🏆","Kurs-Profi",data.completed.length>=10],
+ ["🗂️","Erstes Programm gespeichert",data.snippets.length>=1]
+ ];
+ $("achievements").innerHTML=achievements.map(a=>`<div class="snippet"><strong>${a[0]} ${a[1]}</strong><span class="tag">${a[2]?"Freigeschaltet":"Noch gesperrt"}</span></div>`).join("");
+}
+function renderAll(){
+ renderHome();renderLessons();renderSnippets();renderStats();
+ const xp=gamification.xp||0,level=Math.floor(xp/100)+1;
+ $("xpText").textContent=xp+" XP · Level "+level;
+ $("xpBar").style.width=(xp%100)+"%";
+}
+window.exportData=()=>{
+ const blob=new Blob([JSON.stringify({version:1,data,gamification},null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="codequest-backup.json";a.click();URL.revokeObjectURL(url);
+};
+renderAll();
 </script>
-</body></html>
+</body>
+</html>
