@@ -2,62 +2,1239 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VocabFlow</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>VocabFlow – LearnlamaHub</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;font-family:Inter,Arial,sans-serif;color:#222}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-weight:800;font-size:22px}.orange{color:#ff7a00}main{max-width:900px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,select{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}input{max-width:100%}.word{font-size:35px;font-weight:800;text-align:center;padding:35px}.muted{color:#888;font-size:14px}.hidden{display:none!important}.answer{display:block;width:100%;text-align:left}.correct{background:#e2f7e7}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+:root{
+ --bg:#f6f7f9;--surface:#fff;--text:#202124;
+ --muted:#858585;--border:#e9e9e9;
+ --orange:#ff7a00;--soft:#fff0e2;
+ --green:#159b64;--red:#e34b4b;
+}
+body.dark{
+ --bg:#151515;--surface:#222;--text:#f5f5f5;
+ --muted:#aaa;--border:#363636;--soft:#39291c;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{
+ padding:11px 15px;border:1px solid var(--border);
+ border-radius:11px;background:var(--surface);
+ color:var(--text);cursor:pointer;transition:.15s;
+}
+button:hover{border-color:var(--orange)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--orange);color:white;border-color:var(--orange)}
+.danger{color:var(--red)}
+input,select,textarea{
+ width:100%;padding:12px;margin:5px 0;
+ border:1px solid var(--border);border-radius:10px;
+ background:var(--surface);color:var(--text);outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+header{
+ position:sticky;top:0;z-index:5;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;padding:14px 5%;
+ background:var(--surface);border-bottom:1px solid var(--border);
+}
+.logo{font-size:23px;font-weight:850;letter-spacing:-1px}
+.orange{color:var(--orange)}
+.header-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+main{max-width:1050px;margin:30px auto;padding:0 16px 70px}
+h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1px;margin-bottom:5px}
+h2{letter-spacing:-.5px}
+.muted{color:var(--muted);font-size:14px}
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:17px;padding:21px;margin:15px 0;
+ box-shadow:0 5px 24px #00000008;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.stat{padding:17px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.stat strong{display:block;font-size:27px;margin-top:7px}
+.hidden{display:none!important}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.row>*{flex:1}
+.row button{flex:0 0 auto}
+.tag{
+ display:inline-block;background:var(--soft);color:var(--orange);
+ border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;
+}
+.bar{height:9px;background:var(--border);border-radius:20px;overflow:hidden}
+.bar div{height:100%;background:var(--orange);transition:.3s}
+.set{
+ padding:17px;text-align:left;background:var(--surface);
+ border:1px solid var(--border);border-radius:14px;
+}
+.set h3{margin:8px 0}
+.set .emoji{font-size:27px}
+.set.active{border:2px solid var(--orange);background:var(--soft)}
+.flashcard{
+ min-height:240px;padding:30px;
+ display:flex;flex-direction:column;justify-content:center;
+ align-items:center;text-align:center;cursor:pointer;
+ border:1px solid var(--border);border-radius:18px;
+ background:var(--surface);
+}
+.flashcard .word{font-size:clamp(27px,6vw,42px);font-weight:850}
+.flashcard .translation{font-size:23px;color:var(--orange);margin-top:20px}
+.flashcard .hint{font-size:13px;color:var(--muted);margin-top:25px}
+.answer{
+ display:block;width:100%;text-align:left;
+ margin:9px 0;padding:16px;border-radius:12px;
+}
+.answer.correct{background:#e1f5e9;border-color:var(--green);color:#126d48}
+.answer.wrong{background:#ffe8e6;border-color:var(--red);color:#a52b2b}
+body.dark .answer.correct{background:#183b2c;color:#9ce6bc}
+body.dark .answer.wrong{background:#462525;color:#ffaaaa}
+.progress-row{display:flex;justify-content:space-between;gap:10px}
+.item{
+ padding:14px 0;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.item-main{flex:1;min-width:0}
+.item-main strong{display:block;overflow-wrap:anywhere}
+.item-actions{display:flex;gap:5px}
+.item-actions button{padding:7px 10px}
+.pill{
+ display:inline-block;padding:4px 8px;border-radius:20px;
+ font-size:11px;background:var(--soft);color:var(--orange);
+}
+#auth{
+ position:fixed;inset:0;background:#0009;z-index:20;
+ display:grid;place-items:center;padding:15px;
+}
+.authbox{
+ width:min(420px,100%);background:var(--surface);
+ border-radius:20px;padding:25px;max-height:90vh;overflow:auto;
+}
+.authbox button{width:100%;margin:4px 0}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:600px){
+ header{padding:12px}
+ .logo{font-size:20px}
+ main{margin-top:20px}
+ .card{padding:16px}
+ .header-right button{padding:9px;font-size:12px}
+ .flashcard{min-height:210px}
+}
 </style>
 </head>
+
 <body>
-<header><div class="logo">Vocab<span class="orange">Flow.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+
+<header>
+ <div class="logo">Vocab<span class="orange">Flow.</span></div>
+ <div class="header-right">
+  <span id="userLabel" class="muted">Gastmodus</span>
+  <button id="themeBtn">🌙</button>
+  <button id="loginBtn" class="primary">Anmelden</button>
+  <button id="logoutBtn" class="hidden">Abmelden</button>
+ </div>
+</header>
+
 <main>
-<h1>Dein persönlicher Vokabeltrainer. 📚</h1>
-<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">📖 Vokabeln <h2 id="total">0</h2></div><div class="stat">✓ Gewusst <h2 id="known">0</h2></div><div class="stat">🔥 Level <h2 id="level">1</h2></div></div>
+
+<!-- DASHBOARD -->
 <section id="home">
-<div class="card"><h2>Lernsprache</h2><select id="language"><option value="en">Englisch</option><option value="fr">Französisch</option><option value="de">Deutsch</option></select><select id="direction"><option value="forward">Fremdsprache → Deutsch</option><option value="reverse">Deutsch → Fremdsprache</option></select><select id="mode"><option value="typing">Eingabe</option><option value="choice">Multiple Choice</option></select><button class="primary" id="start">Lernen starten →</button></div>
-<div class="card"><h2>Eigene Vokabel erstellen</h2><input id="foreign" placeholder="Fremdsprachiges Wort"><input id="german" placeholder="Deutsche Übersetzung"><button class="primary" id="add">+ Speichern</button><p id="message" class="muted"></p></div>
-<div class="card"><h2>Deine Vokabeln</h2><input id="search" placeholder="Suchen ..."><div id="list"></div></div>
-<div class="card"><h2>Backup</h2><button id="export">Exportieren</button><input type="file" id="file" accept=".json"><button id="import">Importieren</button></div>
+ <h1>Wörter lernen. Sprachen meistern. 🌍</h1>
+ <p class="muted">Dein persönlicher Vokabeltrainer.</p>
+
+ <div class="card">
+  <div class="row">
+   <div>
+    <span class="tag">LEARNLAMAHUB LEVEL</span>
+    <h2>Level <span id="level">1</span></h2>
+    <p class="muted"><strong id="xp">0</strong> gemeinsame XP</p>
+   </div>
+   <div style="text-align:right;font-size:36px">⭐</div>
+  </div>
+  <div class="bar"><div id="xpBar" style="width:0%"></div></div>
+  <p class="muted" id="xpNext">100 XP bis Level 2</p>
+  <p class="muted" id="syncStatus">Anmelden für Cloud-Synchronisierung.</p>
+ </div>
+
+ <div class="grid">
+  <div class="stat">📚 <strong id="totalWords">0</strong><span class="muted">Vokabeln</span></div>
+  <div class="stat">✅ <strong id="knownWords">0</strong><span class="muted">Gelernt</span></div>
+  <div class="stat">🔁 <strong id="reviewWords">0</strong><span class="muted">Wiederholen</span></div>
+  <div class="stat">🎯 <strong id="accuracy">0%</strong><span class="muted">Trefferquote</span></div>
+ </div>
+
+ <div class="card">
+  <div class="row">
+   <h2>📚 Meine Vokabelsets</h2>
+   <button class="primary" id="newSet">+ Neues Set</button>
+  </div>
+  <div class="grid" id="sets"></div>
+  <p id="noSets" class="muted">Noch keine Vokabelsets vorhanden.</p>
+ </div>
+
+ <div class="card">
+  <h2>⚡ Schnell lernen</h2>
+  <p class="muted">Wähle ein Set und starte direkt.</p>
+  <div class="row">
+   <button class="primary" id="startCards">🃏 Karteikarten</button>
+   <button id="startChoice">🎯 Multiple Choice</button>
+  </div>
+  <div class="row">
+   <button id="startTyping">⌨️ Schreiben</button>
+   <button id="startReview">🔁 Fehler wiederholen</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>📝 Vokabel hinzufügen</h2>
+  <input id="wordSet" placeholder="Set auswählen oder Namen eingeben">
+  <div class="row">
+   <div>
+    <label class="muted">Sprache 1</label>
+    <select id="lang1">
+     <option>Deutsch</option><option>Englisch</option>
+     <option>Französisch</option><option>Spanisch</option>
+     <option>Italienisch</option><option>Latein</option>
+     <option>Niederländisch</option><option>Portugiesisch</option>
+    </select>
+   </div>
+   <div>
+    <label class="muted">Sprache 2</label>
+    <select id="lang2">
+     <option>Englisch</option><option>Deutsch</option>
+     <option>Französisch</option><option>Spanisch</option>
+     <option>Italienisch</option><option>Latein</option>
+     <option>Niederländisch</option><option>Portugiesisch</option>
+    </select>
+   </div>
+  </div>
+  <input id="word1" placeholder="Wort / Ausdruck">
+  <input id="word2" placeholder="Übersetzung">
+  <input id="wordHint" placeholder="Zusätzliche Notiz (optional)">
+  <button class="primary" id="addWord" style="width:100%">Vokabel speichern</button>
+  <p id="addMessage" class="muted"></p>
+ </div>
+
+ <div class="card">
+  <h2>📥 Vokabeln importieren</h2>
+  <p class="muted">Importiere JSON, CSV oder eine einfache Textliste.</p>
+  <input id="importSet" placeholder="Name des Zielsets">
+  <input id="importFile" type="file" accept=".json,.csv,.txt,text/plain">
+  <button id="importButton" class="primary" style="width:100%">Importieren</button>
+  <p class="muted">CSV / TXT: erste Spalte = Wort, zweite Spalte = Übersetzung. Trennzeichen: Semikolon oder Komma.</p>
+  <p id="importMessage" class="muted"></p>
+ </div>
+
+ <div class="card">
+  <h2>📊 Lernstatistik</h2>
+  <div class="grid">
+   <div class="stat"><strong id="statSessions">0</strong><span class="muted">Lerneinheiten</span></div>
+   <div class="stat"><strong id="statCorrect">0</strong><span class="muted">Richtige Antworten</span></div>
+   <div class="stat"><strong id="statWrong">0</strong><span class="muted">Falsche Antworten</span></div>
+   <div class="stat"><strong id="statXP">0</strong><span class="muted">Verdiente XP</span></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>📜 Letzte Lerneinheiten</h2>
+  <div id="history">Noch keine Lerneinheiten.</div>
+ </div>
+
+ <div class="card">
+  <h2>📦 Daten sichern</h2>
+  <div class="row">
+   <button id="export">Exportieren</button>
+   <button id="backupImport">Backup importieren</button>
+  </div>
+  <input id="backupFile" type="file" accept=".json" class="hidden">
+  <p id="backupMessage" class="muted"></p>
+ </div>
 </section>
-<section id="game" class="hidden"><div class="card"><button id="back">← Zurück</button><p id="counter"></p><div class="word" id="word"></div><div id="choices"></div><input id="answer" placeholder="Deine Antwort"><button class="primary" id="check">Überprüfen</button><p id="feedback"></p><button id="next">Nächste Vokabel →</button></div></section>
+
+<!-- SET DETAIL -->
+<section id="setDetail" class="hidden">
+ <div class="card">
+  <button id="detailBack">← Dashboard</button>
+  <h1 id="detailTitle"></h1>
+  <p class="muted" id="detailInfo"></p>
+  <div class="row">
+   <button class="primary" id="detailCards">🃏 Lernen</button>
+   <button id="detailChoice">🎯 Test</button>
+   <button id="detailTyping">⌨️ Schreiben</button>
+  </div>
+  <h2>Vokabeln</h2>
+  <div id="wordList"></div>
+  <button id="deleteSet" class="danger">Ganzes Set löschen</button>
+ </div>
+</section>
+
+<!-- SET EDIT -->
+<section id="editSet" class="hidden">
+ <div class="card">
+  <button id="editBack">← Zurück</button>
+  <h1 id="editTitle">Neues Vokabelset</h1>
+  <input id="setName" placeholder="Name des Vokabelsets">
+  <input id="setEmoji" placeholder="Emoji, z. B. 🇬🇧">
+  <div class="row">
+   <select id="setLang1">
+    <option>Deutsch</option><option>Englisch</option>
+    <option>Französisch</option><option>Spanisch</option>
+    <option>Italienisch</option><option>Latein</option>
+    <option>Niederländisch</option><option>Portugiesisch</option>
+   </select>
+   <select id="setLang2">
+    <option>Englisch</option><option>Deutsch</option>
+    <option>Französisch</option><option>Spanisch</option>
+    <option>Italienisch</option><option>Latein</option>
+    <option>Niederländisch</option><option>Portugiesisch</option>
+   </select>
+  </div>
+  <button class="primary" id="saveSet" style="width:100%">Set speichern</button>
+  <p id="setMessage" class="muted"></p>
+ </div>
+</section>
+
+<!-- STUDY -->
+<section id="study" class="hidden">
+ <div class="card">
+  <button id="studyQuit">← Beenden</button>
+  <div class="progress-row">
+   <span id="studyMode" class="tag">Karteikarten</span>
+   <span class="muted" id="studyCounter"></span>
+  </div>
+  <div class="bar"><div id="studyProgress" style="width:0%"></div></div>
+
+  <div id="flashArea">
+   <div class="flashcard" id="flashcard">
+    <span class="muted" id="flashDirection"></span>
+    <div class="word" id="flashWord"></div>
+    <div class="translation hidden" id="flashTranslation"></div>
+    <div class="hint" id="flashHint">Tippen zum Umdrehen</div>
+   </div>
+   <div class="row" style="margin-top:12px">
+    <button id="speak">🔊 Anhören</button>
+    <button id="flip">Umdrehen</button>
+   </div>
+   <div class="row" style="margin-top:10px">
+    <button id="unknown" class="danger">Noch nicht gewusst</button>
+    <button id="known" class="primary">Gewusst ✓</button>
+   </div>
+  </div>
+
+  <div id="questionArea" class="hidden">
+   <h2 id="studyQuestion"></h2>
+   <div id="studyAnswers"></div>
+   <div id="typingArea" class="hidden">
+    <input id="typingInput" placeholder="Übersetzung eingeben">
+    <button id="checkTyping" class="primary" style="width:100%">Prüfen</button>
+   </div>
+   <p id="studyFeedback" class="muted"></p>
+   <button id="studyNext" class="primary hidden" style="width:100%">Weiter →</button>
+   <button id="showSolution" class="hidden" style="width:100%">Lösung anzeigen</button>
+  </div>
+ </div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="hidden">
+ <div class="card" style="text-align:center">
+  <div style="font-size:65px">🎉</div>
+  <h1>Geschafft!</h1>
+  <h2 id="resultTitle"></h2>
+  <div class="grid">
+   <div class="stat"><strong id="resultCorrect">0</strong><span class="muted">Richtig</span></div>
+   <div class="stat"><strong id="resultWrong">0</strong><span class="muted">Falsch</span></div>
+   <div class="stat"><strong id="resultPercent">0%</strong><span class="muted">Trefferquote</span></div>
+  </div>
+  <h2 id="resultXP"></h2>
+  <p class="muted" id="resultSync"></p>
+  <button class="primary" id="resultAgain" style="width:100%">Nochmal lernen</button>
+  <button id="resultHome" style="width:100%;margin-top:8px">Dashboard</button>
+ </div>
+</section>
+
 </main>
-<div id="auth" class="hidden"><div class="authbox"><h2>VocabFlow-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+
+<footer>VocabFlow · LearnlamaHub</footer>
+
+<!-- LOGIN -->
+<div id="auth" class="hidden">
+ <div class="authbox">
+  <h2>Dein LearnlamaHub-Konto</h2>
+  <p class="muted">Melde dich an, um Vokabeln und XP zu synchronisieren.</p>
+  <input id="email" type="email" placeholder="E-Mail-Adresse">
+  <input id="password" type="password" placeholder="Passwort">
+  <button class="primary" id="emailLogin">Anmelden</button>
+  <button id="register">Konto erstellen</button>
+  <hr>
+  <button id="google">Google</button>
+  <button id="microsoft">Microsoft</button>
+  <button id="github">GitHub</button>
+  <button id="reset">Passwort zurücksetzen</button>
+  <button id="closeAuth">Schließen</button>
+  <p id="authMessage" class="muted"></p>
+ </div>
+</div>
+
 <script type="module">
+
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
-const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="vocabflow",$=id=>document.getElementById(id);
-const defaults={
-en:[["apple","Apfel"],["house","Haus"],["although","obwohl"],["knowledge","Wissen"],["beautiful","schön"],["environment","Umwelt"],["journey","Reise"],["quiet","ruhig"],["improve","verbessern"],["challenge","Herausforderung"],["friendship","Freundschaft"],["although","obwohl"],["to discover","entdecken"],["to explain","erklären"]],
-fr:[["maison","Haus"],["chien","Hund"],["chat","Katze"],["bonjour","Guten Tag"],["merci","Danke"],["école","Schule"],["livre","Buch"],["eau","Wasser"],["apprendre","lernen"],["toujours","immer"],["aujourd'hui","heute"],["ensemble","zusammen"],["voyage","Reise"],["connaissance","Wissen"]],
-de:[["Haus","Haus"],["Baum","Baum"],["Freund","Freund"],["Wasser","Wasser"]]
+import{
+ getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,
+ OAuthProvider,signInWithPopup,signInWithEmailAndPassword,
+ createUserWithEmailAndPassword,sendPasswordResetEmail,signOut
+}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{
+ getDatabase,ref,set,get,onValue,runTransaction
+}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+/* FIREBASE */
+
+const config={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
 };
-let user=null,saveTimer,index=0,queue=[],answered=false;
-let data={words:[],xp:0,known:[],wrong:[],history:[]};
-try{data=JSON.parse(localStorage.vocabV3)||data}catch{}
-function allWords(){return [...defaults[$("language").value],...data.words.filter(x=>x.lang===$("language").value).map(x=>[x.word,x.translation])]}
-function save(){localStorage.vocabV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
-function render(){let w=allWords();$("total").textContent=w.length;$("xp").textContent=data.xp;$("level").textContent=Math.floor(data.xp/100)+1;$("known").textContent=data.known.length;$("list").innerHTML="";let search=$("search").value.toLowerCase();w.filter(x=>x.join(" ").toLowerCase().includes(search)).forEach(x=>{let p=document.createElement("p");p.textContent=x[0]+" → "+x[1];$("list").append(p)})}
-$("language").onchange=render;$("search").oninput=render;
-$("add").onclick=()=>{let a=$("foreign").value.trim(),b=$("german").value.trim();if(!a||!b)return;data.words.push({word:a,translation:b,lang:$("language").value});$("foreign").value=$("german").value="";$("message").textContent="Vokabel gespeichert.";save()};
-function view(id){$("home").classList.toggle("hidden",id!=="home");$("game").classList.toggle("hidden",id!=="game")}
-function start(){queue=allWords().sort(()=>Math.random()-.5);index=0;if(!queue.length)return;view("game");ask()}
-function ask(){answered=false;let x=queue[index],reverse=$("direction").value==="reverse";$("counter").textContent=`Vokabel ${index+1} von ${queue.length}`;$("word").textContent=reverse?x[1]:x[0];$("feedback").textContent="";$("answer").value="";$("answer").classList.toggle("hidden",$("mode").value==="choice");$("choices").innerHTML="";if($("mode").value==="choice"){let correct=reverse?x[0]:x[1],opts=[correct];while(opts.length<4){let y=queue[Math.floor(Math.random()*queue.length)];let z=reverse?y[0]:y[1];if(!opts.includes(z))opts.push(z)}opts.sort(()=>Math.random()-.5).forEach(z=>{let b=document.createElement("button");b.className="answer";b.textContent=z;b.onclick=()=>check(z);$("choices").append(b)})}}
-function check(value){if(answered)return;let x=queue[index],correct=$("direction").value==="reverse"?x[0]:x[1];answered=true;if(value.trim().toLowerCase()===correct.toLowerCase()){data.xp+=10;data.known.push(x[0]);$("feedback").textContent="Richtig! +10 XP 🎉";}else{data.wrong.push(x[0]);$("feedback").textContent="Richtige Antwort: "+correct}save()}
-$("check").onclick=()=>check($("answer").value);$("answer").onkeydown=e=>{if(e.key==="Enter")check($("answer").value)};
-$("next").onclick=()=>{if(++index>=queue.length){$("feedback").textContent="Lernrunde abgeschlossen! 🎉";index=0;return}ask()};
-$("start").onclick=start;$("back").onclick=()=>view("home");
-$("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=u;a.download="vocabflow.json";a.click();URL.revokeObjectURL(u)};
-$("import").onclick=async()=>{try{let x=JSON.parse(await $("file").files[0].text());if(!Array.isArray(x.words))throw Error("Ungültige Datei");data={...data,...x};save()}catch(e){$("message").textContent=e.message}};
-$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
-$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
-$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
-$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+
+const app=initializeApp(config);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
+const APP="vocabflow";
+
+/* STATE */
+
+let user=null;
+let cloudReady=false;
+let appUnsubscribe=null;
+let profileUnsubscribe=null;
+let saveTimer=null;
+
+let data={
+ sets:[],history:[],
+ stats:{sessions:0,correct:0,wrong:0,xp:0}
+};
+let profile={xp:0,streak:0,lastStudyDate:null,awards:{},achievements:{}};
+
+let activeSet=null;
+let editingSet=null;
+let studyWords=[];
+let studyIndex=0;
+let studyMode="cards";
+let studyDirection=0;
+let flipped=false;
+let answered=false;
+let sessionCorrect=0;
+let sessionWrong=0;
+let sessionStarted=0;
+let sessionId=null;
+let previousResult=null;
+let currentQuestionOptions=[];
+
+/* HELPERS */
+
+function uid(){return crypto.randomUUID()}
+function today(){return new Date().toISOString().slice(0,10)}
+function normalizeData(d){
+ return{
+  sets:Array.isArray(d?.sets)?d.sets:[],
+  history:Array.isArray(d?.history)?d.history:[],
+  stats:{
+   sessions:Number(d?.stats?.sessions)||0,
+   correct:Number(d?.stats?.correct)||0,
+   wrong:Number(d?.stats?.wrong)||0,
+   xp:Number(d?.stats?.xp)||0
+  }
+ };
+}
+function normalizeProfile(p){
+ return{
+  xp:Number(p?.xp)||0,
+  streak:Number(p?.streak)||0,
+  lastStudyDate:p?.lastStudyDate||null,
+  awards:p?.awards||{},
+  achievements:p?.achievements||{}
+ };
+}
+function levelFor(xp){return Math.floor(xp/100)+1}
+function show(id){
+ ["home","setDetail","editSet","study","result"]
+ .forEach(x=>$(x).classList.toggle("hidden",x!==id));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function getSet(){return data.sets.find(s=>s.id===activeSet)}
+function getWords(){return getSet()?.words||[]}
+function shuffle(a){
+ const arr=[...a];
+ for(let i=arr.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [arr[i],arr[j]]=[arr[j],arr[i]];
+ }
+ return arr;
+}
+function escapeText(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function levenshtein(a,b){
+ const m=a.length,n=b.length;
+ const dp=Array.from({length:m+1},(_,i)=>[i]);
+ for(let j=1;j<=n;j++)dp[0][j]=j;
+ for(let i=1;i<=m;i++){
+  for(let j=1;j<=n;j++){
+   dp[i][j]=Math.min(
+    dp[i-1][j]+1,dp[i][j-1]+1,
+    dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1)
+   );
+  }
+ }
+ return dp[m][n];
+}
+function matchesAnswer(input,answer){
+ const normalize=s=>String(s).trim().toLowerCase()
+ .replace(/[.,!?;:]/g,"").replace(/\s+/g," ");
+ const a=normalize(input),b=normalize(answer);
+ if(a===b)return true;
+ return b.length>4&&levenshtein(a,b)<=1&&a.length>=b.length-1;
+}
+
+/* NAVIGATION AND DASHBOARD */
+
+function render(){
+ renderSets();
+ renderStats();
+ renderProfile();
+ renderHistory();
+}
+
+function renderProfile(){
+ const xp=profile.xp;
+ const level=levelFor(xp);
+ const progress=xp%100;
+ $("xp").textContent=xp;
+ $("level").textContent=level;
+ $("xpBar").style.width=progress+"%";
+ $("xpNext").textContent=(100-progress)+" XP bis Level "+(level+1);
+ $("syncStatus").textContent=user
+  ?"☁️ Konto verbunden – XP werden synchronisiert."
+  :"🔒 Anmelden für gemeinsame XP und Cloud-Synchronisierung.";
+}
+
+function renderSets(){
+ $("sets").innerHTML="";
+ $("noSets").classList.toggle("hidden",data.sets.length>0);
+
+ data.sets.forEach(s=>{
+  const learned=s.words.filter(w=>w.status==="known").length;
+  const el=document.createElement("button");
+  el.className="set"+(activeSet===s.id?" active":"");
+  const emoji=document.createElement("div");
+  emoji.className="emoji";
+  emoji.textContent=s.emoji||"📚";
+  const name=document.createElement("h3");
+  name.textContent=s.name;
+  const info=document.createElement("p");
+  info.className="muted";
+  info.textContent=`${s.words.length} Vokabeln · ${s.lang1} → ${s.lang2}`;
+  const progress=document.createElement("div");
+  progress.className="bar";
+  const fill=document.createElement("div");
+  fill.style.width=(s.words.length?learned/s.words.length*100:0)+"%";
+  progress.append(fill);
+  el.append(emoji,name,info,progress);
+  el.onclick=()=>openSet(s.id);
+  $("sets").append(el);
+ });
+ $("wordSet").innerHTML="";
+ const empty=document.createElement("option");
+ empty.value="";
+ empty.textContent="Neues Set erstellen";
+ $("wordSet").append(empty);
+ data.sets.forEach(s=>{
+  const o=document.createElement("option");
+  o.value=s.id;o.textContent=s.name;
+  $("wordSet").append(o);
+ });
+}
+
+function renderStats(){
+ const words=data.sets.flatMap(s=>s.words);
+ const known=words.filter(w=>w.status==="known").length;
+ const review=words.filter(w=>w.status==="review").length;
+ const total=data.stats.correct+data.stats.wrong;
+ $("totalWords").textContent=words.length;
+ $("knownWords").textContent=known;
+ $("reviewWords").textContent=review;
+ $("accuracy").textContent=total?Math.round(data.stats.correct/total*100)+"%":"0%";
+ $("statSessions").textContent=data.stats.sessions;
+ $("statCorrect").textContent=data.stats.correct;
+ $("statWrong").textContent=data.stats.wrong;
+ $("statXP").textContent=data.stats.xp;
+}
+
+function renderHistory(){
+ $("history").innerHTML="";
+ if(!data.history.length){
+  $("history").textContent="Noch keine Lerneinheiten.";
+  return;
+ }
+ data.history.slice(0,8).forEach(h=>{
+  const el=document.createElement("div");
+  el.className="item";
+  const left=document.createElement("div");
+  left.className="item-main";
+  const name=document.createElement("strong");
+  name.textContent=h.name;
+  const sub=document.createElement("span");
+  sub.className="muted";
+  sub.textContent=h.mode+" · "+h.date;
+  left.append(name,sub);
+  const score=document.createElement("strong");
+  score.textContent=h.correct+"/"+h.total;
+  el.append(left,score);
+  $("history").append(el);
+ });
+}
+
+/* SETS */
+
+function openSet(id){
+ activeSet=id;
+ const s=getSet();
+ if(!s)return;
+ $("detailTitle").textContent=(s.emoji||"📚")+" "+s.name;
+ $("detailInfo").textContent=`${s.words.length} Vokabeln · ${s.lang1} → ${s.lang2}`;
+ renderWordList();
+ show("setDetail");
+}
+
+function renderWordList(){
+ $("wordList").innerHTML="";
+ const s=getSet();
+ if(!s)return;
+ s.words.forEach(w=>{
+  const el=document.createElement("div");
+  el.className="item";
+  const main=document.createElement("div");
+  main.className="item-main";
+  const word=document.createElement("strong");
+  word.textContent=w.a+" → "+w.b;
+  const sub=document.createElement("span");
+  sub.className="muted";
+  sub.textContent=w.note||"Keine Notiz";
+  const status=document.createElement("span");
+  status.className="pill";
+  status.textContent=w.status==="known"?"Gelernt":w.status==="review"?"Wiederholen":"Neu";
+  main.append(word,sub,status);
+
+  const actions=document.createElement("div");
+  actions.className="item-actions";
+  const edit=document.createElement("button");
+  edit.textContent="✏️";
+  edit.title="Bearbeiten";
+  edit.onclick=()=>editWord(w.id);
+  const del=document.createElement("button");
+  del.textContent="🗑️";
+  del.title="Löschen";
+  del.onclick=()=>deleteWord(w.id);
+  actions.append(edit,del);
+  el.append(main,actions);
+  $("wordList").append(el);
+ });
+}
+
+$("newSet").onclick=()=>openEditor();
+function openEditor(s=null){
+ editingSet=s?.id||null;
+ $("editTitle").textContent=s?"Vokabelset bearbeiten":"Neues Vokabelset";
+ $("setName").value=s?.name||"";
+ $("setEmoji").value=s?.emoji||"📚";
+ $("setLang1").value=s?.lang1||"Deutsch";
+ $("setLang2").value=s?.lang2||"Englisch";
+ $("setMessage").textContent="";
+ show("editSet");
+}
+
+$("saveSet").onclick=()=>{
+ const name=$("setName").value.trim();
+ if(!name)return $("setMessage").textContent="Bitte einen Namen eingeben.";
+ if($("setLang1").value===$("setLang2").value)
+  return $("setMessage").textContent="Bitte zwei unterschiedliche Sprachen wählen.";
+
+ if(editingSet){
+  const s=data.sets.find(x=>x.id===editingSet);
+  if(!s)return;
+  s.name=name;
+  s.emoji=$("setEmoji").value.trim()||"📚";
+  s.lang1=$("setLang1").value;
+  s.lang2=$("setLang2").value;
+ }else{
+  const s={
+   id:uid(),name,
+   emoji:$("setEmoji").value.trim()||"📚",
+   lang1:$("setLang1").value,
+   lang2:$("setLang2").value,
+   words:[]
+  };
+  data.sets.push(s);
+  activeSet=s.id;
+ }
+ saveData();
+ openSet(activeSet);
+};
+
+$("detailBack").onclick=()=>show("home");
+$("editBack").onclick=()=>show("home");
+$("deleteSet").onclick=()=>{
+ const s=getSet();
+ if(!s||!confirm(`"${s.name}" wirklich löschen?`))return;
+ data.sets=data.sets.filter(x=>x.id!==activeSet);
+ activeSet=null;
+ saveData();
+ show("home");
+};
+
+function editWord(id){
+ const w=getWords().find(x=>x.id===id);
+ if(!w)return;
+ const a=prompt("Wort:",w.a);
+ if(a===null)return;
+ const b=prompt("Übersetzung:",w.b);
+ if(b===null)return;
+ const note=prompt("Notiz:",w.note||"");
+ if(note===null)return;
+ w.a=a.trim();w.b=b.trim();w.note=note.trim();
+ saveData();
+ renderWordList();
+}
+function deleteWord(id){
+ if(!confirm("Vokabel löschen?"))return;
+ const s=getSet();
+ s.words=s.words.filter(w=>w.id!==id);
+ saveData();
+ renderWordList();
+}
+
+/* ADD WORD */
+
+$("addWord").onclick=()=>{
+ let setId=$("wordSet").value;
+ let name=$("wordSet").selectedOptions[0]?.textContent;
+ if(!setId){
+  name=prompt("Name des neuen Vokabelsets:");
+  if(!name)return;
+  let s=data.sets.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!s){
+   s={id:uid(),name,emoji:"📚",lang1:$("lang1").value,lang2:$("lang2").value,words:[]};
+   data.sets.push(s);
+  }
+  setId=s.id;
+ }
+ const s=data.sets.find(x=>x.id===setId);
+ const a=$("word1").value.trim();
+ const b=$("word2").value.trim();
+ if(!a||!b)return $("addMessage").textContent="Bitte beide Wörter ausfüllen.";
+ s.words.push({
+  id:uid(),a,b,note:$("wordHint").value.trim(),
+  status:"new",correct:0,wrong:0,due:today()
+ });
+ $("word1").value="";$("word2").value="";$("wordHint").value="";
+ $("addMessage").textContent="Vokabel gespeichert!";
+ activeSet=s.id;
+ saveData();
+};
+
+/* STUDY MODES */
+
+function startStudy(mode,reviewOnly=false){
+ const s=getSet();
+ if(!s)return alert("Bitte zuerst ein Vokabelset auswählen.");
+ let words=[...s.words];
+
+ if(reviewOnly){
+  words=words.filter(w=>w.status==="review"||w.status==="new"||!w.due||w.due<=today());
+ }else if(mode==="cards"||mode==="choice"||mode==="typing"){
+  words=words.filter(w=>w.status!=="known"||mode==="cards");
+ }
+
+ if(!words.length)return alert("Keine passenden Vokabeln vorhanden.");
+
+ studyWords=shuffle(words);
+ studyIndex=0;
+ studyMode=mode;
+ studyDirection=Math.random()<.5?0:1;
+ flipped=false;
+ answered=false;
+ sessionCorrect=0;
+ sessionWrong=0;
+ sessionStarted=Date.now();
+ sessionId=uid();
+
+ $("studyMode").textContent=mode==="cards"?"Karteikarten":mode==="choice"?"Multiple Choice":mode==="typing"?"Schreibmodus":"Wiederholung";
+ $("flashArea").classList.toggle("hidden",mode!=="cards");
+ $("questionArea").classList.toggle("hidden",mode==="cards");
+ $("typingArea").classList.toggle("hidden",mode!=="typing");
+ show("study");
+ renderStudy();
+}
+
+function renderStudy(){
+ if(studyIndex>=studyWords.length)return finishStudy();
+ const w=studyWords[studyIndex];
+ answered=false;flipped=false;
+ $("studyCounter").textContent=`${studyIndex+1} / ${studyWords.length}`;
+ $("studyProgress").style.width=(studyIndex/studyWords.length*100)+"%";
+
+ if(studyMode==="cards"){
+  $("flashDirection").textContent=studyDirection===0
+   ?getSet().lang1+" → "+getSet().lang2
+   :getSet().lang2+" → "+getSet().lang1;
+  $("flashWord").textContent=studyDirection===0?w.a:w.b;
+  $("flashTranslation").textContent=studyDirection===0?w.b:w.a;
+  $("flashTranslation").classList.add("hidden");
+  $("flashHint").textContent="Tippen zum Umdrehen";
+  $("unknown").disabled=false;
+  $("known").disabled=false;
+ }else{
+  const prompt=studyDirection===0?w.a:w.b;
+  const correctAnswer=studyDirection===0?w.b:w.a;
+  $("studyQuestion").textContent=`Was bedeutet „${prompt}“?`;
+  $("studyFeedback").textContent="";
+  $("studyNext").classList.add("hidden");
+  $("showSolution").classList.add("hidden");
+  $("typingInput").value="";
+  $("typingInput").disabled=false;
+  $("checkTyping").disabled=false;
+
+  if(studyMode==="choice"){
+   renderChoices(w,correctAnswer);
+  }else{
+   $("typingArea").classList.remove("hidden");
+  }
+ }
+}
+
+function flipCard(){
+ flipped=!flipped;
+ $("flashTranslation").classList.toggle("hidden",!flipped);
+ $("flashHint").textContent=flipped?"War das richtig?":"Tippen zum Umdrehen";
+}
+$("flashcard").onclick=flipCard;
+$("flip").onclick=flipCard;
+
+function renderChoices(w,correctAnswer){
+ const pool=getWords().filter(x=>x.id!==w.id)
+ .map(x=>studyDirection===0?x.b:x.a);
+ const options=shuffle([correctAnswer,...shuffle(pool).slice(0,3)]);
+ currentQuestionOptions=options;
+ $("studyAnswers").innerHTML="";
+ options.forEach(option=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=option;
+  b.onclick=()=>checkChoice(option,correctAnswer);
+  $("studyAnswers").append(b);
+ });
+}
+
+function checkChoice(choice,answer){
+ if(answered)return;
+ answered=true;
+ const good=matchesAnswer(choice,answer);
+ [...$("studyAnswers").children].forEach(b=>{
+  b.disabled=true;
+  if(matchesAnswer(b.textContent,answer))b.classList.add("correct");
+  else if(b.textContent===choice)b.classList.add("wrong");
+ });
+ handleAnswer(good);
+}
+
+function checkTyping(){
+ if(answered)return;
+ const w=studyWords[studyIndex];
+ const answer=studyDirection===0?w.b:w.a;
+ const good=matchesAnswer($("typingInput").value,answer);
+ answered=true;
+ $("typingInput").disabled=true;
+ $("checkTyping").disabled=true;
+ $("studyFeedback").textContent=good
+  ?"Richtig! 🎉"
+  :"Leider nicht richtig. Lösung: "+answer;
+ handleAnswer(good);
+}
+$("checkTyping").onclick=checkTyping;
+$("typingInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!$("checkTyping").disabled)checkTyping();
+});
+
+function handleAnswer(good){
+ const w=studyWords[studyIndex];
+ if(good){
+  sessionCorrect++;
+  w.correct=(w.correct||0)+1;
+  w.status="known";
+  w.due=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ }else{
+  sessionWrong++;
+  w.wrong=(w.wrong||0)+1;
+  w.status="review";
+  w.due=today();
+ }
+ data.stats.correct+=good?1:0;
+ data.stats.wrong+=good?0:1;
+ saveData();
+
+ if(studyMode!=="cards"){
+  $("studyFeedback").textContent=good?"Richtig! 🎉":"Nicht ganz. Die richtige Antwort ist: "+(studyDirection===0?w.b:w.a);
+  $("studyNext").classList.remove("hidden");
+  $("showSolution").classList.add("hidden");
+  $("studyNext").disabled=false;
+ }else{
+  $("known").disabled=false;
+  $("unknown").disabled=false;
+ }
+}
+
+function rateCard(known){
+ const w=studyWords[studyIndex];
+ if(known){
+  sessionCorrect++;
+  w.status="known";
+  w.correct=(w.correct||0)+1;
+  w.due=new Date(Date.now()+86400000).toISOString().slice(0,10);
+ }else{
+  sessionWrong++;
+  w.status="review";
+  w.wrong=(w.wrong||0)+1;
+  w.due=today();
+ }
+ data.stats.correct+=known?1:0;
+ data.stats.wrong+=known?0:1;
+ saveData();
+ nextStudy();
+}
+$("known").onclick=()=>rateCard(true);
+$("unknown").onclick=()=>rateCard(false);
+
+function nextStudy(){
+ studyIndex++;
+ renderStudy();
+}
+$("studyNext").onclick=nextStudy;
+
+$("showSolution").onclick=()=>{
+ const w=studyWords[studyIndex];
+ $("studyFeedback").textContent="Lösung: "+(studyDirection===0?w.b:w.a);
+ $("showSolution").classList.add("hidden");
+};
+
+$("speak").onclick=()=>{
+ const w=studyWords[studyIndex];
+ const lang=studyDirection===0?getSet().lang1:getSet().lang2;
+ const text=studyDirection===0?w.a:w.b;
+ const utterance=new SpeechSynthesisUtterance(text);
+ const codes={
+  Deutsch:"de-DE",Englisch:"en-GB",Französisch:"fr-FR",
+  Spanisch:"es-ES",Italienisch:"it-IT",Latein:"la",
+  Niederländisch:"nl-NL",Portugiesisch:"pt-PT"
+ };
+ utterance.lang=codes[lang]||"en-US";
+ speechSynthesis.cancel();
+ speechSynthesis.speak(utterance);
+};
+
+function finishStudy(){
+ const total=sessionCorrect+sessionWrong;
+ const percent=total?Math.round(sessionCorrect/total*100):0;
+ const reward=sessionCorrect*2+(total>0&&sessionWrong===0?5:0);
+ const s=getSet();
+
+ data.stats.sessions++;
+ data.history.unshift({
+  id:sessionId,name:s.name,mode:studyMode,
+  correct:sessionCorrect,wrong:sessionWrong,
+  total,date:new Date().toLocaleDateString("de-DE")
+ });
+ data.history=data.history.slice(0,50);
+ saveData();
+
+ $("resultTitle").textContent=s.name;
+ $("resultCorrect").textContent=sessionCorrect;
+ $("resultWrong").textContent=sessionWrong;
+ $("resultPercent").textContent=percent+"%";
+ $("resultXP").textContent="+"+reward+" XP";
+ $("resultSync").textContent=user?"XP werden synchronisiert ...":"Anmelden für globale XP.";
+ previousResult={reward,sessionId};
+ show("result");
+ awardXP("session_"+sessionId,reward);
+}
+
+$("studyQuit").onclick=()=>{
+ if(confirm("Lerneinheit beenden?"))finishStudy();
+};
+$("resultHome").onclick=()=>show("home");
+$("resultAgain").onclick=()=>startStudy(studyMode);
+
+$("detailCards").onclick=()=>startStudy("cards");
+$("detailChoice").onclick=()=>startStudy("choice");
+$("detailTyping").onclick=()=>startStudy("typing");
+$("startCards").onclick=()=>startStudy("cards");
+$("startChoice").onclick=()=>startStudy("choice");
+$("startTyping").onclick=()=>startStudy("typing");
+$("startReview").onclick=()=>startStudy("choice",true);
+
+/* XP – GLOBAL FÜR ALLE PLATTFORMEN */
+
+async function awardXP(uniqueId,reward){
+ if(!user||reward<=0){
+  $("resultSync").textContent=user?"Keine XP erhalten.":"Anmelden, um globale XP zu erhalten.";
+  return;
+ }
+
+ const profileRef=ref(db,`users/${user.uid}/gamification`);
+ const key="vocabflow_"+uniqueId;
+
+ try{
+  const result=await runTransaction(profileRef,p=>{
+   p=normalizeProfile(p);
+   if(p.awards[key])return p;
+
+   p.xp+=reward;
+   p.awards[key]=reward;
+
+   const date=today();
+   if(p.lastStudyDate!==date){
+    if(p.lastStudyDate){
+     const previous=new Date(p.lastStudyDate+"T12:00:00");
+     const current=new Date(date+"T12:00:00");
+     const days=Math.round((current-previous)/86400000);
+     p.streak=days===1?p.streak+1:1;
+    }else p.streak=1;
+    p.lastStudyDate=date;
+   }
+
+   p.achievements=p.achievements||{};
+   if(p.xp>=100)p.achievements.vocabflow_first_100=true;
+   if(p.xp>=1000)p.achievements.vocabflow_1000=true;
+   return p;
+  });
+  profile=normalizeProfile(result.snapshot.val());
+  renderProfile();
+  $("resultSync").textContent="☁️ "+reward+" globale XP erfolgreich synchronisiert!";
+ }catch(e){
+  $("resultSync").textContent="Synchronisierung fehlgeschlagen: "+e.message;
+ }
+}
+
+/* IMPORT */
+
+function parseCSVLine(line,delimiter){
+ const result=[];
+ let value="",quoted=false;
+ for(let i=0;i<line.length;i++){
+  const c=line[i];
+  if(c==='"'&&line[i+1]==='"'&&quoted){value+='"';i++}
+  else if(c==='"')quoted=!quoted;
+  else if(c===delimiter&&!quoted){result.push(value.trim());value=""}
+  else value+=c;
+ }
+ result.push(value.trim());
+ return result;
+}
+
+$("importButton").onclick=async()=>{
+ const file=$("importFile").files[0];
+ if(!file)return $("importMessage").textContent="Bitte eine Datei auswählen.";
+ const name=$("importSet").value.trim()||file.name.replace(/\.[^.]+$/,"");
+ let s=data.sets.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(!s){
+  s={id:uid(),name,emoji:"📚",lang1:"Deutsch",lang2:"Englisch",words:[]};
+  data.sets.push(s);
+ }
+
+ try{
+  const text=await file.text();
+  let entries=[];
+  if(file.name.endsWith(".json")){
+   const parsed=JSON.parse(text);
+   entries=Array.isArray(parsed)?parsed:parsed.words||[];
+  }else{
+   const lines=text.split(/\r?\n/).filter(x=>x.trim());
+   const first=lines[0]||"";
+   const delimiter=first.includes(";")?";":",";
+   entries=lines.map(line=>{
+    const parts=parseCSVLine(line,delimiter);
+    return{a:parts[0],b:parts[1]};
+   });
+  }
+
+  let count=0;
+  entries.forEach(w=>{
+   const a=String(w.a??w.word??w.front??"").trim();
+   const b=String(w.b??w.translation??w.back??"").trim();
+   if(!a||!b)return;
+   s.words.push({
+    id:uid(),a,b,
+    note:String(w.note||""),
+    status:"new",correct:0,wrong:0,due:today()
+   });
+   count++;
+  });
+
+  saveData();
+  $("importMessage").textContent=count+" Vokabeln importiert!";
+ }catch(e){
+  $("importMessage").textContent="Fehler: "+e.message;
+ }
+};
+
+/* BACKUP */
+
+$("export").onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="vocabflow-backup.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+ $("backupMessage").textContent="Backup erstellt!";
+};
+
+$("backupImport").onclick=()=>$("backupFile").click();
+$("backupFile").onchange=async()=>{
+ const file=$("backupFile").files[0];
+ if(!file)return;
+ try{
+  const parsed=normalizeData(JSON.parse(await file.text()));
+  if(!confirm("Backup laden? Deine aktuellen Vokabelsets werden ersetzt."))return;
+  data=parsed;
+  saveData();
+  $("backupMessage").textContent="Backup importiert!";
+ }catch(e){
+  $("backupMessage").textContent="Ungültiges Backup: "+e.message;
+ }
+};
+
+/* CLOUD SYNC */
+
+function saveData(){
+ localStorage.vocabflowV1=JSON.stringify(data);
+ render();
+ if(user&&cloudReady){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+   set(ref(db,`users/${user.uid}/apps/${APP}`),data)
+   .catch(e=>console.error("Cloud-Speichern:",e));
+  },600);
+ }
+}
+
+onAuthStateChanged(auth,u=>{
+ user=u;
+ cloudReady=false;
+ if(appUnsubscribe){appUnsubscribe();appUnsubscribe=null}
+ if(profileUnsubscribe){profileUnsubscribe();profileUnsubscribe=null}
+
+ $("userLabel").textContent=u?(u.displayName||u.email):"Gastmodus";
+ $("loginBtn").classList.toggle("hidden",!!u);
+ $("logoutBtn").classList.toggle("hidden",!u);
+
+ if(!u){
+  profile=normalizeProfile({});
+  renderProfile();
+  return;
+ }
+
+ const appRef=ref(db,`users/${u.uid}/apps/${APP}`);
+ let first=true;
+ appUnsubscribe=onValue(appRef,s=>{
+  if(s.exists()){
+   data=normalizeData(s.val());
+   localStorage.vocabflowV1=JSON.stringify(data);
+  }else if(first){
+   data=normalizeData(data);
+   set(appRef,data).catch(console.error);
+  }
+  first=false;
+  cloudReady=true;
+  render();
+ },e=>console.error("App-Daten:",e));
+
+ profileUnsubscribe=onValue(ref(db,`users/${u.uid}/gamification`),s=>{
+  profile=normalizeProfile(s.val());
+  renderProfile();
+ },e=>console.error("XP:",e));
+});
+
+/* LOGIN */
+
+$("loginBtn").onclick=()=>$("auth").classList.remove("hidden");
+$("closeAuth").onclick=()=>$("auth").classList.add("hidden");
+
+$("emailLogin").onclick=async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
+  $("auth").classList.add("hidden");
+ }catch(e){$("authMessage").textContent=e.message}
+};
+
+$("register").onclick=async()=>{
+ try{
+  await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
+  $("auth").classList.add("hidden");
+ }catch(e){$("authMessage").textContent=e.message}
+};
+
+async function provider(p){
+ try{
+  await signInWithPopup(auth,p);
+  $("auth").classList.add("hidden");
+ }catch(e){$("authMessage").textContent=e.message}
+}
+$("google").onclick=()=>provider(new GoogleAuthProvider());
+$("github").onclick=()=>provider(new GithubAuthProvider());
+$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+
+$("reset").onclick=async()=>{
+ try{
+  await sendPasswordResetEmail(auth,$("email").value);
+  $("authMessage").textContent="E-Mail zum Zurücksetzen versendet.";
+ }catch(e){$("authMessage").textContent=e.message}
+};
+
 $("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.vocabV3=JSON.stringify(data);render()}})});
-render();view("home");
+
+/* DARK MODE */
+
+function setTheme(dark){
+ document.body.classList.toggle("dark",dark);
+ $("themeBtn").textContent=dark?"☀️":"🌙";
+ localStorage.vocabflowTheme=dark?"dark":"light";
+}
+$("themeBtn").onclick=()=>setTheme(!document.body.classList.contains("dark"));
+
+/* INITIALISIERUNG */
+
+try{
+ const cached=localStorage.vocabflowV1;
+ if(cached)data=normalizeData(JSON.parse(cached));
+}catch(e){console.warn(e)}
+
+setTheme(localStorage.vocabflowTheme==="dark");
+render();
+show("home");
+
 </script>
-</body></html>
+</body>
+</html>
