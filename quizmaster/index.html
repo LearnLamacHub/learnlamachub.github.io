@@ -4,78 +4,1582 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuizMaster</title>
+<meta name="theme-color" content="#ffffff">
+<title>QuizMaster – LearnlamaHub</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#202124;font-family:Inter,Arial,sans-serif}header{background:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;position:sticky;top:0;z-index:2}.logo{font-size:23px;font-weight:800}.orange{color:#ff7a00}button,input,select{font:inherit;padding:12px;border:1px solid #e5e5e5;border-radius:10px;background:white}button{cursor:pointer}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}.primary:hover{background:#e66e00}.container{max-width:950px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{background:#f7f7f7;border-radius:12px;padding:15px}.muted{color:#888;font-size:14px}.hidden{display:none!important}.question{font-size:25px;font-weight:700;margin:25px 0}.answer{display:block;width:100%;text-align:left;margin:8px 0}.good{background:#e5f7e9}.bad{background:#ffe9e6}input,select{max-width:100%}input[type=text],input[type=email],input[type=password]{width:100%;margin:5px 0}#auth{position:fixed;inset:0;background:#0008;z-index:10;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.bar{height:9px;background:#eee;border-radius:9px;overflow:hidden}.bar div{height:100%;background:#ff7a00}.tag{font-size:12px;color:#ff7a00;background:#fff0e3;padding:6px 9px;border-radius:8px}
+:root{
+ --bg:#f6f7f9;--surface:#fff;--text:#202124;
+ --muted:#858585;--border:#e9e9e9;
+ --orange:#ff7a00;--soft:#fff1e5;
+ --green:#159b64;--red:#e34b4b;
+}
+body.dark{
+ --bg:#151515;--surface:#222;--text:#f5f5f5;
+ --muted:#aaa;--border:#363636;--soft:#352719;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{
+ padding:11px 15px;border:1px solid var(--border);
+ border-radius:11px;background:var(--surface);
+ color:var(--text);cursor:pointer;transition:.15s;
+}
+button:hover{border-color:var(--orange)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--orange);color:white;border-color:var(--orange)}
+.danger{color:var(--red)}
+input,select,textarea{
+ width:100%;padding:12px;margin:5px 0;
+ border:1px solid var(--border);border-radius:10px;
+ background:var(--surface);color:var(--text);outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+header{
+ position:sticky;top:0;z-index:5;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;padding:14px 5%;
+ background:var(--surface);border-bottom:1px solid var(--border);
+}
+.logo{font-size:23px;font-weight:850;letter-spacing:-1px}
+.orange{color:var(--orange)}
+.header-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+main{max-width:1050px;margin:30px auto;padding:0 16px 70px}
+h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1px;margin-bottom:5px}
+h2{letter-spacing:-.5px}
+.muted{color:var(--muted);font-size:14px}
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:17px;padding:21px;margin:15px 0;
+ box-shadow:0 5px 24px #00000008;
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+.stat{padding:17px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.stat strong{display:block;font-size:27px;margin-top:7px}
+.hidden{display:none!important}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.row>*{flex:1}
+.row button{flex:0 0 auto}
+.tag{
+ display:inline-block;background:var(--soft);color:var(--orange);
+ border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;
+}
+.bar{height:9px;background:var(--border);border-radius:20px;overflow:hidden}
+.bar div{height:100%;background:var(--orange);transition:.3s}
+.subject{
+ min-height:100px;text-align:left;padding:15px;
+ display:flex;flex-direction:column;justify-content:space-between;
+ background:var(--bg);
+}
+.subject strong{font-size:17px}
+.subject span{font-size:25px}
+.subject.active{border:2px solid var(--orange);background:var(--soft)}
+.answer{
+ display:block;width:100%;text-align:left;
+ margin:9px 0;padding:16px;border-radius:12px;
+}
+.answer.correct{background:#e1f5e9;border-color:var(--green);color:#126d48}
+.answer.wrong{background:#ffe8e6;border-color:var(--red);color:#a52b2b}
+body.dark .answer.correct{background:#183b2c;color:#9ce6bc}
+body.dark .answer.wrong{background:#462525;color:#ffaaaa}
+.question{font-size:clamp(21px,4vw,29px);font-weight:750;line-height:1.4;margin:25px 0}
+.quiz-option{padding:15px;border:1px solid var(--border);border-radius:12px;margin:8px 0}
+.history-item{
+ padding:13px 0;border-bottom:1px solid var(--border);
+ display:flex;justify-content:space-between;gap:10px;
+}
+.player{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:13px;border:1px solid var(--border);
+ border-radius:12px;margin:8px 0;background:var(--bg);
+}
+.player.me{border-color:var(--orange)}
+.player-score{font-weight:800;color:var(--orange)}
+.achievement{border:1px solid var(--border);border-radius:13px;padding:14px;background:var(--bg)}
+.achievement.locked{opacity:.4}
+#auth{
+ position:fixed;inset:0;background:#0009;z-index:20;
+ display:grid;place-items:center;padding:15px;
+}
+.authbox{
+ width:min(420px,100%);background:var(--surface);
+ border-radius:20px;padding:25px;max-height:90vh;overflow:auto;
+}
+.authbox button{width:100%;margin:4px 0}
+#message,#authMessage{min-height:20px}
+.code{
+ font-size:clamp(32px,8vw,48px);font-weight:900;
+ letter-spacing:8px;color:var(--orange);text-align:center;
+ padding:20px;
+}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:600px){
+ header{padding:12px}
+ .logo{font-size:20px}
+ main{margin-top:20px}
+ .card{padding:16px}
+ .header-right button{padding:9px;font-size:12px}
+}
 </style>
 </head>
+
 <body>
-<header><div class="logo">Quiz<span class="orange">Master.</span></div><div><span id="userLabel">Gastmodus</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
-<main class="container">
+
+<header>
+ <div class="logo">Quiz<span class="orange">Master.</span></div>
+ <div class="header-right">
+  <span id="userLabel" class="muted">Gastmodus</span>
+  <button id="themeBtn">🌙</button>
+  <button id="loginBtn" class="primary">Anmelden</button>
+  <button id="logoutBtn" class="hidden">Abmelden</button>
+ </div>
+</header>
+
+<main>
+
+<!-- DASHBOARD -->
 <section id="home">
-<h1>Wissen ist Macht. 🧠</h1><p class="muted">Lerne, spiele und verbessere dein Wissen.</p>
-<div class="grid">
-<div class="stat">⭐ Punkte <h2 id="points">0</h2></div>
-<div class="stat">🏆 Rekord <h2 id="best">0</h2></div>
-<div class="stat">🎮 Quizze <h2 id="played">0</h2></div>
-<div class="stat">🔥 Level <h2 id="level">1</h2></div>
-</div>
-<div class="card"><h2>Fach auswählen</h2><div class="grid" id="subjects"></div><p>Schwierigkeit</p><select id="difficulty"><option>Einfach</option><option>Mittel</option><option>Schwer</option></select><button class="primary" id="start">Quiz starten →</button></div>
-<div class="card"><h2>Eigenes Quiz erstellen</h2><input id="customQ" type="text" placeholder="Frage"><div id="customInputs"></div><input id="customCorrect" type="number" min="1" max="4" placeholder="Nummer der richtigen Antwort (1–4)"><button id="addQuestion">Frage speichern</button><p id="customMessage" class="muted"></p></div>
-<div class="card"><h2>Letzte Ergebnisse</h2><div id="history">Noch keine Quizze gespielt.</div></div>
+ <h1>Wissen ist Macht. 🧠</h1>
+ <p class="muted">Lerne, spiele und verbessere dein Wissen.</p>
+
+ <div class="card">
+  <div class="row">
+   <div>
+    <span class="tag">LEARNLAMAHUB LEVEL</span>
+    <h2>Level <span id="level">1</span> – <span id="levelName">Anfänger</span></h2>
+    <p class="muted"><strong id="xp">0</strong> gemeinsame XP</p>
+   </div>
+   <div style="text-align:right">
+    <span style="font-size:34px">⭐</span>
+    <p class="muted">Dein Fortschritt</p>
+   </div>
+  </div>
+  <div class="bar"><div id="xpBar" style="width:0%"></div></div>
+  <p class="muted" id="xpNext">100 XP bis Level 2</p>
+  <div class="row">
+   <span>🔥 <strong id="streak">0</strong> Tage</span>
+   <span>🏆 <strong id="achievementCount">0</strong> Erfolge</span>
+  </div>
+  <p class="muted" id="syncStatus">Anmeldung für Synchronisierung erforderlich.</p>
+ </div>
+
+ <div class="grid">
+  <div class="stat">🎮 <strong id="played">0</strong><span class="muted">Quizze</span></div>
+  <div class="stat">⭐ <strong id="points">0</strong><span class="muted">Quizpunkte</span></div>
+  <div class="stat">🏆 <strong id="best">0</strong><span class="muted">Rekord</span></div>
+  <div class="stat">🎯 <strong id="accuracy">0%</strong><span class="muted">Trefferquote</span></div>
+ </div>
+
+ <!-- MULTIPLAYER -->
+ <div class="card">
+  <span class="tag">LIVE MULTIPLAYER</span>
+  <h2>🎮 Gemeinsam spielen</h2>
+  <p class="muted">Erstelle einen Raum oder tritt einem bestehenden Quiz bei.</p>
+
+  <div class="grid">
+   <div class="quiz-option">
+    <h3>🚀 Raum erstellen</h3>
+    <p class="muted">Du bist der Host und bestimmst den Quizstart.</p>
+    <button class="primary" id="createRoom" style="width:100%">Raum erstellen</button>
+   </div>
+   <div class="quiz-option">
+    <h3>🔑 Beitreten</h3>
+    <p class="muted">Gib den sechsstelligen Raumcode ein.</p>
+    <input id="joinCode" maxlength="6" inputmode="numeric" placeholder="123456">
+    <button id="joinRoom" style="width:100%">Beitreten</button>
+   </div>
+  </div>
+  <p id="multiMessage" class="muted"></p>
+ </div>
+
+ <!-- EINZELSPIELER -->
+ <div class="card">
+  <h2>Fach auswählen</h2>
+  <div class="grid" id="subjects"></div>
+  <div class="row" style="margin-top:18px">
+   <div>
+    <label class="muted">Schwierigkeit</label>
+    <select id="difficulty">
+     <option>Einfach</option>
+     <option>Mittel</option>
+     <option>Schwer</option>
+    </select>
+   </div>
+   <div>
+    <label class="muted">Anzahl Fragen</label>
+    <select id="questionCount">
+     <option value="5">5 Fragen</option>
+     <option value="10">10 Fragen</option>
+     <option value="15">15 Fragen</option>
+     <option value="20">20 Fragen</option>
+    </select>
+   </div>
+  </div>
+  <button class="primary" id="start" style="width:100%;margin-top:12px">Quiz starten →</button>
+ </div>
+
+ <!-- EIGENE QUIZZE -->
+ <div class="card">
+  <h2>📝 Eigenes Quiz erstellen</h2>
+  <input id="customTitle" placeholder="Name deines Quiz">
+  <input id="customQ" placeholder="Deine Frage">
+  <div id="customInputs"></div>
+  <label class="muted">Richtige Antwort</label>
+  <select id="customCorrect">
+   <option value="0">Antwort 1</option>
+   <option value="1">Antwort 2</option>
+   <option value="2">Antwort 3</option>
+   <option value="3">Antwort 4</option>
+  </select>
+  <button id="addQuestion">Frage hinzufügen</button>
+  <p id="customMessage" class="muted"></p>
+  <div id="customList"></div>
+  <button class="primary" id="startCustom" style="width:100%">Eigenes Quiz spielen</button>
+ </div>
+
+ <div class="card">
+  <h2>📊 Statistiken</h2>
+  <div class="grid">
+   <div class="stat"><strong id="statCorrect">0</strong><span class="muted">Richtige Antworten</span></div>
+   <div class="stat"><strong id="statWrong">0</strong><span class="muted">Falsche Antworten</span></div>
+   <div class="stat"><strong id="statAverage">0</strong><span class="muted">Ø Quizpunkte</span></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>🏆 Erfolge</h2>
+  <div class="grid" id="achievements"></div>
+ </div>
+
+ <div class="card">
+  <h2>📜 Letzte Ergebnisse</h2>
+  <div id="history">Noch keine Quizze gespielt.</div>
+  <button id="clearHistory" class="danger">Verlauf löschen</button>
+ </div>
+
+ <div class="card">
+  <h2>📦 Daten sichern</h2>
+  <div class="row">
+   <button id="export">Exportieren</button>
+   <button id="importButton">Importieren</button>
+  </div>
+  <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+  <p id="message" class="muted"></p>
+ </div>
 </section>
+
+<!-- EINZELSPIEL -->
 <section id="game" class="hidden">
-<div class="card"><div class="muted" id="category"></div><div class="bar"><div id="progress" style="width:0%"></div></div><p id="counter"></p><div class="question" id="question"></div><div id="answers"></div><p id="feedback"></p><button class="primary" id="next" disabled>Weiter →</button>
-</div></section>
-<section id="result" class="hidden"><div class="card"><h1>Geschafft! 🎉</h1><h2 id="final"></h2><p id="details"></p><button class="primary" id="back">Zur Startseite</button></div></section>
+ <div class="card">
+  <button id="quit">← Quiz verlassen</button>
+  <div class="row">
+   <h2 id="category"></h2>
+   <span class="tag" id="modeTag"></span>
+  </div>
+  <div class="bar"><div id="progress" style="width:0%"></div></div>
+  <p class="muted" id="counter"></p>
+  <div class="question" id="question"></div>
+  <div id="answers"></div>
+  <p id="feedback"></p>
+  <button class="primary" id="next" disabled style="width:100%">Weiter →</button>
+ </div>
+</section>
+
+<!-- MULTIPLAYER RAUM -->
+<section id="room" class="hidden">
+ <div class="card">
+  <button id="leaveRoom">← Raum verlassen</button>
+  <h1>🎮 Multiplayer</h1>
+  <p class="muted" id="roomStatus">Warte auf Spieler ...</p>
+
+  <div class="tag">RAUMCODE</div>
+  <div class="code" id="roomCode">------</div>
+  <button id="copyCode" style="width:100%">📋 Code kopieren</button>
+
+  <h2>👥 Spieler (<span id="playerCount">0</span>/8)</h2>
+  <div id="players"></div>
+
+  <div id="hostControls">
+   <h3>Quiz-Einstellungen</h3>
+   <select id="roomSubject">
+    <option>Mathe</option>
+    <option>Englisch</option>
+    <option>Biologie</option>
+    <option>Geschichte</option>
+    <option>Geografie</option>
+   </select>
+   <select id="roomDifficulty">
+    <option>Einfach</option>
+    <option>Mittel</option>
+    <option>Schwer</option>
+   </select>
+   <select id="roomQuestionCount">
+    <option value="5">5 Fragen</option>
+    <option value="10">10 Fragen</option>
+    <option value="15">15 Fragen</option>
+   </select>
+   <button id="startRoom" class="primary" style="width:100%">🚀 Quiz starten</button>
+  </div>
+
+  <div id="waitingText" class="muted">Warte, bis der Host das Quiz startet.</div>
+ </div>
+</section>
+
+<!-- MULTIPLAYER FRAGE -->
+<section id="roomGame" class="hidden">
+ <div class="card">
+  <div class="row">
+   <h2>🎮 Multiplayer-Quiz</h2>
+   <span class="tag" id="roomRound"></span>
+  </div>
+  <div class="bar"><div id="roomProgress" style="width:0%"></div></div>
+  <div class="question" id="roomQuestion"></div>
+  <div id="roomAnswers"></div>
+  <p id="roomFeedback" class="muted"></p>
+
+  <h3>Live-Spielstand</h3>
+  <div id="livePlayers"></div>
+
+  <button id="hostNext" class="primary hidden" style="width:100%">Nächste Frage →</button>
+  <p id="hostHint" class="muted"></p>
+ </div>
+</section>
+
+<!-- ERGEBNIS -->
+<section id="result" class="hidden">
+ <div class="card" style="text-align:center">
+  <div style="font-size:65px" id="resultEmoji">🎉</div>
+  <h1>Quiz abgeschlossen!</h1>
+  <h2 id="final"></h2>
+  <p id="details" class="muted"></p>
+  <div class="grid">
+   <div class="stat"><strong id="resultCorrect">0</strong><span class="muted">Richtig</span></div>
+   <div class="stat"><strong id="resultWrong">0</strong><span class="muted">Falsch</span></div>
+   <div class="stat"><strong id="resultTime">0s</strong><span class="muted">Zeit</span></div>
+  </div>
+  <h2 id="resultXP"></h2>
+  <p class="muted" id="resultSync"></p>
+  <button class="primary" id="playAgain" style="width:100%">Nochmal spielen</button>
+  <button id="back" style="width:100%;margin-top:8px">Zum Dashboard</button>
+ </div>
+</section>
+
+<!-- MULTIPLAYER ENDERGEBNIS -->
+<section id="roomResult" class="hidden">
+ <div class="card">
+  <div style="font-size:60px;text-align:center">🏆</div>
+  <h1 style="text-align:center">Quiz beendet!</h1>
+  <h2 style="text-align:center" id="winner"></h2>
+  <h2>Endergebnis</h2>
+  <div id="finalPlayers"></div>
+  <p class="muted" id="roomXPInfo"></p>
+  <button class="primary" id="roomHome" style="width:100%">Zum Dashboard</button>
+ </div>
+</section>
+
 </main>
-<div id="auth" class="hidden"><div class="authbox">
-<h2>Dein QuizMaster-Konto</h2><p class="muted">Speichere deinen Fortschritt auf allen Geräten.</p>
-<input id="email" type="email" placeholder="E-Mail-Adresse"><input id="password" type="password" placeholder="Passwort">
-<button class="primary" id="emailLogin" style="width:100%">Anmelden</button><button id="register" style="width:100%">Konto erstellen</button>
-<hr><button id="google" style="width:100%">Google</button><button id="microsoft" style="width:100%">Microsoft</button><button id="github" style="width:100%">GitHub</button>
-<button id="reset" style="width:100%">Passwort zurücksetzen</button><button id="closeAuth" style="width:100%">Schließen</button><p id="authMessage" class="muted"></p>
-</div></div>
+
+<footer>QuizMaster · LearnlamaHub</footer>
+
+<!-- LOGIN -->
+<div id="auth" class="hidden">
+ <div class="authbox">
+  <h2>Dein QuizMaster-Konto</h2>
+  <p class="muted">Melde dich an, um Multiplayer und Cloud-Synchronisierung zu nutzen.</p>
+  <input id="email" type="email" placeholder="E-Mail-Adresse">
+  <input id="password" type="password" placeholder="Passwort">
+  <button class="primary" id="emailLogin">Anmelden</button>
+  <button id="register">Konto erstellen</button>
+  <hr>
+  <button id="google">Google</button>
+  <button id="microsoft">Microsoft</button>
+  <button id="github">GitHub</button>
+  <button id="reset">Passwort zurücksetzen</button>
+  <button id="closeAuth">Schließen</button>
+  <p id="authMessage" class="muted"></p>
+ </div>
+</div>
+
 <script type="module">
+
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
-const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app);
-const APP="quizmaster";
-let user=null,remote=false,selected="Mathe",questions=[],index=0,score=0,locked=false,saveTimer;
-const $=id=>document.getElementById(id);
-let data={points:0,best:0,played:0,history:[],custom:[]};
-const bank={
-Mathe:[["8 × 7",["54","56","64","48"],1],["144 ÷ 12",["11","13","12","14"],2],["25 % von 200",["25","40","50","75"],2],["9²",["18","72","81","99"],2],["Ein rechter Winkel hat ... Grad",["45","90","180","360"],1]],
-Englisch:[["Was heißt although?",["Obwohl","Deshalb","Während","Weil"],0],["Vergangenheit von go?",["Goed","Gone","Went","Going"],2],["knowledge bedeutet ...",["Wissen","Sprache","Freund","Weg"],0],["Gegenteil von ancient?",["Old","Modern","Historic","Past"],1]],
-Biologie:[["Kraftwerk der Zelle?",["Zellkern","Mitochondrium","Membran","Ribosom"],1],["Was nehmen Pflanzen auf?",["Sauerstoff","CO₂","Helium","Wasserstoff"],1],["Beine einer Spinne?",["6","8","10","12"],1]],
-Geschichte:[["Beginn des Zweiten Weltkriegs?",["1914","1933","1939","1945"],2],["Wo entstanden die Olympischen Spiele?",["Rom","Griechenland","Ägypten","China"],1],["Fall der Berliner Mauer?",["1945","1961","1989","1991"],2]],
-Geografie:[["Hauptstadt Kanadas?",["Toronto","Vancouver","Ottawa","Montreal"],2],["Größter Ozean?",["Atlantik","Indischer Ozean","Pazifik","Arktischer Ozean"],2],["Hauptstadt Japans?",["Kyoto","Tokio","Osaka","Hiroshima"],1]]
+
+import{
+ getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,
+ OAuthProvider,signInWithPopup,signInWithEmailAndPassword,
+ createUserWithEmailAndPassword,sendPasswordResetEmail,signOut
+}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import{
+ getDatabase,ref,set,get,onValue,update,remove,
+ runTransaction
+}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+/* FIREBASE – Konfiguration aus deinem LearnlamaHub-Projekt */
+
+const config={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
 };
-const localKey="qm-v3";
-try{data=JSON.parse(localStorage[localKey])||data}catch{}
-function show(id){["home","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function render(){for(let k of ["points","best","played"])$(k).textContent=data[k];$("level").textContent=Math.floor(data.points/100)+1;$("history").innerHTML=data.history.slice(0,8).map(x=>`<p>${x.subject} · ${x.score}/${x.total} Punkte · ${x.date}</p>`).join("")||"Noch keine Quizze gespielt."}
-function save(){localStorage[localKey]=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(e=>console.error(e)),500)}render()}
-function makeSubjects(){Object.keys(bank).concat(["Eigene Fragen"]).forEach(s=>{let b=document.createElement("button");b.textContent=s;b.onclick=()=>{selected=s;document.querySelectorAll("#subjects button").forEach(x=>x.classList.toggle("primary",x.textContent===s))};$("subjects").append(b)})}
-function start(){let source=selected==="Eigene Fragen"?data.custom:bank[selected];if(!source?.length){alert("Für dieses Fach gibt es noch keine Fragen.");return}questions=[...source].sort(()=>Math.random()-.5).slice(0,5);index=0;score=0;show("game");renderQuestion()}
-function renderQuestion(){locked=false;let q=questions[index];$("category").textContent=selected;$("counter").textContent=`Frage ${index+1} von ${questions.length}`;$("progress").style.width=(index/questions.length*100)+"%";$("question").textContent=q[0];$("feedback").textContent="";$("next").disabled=true;$("answers").innerHTML="";q[1].forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=a;b.onclick=()=>answer(i);$("answers").append(b)})}
-function answer(i){if(locked)return;locked=true;let q=questions[index];[...$("answers").children].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add("good");else if(j===i)b.classList.add("bad")});if(i===q[2]){score+=10;$("feedback").textContent="Richtig! +10 Punkte 🎉"}else $("feedback").textContent="Richtig wäre: "+q[1][q[2]];$("next").disabled=false}
-function finish(){data.points+=score;data.played++;data.best=Math.max(data.best,score);data.history.unshift({subject:selected,score,total:questions.length*10,date:new Date().toLocaleDateString("de-DE")});save();$("final").textContent=score+" / "+questions.length*10+" Punkte";$("details").textContent="Du hast "+Math.round(score/(questions.length*10)*100)+" % erreicht.";show("result")}
-$("next").onclick=()=>{if(++index<questions.length)renderQuestion();else finish()};
-$("start").onclick=start;$("back").onclick=()=>{show("home");render()};
-for(let i=1;i<=4;i++){$("customInputs").insertAdjacentHTML("beforeend",`<input id="opt${i}" placeholder="Antwort ${i}">`)}
-$("addQuestion").onclick=()=>{let q=$("customQ").value.trim(),a=[1,2,3,4].map(i=>$("opt"+i).value.trim()),c=+$("customCorrect").value-1;if(!q||a.some(x=>!x)||c<0||c>3){$("customMessage").textContent="Bitte alle Felder korrekt ausfüllen.";return}data.custom.push([q,a,c]);$("customQ").value="";a.forEach((_,i)=>$("opt"+(i+1)).value="");$("customCorrect").value="";$("customMessage").textContent="Gespeichert!";save()};
-$("loginBtn").onclick=()=>$("auth").classList.remove("hidden");$("closeAuth").onclick=()=>$("auth").classList.add("hidden");
-$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
-async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
-$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail zum Zurücksetzen versendet."}catch(e){$("authMessage").textContent=e.message}};
-$("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email||"Angemeldet"):"Gastmodus";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u){onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage[localKey]=JSON.stringify(data);render()}})}});
-makeSubjects();render();show("home");
+
+const app=initializeApp(config);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const APP="quizmaster";
+const $=id=>document.getElementById(id);
+
+/* STATUS */
+
+let user=null;
+let selected="Mathe";
+let questions=[];
+let index=0;
+let score=0;
+let correct=0;
+let wrong=0;
+let locked=false;
+let started=0;
+let lastResult=null;
+let roomCode=null;
+let roomData=null;
+let roomUnsubscribe=null;
+let appUnsubscribe=null;
+let profileUnsubscribe=null;
+let saveTimer=null;
+let cloudReady=false;
+let awardedRooms={};
+
+let data={
+ points:0,best:0,played:0,correct:0,wrong:0,
+ history:[],custom:[]
+};
+
+let profile={
+ xp:0,streak:0,lastStudyDate:null,
+ awards:{},achievements:{}
+};
+
+/* FRAGENBANK */
+
+const bank={
+ Mathe:{
+  Einfach:[
+   ["8 × 7",["54","56","64","48"],1],
+   ["144 ÷ 12",["11","13","12","14"],2],
+   ["25 % von 200",["25","40","50","75"],2],
+   ["9²",["18","72","81","99"],2],
+   ["Ein rechter Winkel hat ... Grad",["45","90","180","360"],1],
+   ["15 + 27",["40","42","43","45"],1],
+   ["7 × 9",["56","63","72","49"],1],
+   ["100 - 38",["62","68","72","58"],0],
+   ["Die Hälfte von 86?",["42","43","44","46"],1],
+   ["12 × 12",["124","132","144","156"],2]
+  ],
+  Mittel:[
+   ["Löse: 3x + 5 = 20",["3","5","7","10"],1],
+   ["15 % von 240?",["24","30","36","42"],2],
+   ["Fläche Rechteck 8 × 12?",["80","88","96","100"],2],
+   ["√196",["12","13","14","16"],2],
+   ["2³ × 5",["30","35","40","45"],2],
+   ["7/8 als Dezimalzahl?",["0,75","0,875","0,8","0,95"],1],
+   ["Winkelsumme Dreieck?",["90°","180°","270°","360°"],1],
+   ["Löse: 4x = 52",["11","12","13","14"],2]
+  ],
+  Schwer:[
+   ["5(2x - 3) = 35",["3","4","5","6"],2],
+   ["2⁵ + 3²",["39","40","41","42"],0],
+   ["Kreisfläche bei r=3, π≈3,14",["18,84","28,26","31,4","36"],1],
+   ["x² = 169",["11","12","13","14"],2],
+   ["0,125 als Bruch?",["1/4","1/5","1/8","1/10"],2],
+   ["35 % von 480?",["148","158","168","178"],2]
+  ]
+ },
+ Englisch:{
+  Einfach:[
+   ["Was heißt although?",["Obwohl","Deshalb","Während","Weil"],0],
+   ["Vergangenheit von go?",["Goed","Gone","Went","Going"],2],
+   ["knowledge bedeutet ...",["Wissen","Sprache","Freund","Weg"],0],
+   ["Gegenteil von hot?",["Warm","Cold","Cooler","Heat"],1],
+   ["Was heißt beautiful?",["Hässlich","Schön","Groß","Klein"],1],
+   ["Plural von child?",["Childs","Children","Childes","Childrens"],1]
+  ],
+  Mittel:[
+   ["Welche Form ist korrekt?",["He don't know","He doesn't know","He not know","He isn't know"],1],
+   ["to achieve bedeutet ...",["Erreichen","Verlieren","Vergessen","Verlassen"],0],
+   ["Past Perfect von go?",["Had went","Has gone","Had gone","Was gone"],2],
+   ["Was heißt despite?",["Trotz","Wegen","Obwohl","Seit"],0],
+   ["I have been waiting ist ...",["Simple Past","Present Perfect Progressive","Future","Past Perfect"],1]
+  ],
+  Schwer:[
+   ["Conditional Type 3?",["If I study, I pass","If I studied, I would pass","If I had studied, I would have passed","If I study, I will pass"],2],
+   ["ambiguous bedeutet ...",["Eindeutig","Mehrdeutig","Unwichtig","Unmöglich"],1],
+   ["Welche Form ist korrekt?",["Neither is correct","Neither are correct","Neither be correct","Neither were correct"],0],
+   ["Synonym für reluctant?",["Eager","Unwilling","Excited","Certain"],1]
+  ]
+ },
+ Biologie:{
+  Einfach:[
+   ["Kraftwerk der Zelle?",["Zellkern","Mitochondrium","Membran","Ribosom"],1],
+   ["Was nehmen Pflanzen auf?",["Sauerstoff","CO₂","Helium","Wasserstoff"],1],
+   ["Beine einer Spinne?",["6","8","10","12"],1],
+   ["Welches Organ pumpt Blut?",["Lunge","Herz","Leber","Niere"],1],
+   ["Chromosomen eines Menschen?",["23","44","46","48"],2]
+  ],
+  Mittel:[
+   ["Wo findet Fotosynthese statt?",["Mitochondrien","Chloroplasten","Zellkern","Ribosomen"],1],
+   ["Was transportieren rote Blutkörperchen?",["Sauerstoff","Hormone","Fette","Enzyme"],0],
+   ["Welche Base paart mit Adenin in DNA?",["Guanin","Cytosin","Thymin","Uracil"],2],
+   ["Kleinste biologische Einheit?",["Organ","Zelle","Gewebe","Molekül"],1]
+  ],
+  Schwer:[
+   ["Welches Enzym spaltet Stärke?",["Lipase","Amylase","Pepsin","Laktase"],1],
+   ["Wo entsteht ATP hauptsächlich?",["Zellkern","Mitochondrien","Golgi-Apparat","Lysosomen"],1],
+   ["Gesamtheit aller Gene?",["Genom","Proteom","Phänotyp","Chromatid"],0]
+  ]
+ },
+ Geschichte:{
+  Einfach:[
+   ["Beginn des Zweiten Weltkriegs?",["1914","1933","1939","1945"],2],
+   ["Wo entstanden die Olympischen Spiele?",["Rom","Griechenland","Ägypten","China"],1],
+   ["Fall der Berliner Mauer?",["1945","1961","1989","1991"],2],
+   ["Erster Bundeskanzler der BRD?",["Willy Brandt","Konrad Adenauer","Helmut Kohl","Ludwig Erhard"],1]
+  ],
+  Mittel:[
+   ["Beginn der Französischen Revolution?",["1776","1789","1815","1848"],1],
+   ["Ende des Weströmischen Reiches?",["395","476","800","1066"],1],
+   ["Gründung des Deutschen Kaiserreichs?",["1815","1848","1871","1918"],2],
+   ["Wer war Martin Luther?",["Kaiser","Reformator","Entdecker","Komponist"],1]
+  ],
+  Schwer:[
+   ["Westfälischer Frieden?",["1492","1618","1648","1789"],2],
+   ["Beginn des Dreißigjährigen Krieges?",["1517","1618","1648","1701"],1],
+   ["Was war die Magna Carta?",["Friedensvertrag","Englische Urkunde","Gesetzbuch Roms","Kirchendokument"],1]
+  ]
+ },
+ Geografie:{
+  Einfach:[
+   ["Hauptstadt Kanadas?",["Toronto","Vancouver","Ottawa","Montreal"],2],
+   ["Größter Ozean?",["Atlantik","Indischer Ozean","Pazifik","Arktischer Ozean"],2],
+   ["Hauptstadt Japans?",["Kyoto","Tokio","Osaka","Hiroshima"],1],
+   ["Größter Kontinent?",["Afrika","Europa","Asien","Australien"],2],
+   ["Bundesländer in Deutschland?",["14","15","16","17"],2]
+  ],
+  Mittel:[
+   ["Welcher Fluss fließt durch Wien?",["Rhein","Donau","Elbe","Seine"],1],
+   ["Höchster Berg Afrikas?",["Mount Kenya","Kilimandscharo","Atlas","Ras Dashen"],1],
+   ["Hauptstadt Australiens?",["Sydney","Melbourne","Canberra","Perth"],2],
+   ["Land in Form eines Stiefels?",["Spanien","Italien","Griechenland","Portugal"],1]
+  ],
+  Schwer:[
+   ["Hauptstadt von Bhutan?",["Thimphu","Dhaka","Kathmandu","Vientiane"],0],
+   ["Tiefster See der Welt?",["Victoriasee","Baikalsee","Tanganjikasee","Oberer See"],1],
+   ["Welches Land hat die meisten Zeitzonen?",["Russland","USA","Frankreich","China"],2]
+  ]
+ }
+};
+
+const subjects={
+ Mathe:"🧮",Englisch:"🇬🇧",Biologie:"🧬",
+ Geschichte:"🏛️",Geografie:"🌍",Eigene:"✏️"
+};
+
+const achievements=[
+ {id:"first",name:"Erster Versuch",icon:"🌱",desc:"Spiele ein Quiz.",test:()=>data.played>=1},
+ {id:"five",name:"Quiz-Fan",icon:"🎮",desc:"Spiele 5 Quizze.",test:()=>data.played>=5},
+ {id:"ten",name:"Quiz-Profi",icon:"🏅",desc:"Spiele 10 Quizze.",test:()=>data.played>=10},
+ {id:"perfect",name:"Perfekt!",icon:"💯",desc:"Erreiche 100 %.",test:()=>data.history.some(h=>h.perfect)},
+ {id:"hundred",name:"Wissenssammler",icon:"⭐",desc:"Erreiche 100 XP.",test:()=>profile.xp>=100},
+ {id:"thousand",name:"Wissensmeister",icon:"👑",desc:"Erreiche 1000 XP.",test:()=>profile.xp>=1000}
+];
+
+/* HILFSFUNKTIONEN */
+
+function today(){
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function dateDiff(a,b){
+ return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+}
+
+function levelFor(xp){return Math.floor(xp/100)+1}
+
+function levelName(n){
+ if(n>=50)return"Legende";
+ if(n>=25)return"Meister";
+ if(n>=15)return"Experte";
+ if(n>=10)return"Profi";
+ if(n>=5)return"Fortgeschritten";
+ return"Anfänger";
+}
+
+function normalizeProfile(p){
+ return{
+  xp:Number(p?.xp)||0,
+  streak:Number(p?.streak)||0,
+  lastStudyDate:p?.lastStudyDate||null,
+  awards:p?.awards||{},
+  achievements:p?.achievements||{}
+ };
+}
+
+function normalizeData(d){
+ return{
+  points:Number(d?.points)||0,
+  best:Number(d?.best)||0,
+  played:Number(d?.played)||0,
+  correct:Number(d?.correct)||0,
+  wrong:Number(d?.wrong)||0,
+  history:Array.isArray(d?.history)?d.history:[],
+  custom:Array.isArray(d?.custom)?d.custom:[]
+ };
+}
+
+function show(id){
+ ["home","game","result","room","roomGame","roomResult"]
+ .forEach(x=>$(x).classList.toggle("hidden",x!==id));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function shuffle(a){
+ const arr=[...a];
+ for(let i=arr.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [arr[i],arr[j]]=[arr[j],arr[i]];
+ }
+ return arr;
+}
+
+/* DASHBOARD */
+
+function renderProfile(){
+ const xp=profile.xp;
+ const level=levelFor(xp);
+ const progress=xp%100;
+
+ $("xp").textContent=xp;
+ $("level").textContent=level;
+ $("levelName").textContent=levelName(level);
+ $("xpBar").style.width=progress+"%";
+ $("xpNext").textContent=(100-progress)+" XP bis Level "+(level+1);
+ $("streak").textContent=profile.streak;
+ $("achievementCount").textContent=Object.keys(profile.achievements).length;
+ $("syncStatus").textContent=user
+  ?"☁️ LearnlamaHub-Konto verbunden."
+  :"🔒 Anmeldung für Cloud-XP erforderlich.";
+
+ renderAchievements();
+}
+
+function renderAchievements(){
+ $("achievements").innerHTML="";
+ achievements.forEach(a=>{
+  const unlocked=!!profile.achievements["quizmaster_"+a.id];
+  const el=document.createElement("div");
+  el.className="achievement"+(unlocked?"":" locked");
+  const h=document.createElement("h3");
+  h.textContent=a.icon+" "+a.name;
+  const p=document.createElement("p");
+  p.className="muted";
+  p.textContent=a.desc;
+  const b=document.createElement("span");
+  b.className="tag";
+  b.textContent=unlocked?"Freigeschaltet":"Gesperrt";
+  el.append(h,p,b);
+  $("achievements").append(el);
+ });
+}
+
+function renderHistory(){
+ $("history").innerHTML="";
+ if(!data.history.length){
+  $("history").textContent="Noch keine Quizze gespielt.";
+  return;
+ }
+ data.history.slice(0,10).forEach(h=>{
+  const el=document.createElement("div");
+  el.className="history-item";
+  const left=document.createElement("span");
+  left.textContent=h.subject+" · "+h.date;
+  const right=document.createElement("strong");
+  right.textContent=h.score+"/"+h.total;
+  el.append(left,right);
+  $("history").append(el);
+ });
+}
+
+function renderCustom(){
+ $("customList").innerHTML="";
+ const groups=[...new Set(data.custom.map(q=>q.quizTitle))];
+ groups.forEach(title=>{
+  const count=data.custom.filter(q=>q.quizTitle===title).length;
+  const el=document.createElement("div");
+  el.className="quiz-option";
+  const h=document.createElement("strong");
+  h.textContent=title;
+  const p=document.createElement("p");
+  p.className="muted";
+  p.textContent=count+" Fragen";
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="Löschen";
+  del.onclick=()=>{
+   if(confirm("Quiz löschen?")){
+    data.custom=data.custom.filter(q=>q.quizTitle!==title);
+    saveAppData();
+   }
+  };
+  el.append(h,p,del);
+  $("customList").append(el);
+ });
+}
+
+function render(){
+ $("points").textContent=data.points;
+ $("best").textContent=data.best;
+ $("played").textContent=data.played;
+ const total=data.correct+data.wrong;
+ $("accuracy").textContent=total?Math.round(data.correct/total*100)+"%":"0%";
+ $("statCorrect").textContent=data.correct;
+ $("statWrong").textContent=data.wrong;
+ $("statAverage").textContent=data.played?Math.round(data.points/data.played):0;
+ renderHistory();
+ renderCustom();
+ renderProfile();
+}
+
+function makeSubjects(){
+ $("subjects").innerHTML="";
+ Object.entries(subjects).forEach(([name,icon])=>{
+  const b=document.createElement("button");
+  b.className="subject"+(selected===name?" active":"");
+  const emoji=document.createElement("span");
+  emoji.textContent=icon;
+  const title=document.createElement("strong");
+  title.textContent=name==="Eigene"?"Eigene Quizze":name;
+  b.append(emoji,title);
+  b.onclick=()=>{selected=name;makeSubjects()};
+  $("subjects").append(b);
+ });
+}
+
+/* EINZELSPIELER */
+
+function startQuiz(){
+ const difficulty=$("difficulty").value;
+ let source=selected==="Eigene"
+  ?data.custom.filter(q=>q.quizTitle===$("customTitle").value.trim()).map(q=>[q.question,q.answers,q.correct])
+  :(bank[selected]?.[difficulty]||[]);
+
+ if(!source.length){
+  alert("Für diese Auswahl gibt es keine Fragen.");
+  return;
+ }
+
+ questions=shuffle(source).slice(0,Number($("questionCount").value));
+ index=0;score=0;correct=0;wrong=0;locked=false;
+ started=Date.now();
+ $("modeTag").textContent=difficulty;
+ show("game");
+ renderQuestion();
+}
+
+function renderQuestion(){
+ locked=false;
+ const q=questions[index];
+ $("category").textContent=selected;
+ $("counter").textContent=`Frage ${index+1} von ${questions.length}`;
+ $("progress").style.width=(index/questions.length*100)+"%";
+ $("question").textContent=q[0];
+ $("feedback").textContent="";
+ $("next").disabled=true;
+ $("answers").innerHTML="";
+
+ shuffle(q[1].map((answer,originalIndex)=>({answer,originalIndex})))
+ .forEach(item=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=item.answer;
+  b.dataset.index=item.originalIndex;
+  b.onclick=()=>answerQuestion(item.originalIndex);
+  $("answers").append(b);
+ });
+}
+
+function answerQuestion(choice){
+ if(locked)return;
+ locked=true;
+ const q=questions[index];
+ [...$("answers").children].forEach(b=>{
+  b.disabled=true;
+  const original=Number(b.dataset.index);
+  if(original===q[2])b.classList.add("correct");
+  else if(original===choice)b.classList.add("wrong");
+ });
+ if(choice===q[2]){
+  correct++;score+=10;
+  $("feedback").textContent="Richtig! 🎉 +10 Quizpunkte";
+ }else{
+  wrong++;
+  $("feedback").textContent="Richtig wäre: "+q[1][q[2]];
+ }
+ $("next").disabled=false;
+}
+
+$("next").onclick=()=>{
+ if(++index<questions.length)renderQuestion();
+ else finishQuiz();
+};
+
+async function finishQuiz(){
+ const time=Math.round((Date.now()-started)/1000);
+ const total=questions.length*10;
+ const perfect=score===total;
+ const result={
+  subject:selected,score,total,correct,wrong,
+  perfect,date:new Date().toLocaleDateString("de-DE"),time
+ };
+ lastResult=result;
+
+ data.points+=score;
+ data.played++;
+ data.correct+=correct;
+ data.wrong+=wrong;
+ data.best=Math.max(data.best,score);
+ data.history.unshift(result);
+ data.history=data.history.slice(0,100);
+ saveAppData();
+
+ $("final").textContent=score+" / "+total+" Quizpunkte";
+ $("details").textContent=Math.round(score/total*100)+" % richtig · "+selected;
+ $("resultCorrect").textContent=correct;
+ $("resultWrong").textContent=wrong;
+ $("resultTime").textContent=time+"s";
+ $("resultEmoji").textContent=perfect?"🏆":score/total>=.7?"🎉":"📚";
+ $("resultXP").textContent="XP werden berechnet ...";
+ $("resultSync").textContent="";
+ show("result");
+
+ await awardXP("solo_"+crypto.randomUUID(),correct*5);
+}
+
+async function awardXP(uniqueId,reward){
+ if(!user||reward<=0){
+  $("resultXP").textContent="+"+reward+" XP";
+  $("resultSync").textContent=user?"Keine XP für dieses Ergebnis.":"Anmelden, um gemeinsame XP zu sammeln.";
+  return;
+ }
+
+ const profileRef=ref(db,`users/${user.uid}/gamification`);
+ const awardKey="quizmaster_"+uniqueId;
+
+ try{
+  const result=await runTransaction(profileRef,p=>{
+   p=normalizeProfile(p);
+   if(p.awards[awardKey])return p;
+
+   p.xp+=reward;
+   p.awards[awardKey]=reward;
+
+   const date=today();
+   if(p.lastStudyDate!==date){
+    if(p.lastStudyDate&&dateDiff(p.lastStudyDate,date)===1)p.streak++;
+    else p.streak=1;
+    p.lastStudyDate=date;
+   }
+
+   p.achievements=p.achievements||{};
+   achievements.forEach(a=>{
+    if(a.test())p.achievements["quizmaster_"+a.id]=true;
+   });
+   return p;
+  });
+
+  profile=normalizeProfile(result.snapshot.val());
+  renderProfile();
+  $("resultXP").textContent="+"+reward+" globale XP";
+  $("resultSync").textContent="☁️ Erfolgreich synchronisiert!";
+ }catch(e){
+  $("resultSync").textContent="Synchronisierung fehlgeschlagen: "+e.message;
+ }
+}
+
+$("start").onclick=startQuiz;
+$("quit").onclick=()=>{
+ if(confirm("Quiz wirklich verlassen?")){
+  show("home");
+ }
+};
+$("back").onclick=()=>show("home");
+$("playAgain").onclick=()=>{if(lastResult)startQuiz()};
+
+/* EIGENE FRAGEN */
+
+for(let i=1;i<=4;i++){
+ const input=document.createElement("input");
+ input.id="opt"+i;
+ input.placeholder="Antwort "+i;
+ $("customInputs").append(input);
+}
+
+$("addQuestion").onclick=()=>{
+ const title=$("customTitle").value.trim();
+ const question=$("customQ").value.trim();
+ const answers=[1,2,3,4].map(i=>$("opt"+i).value.trim());
+ const correctIndex=Number($("customCorrect").value);
+
+ if(!title||!question||answers.some(a=>!a)){
+  $("customMessage").textContent="Bitte alle Felder ausfüllen.";
+  return;
+ }
+
+ data.custom.push({
+  id:crypto.randomUUID(),quizTitle:title,
+  question,answers,correct:correctIndex
+ });
+
+ $("customQ").value="";
+ answers.forEach((_,i)=>$("opt"+(i+1)).value="");
+ $("customMessage").textContent="Frage gespeichert!";
+ saveAppData();
+};
+
+$("startCustom").onclick=()=>{
+ if(!$("customTitle").value.trim()){
+  alert("Gib zuerst den Namen deines Quiz ein.");
+  return;
+ }
+ selected="Eigene";
+ startQuiz();
+};
+
+/* CLOUD-DATEN */
+
+function saveAppData(){
+ localStorage.quizmasterV5=JSON.stringify(data);
+ if(user&&cloudReady){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+   set(ref(db,`users/${user.uid}/apps/${APP}`),data)
+   .catch(e=>console.error("Speichern:",e));
+  },500);
+ }
+ render();
+}
+
+/* MULTIPLAYER: RAUM ERSTELLEN */
+
+function randomCode(){
+ return String(Math.floor(100000+Math.random()*900000));
+}
+
+async function createRoom(){
+ if(!user){
+  $("multiMessage").textContent="Bitte zuerst anmelden.";
+  $("auth").classList.remove("hidden");
+  return;
+ }
+
+ $("createRoom").disabled=true;
+ $("multiMessage").textContent="Raum wird erstellt ...";
+
+ try{
+  let code,existing;
+  for(let i=0;i<10;i++){
+   code=randomCode();
+   existing=await get(ref(db,`quizRooms/${code}`));
+   if(!existing.exists())break;
+   code=null;
+  }
+  if(!code)throw Error("Kein freier Raumcode gefunden.");
+
+  const room={
+   code,
+   hostUid:user.uid,
+   hostName:user.displayName||user.email||"Spieler",
+   status:"waiting",
+   createdAt:Date.now(),
+   currentIndex:0,
+   subject:"Mathe",
+   difficulty:"Einfach",
+   questions:[],
+   players:{
+    [user.uid]:{
+     uid:user.uid,
+     name:user.displayName||user.email||"Spieler",
+     score:0,
+     joinedAt:Date.now()
+    }
+   },
+   answers:{}
+  };
+
+  await set(ref(db,`quizRooms/${code}`),room);
+  enterRoom(code);
+ }catch(e){
+  $("multiMessage").textContent="Fehler: "+e.message;
+ }finally{
+  $("createRoom").disabled=false;
+ }
+}
+
+/* MULTIPLAYER: BEITRETEN */
+
+async function joinRoom(){
+ if(!user){
+  $("multiMessage").textContent="Bitte zuerst anmelden.";
+  $("auth").classList.remove("hidden");
+  return;
+ }
+
+ const code=$("joinCode").value.trim();
+ if(!/^\d{6}$/.test(code)){
+  $("multiMessage").textContent="Bitte einen sechsstelligen Code eingeben.";
+  return;
+ }
+
+ try{
+  const roomRef=ref(db,`quizRooms/${code}`);
+  const snap=await get(roomRef);
+
+  if(!snap.exists())throw Error("Raum nicht gefunden.");
+
+  const r=snap.val();
+  if(r.status!=="waiting")throw Error("Dieses Quiz hat bereits begonnen.");
+
+  const players=Object.values(r.players||{});
+  if(players.some(p=>p.uid===user.uid)){
+   enterRoom(code);return;
+  }
+  if(players.length>=8)throw Error("Der Raum ist voll.");
+
+  await set(ref(db,`quizRooms/${code}/players/${user.uid}`),{
+   uid:user.uid,
+   name:user.displayName||user.email||"Spieler",
+   score:0,
+   joinedAt:Date.now()
+  });
+
+  enterRoom(code);
+ }catch(e){
+  $("multiMessage").textContent=e.message;
+ }
+}
+
+function enterRoom(code){
+ roomCode=code;
+ if(roomUnsubscribe){roomUnsubscribe();roomUnsubscribe=null}
+ roomUnsubscribe=onValue(ref(db,`quizRooms/${code}`),snap=>{
+  if(!snap.exists()){
+   roomData=null;
+   roomCode=null;
+   show("home");
+   $("multiMessage").textContent="Der Raum wurde geschlossen.";
+   return;
+  }
+  roomData=snap.val();
+  renderRoom();
+ });
+}
+
+/* MULTIPLAYER: RAUM ANZEIGEN */
+
+function renderRoom(){
+ if(!roomData)return;
+ const host=roomData.hostUid===user?.uid;
+ const players=Object.values(roomData.players||{});
+
+ $("roomCode").textContent=roomCode;
+ $("playerCount").textContent=players.length;
+ $("hostControls").classList.toggle("hidden",!host||roomData.status!=="waiting");
+ $("waitingText").classList.toggle("hidden",host||roomData.status!=="waiting");
+
+ $("roomStatus").textContent=
+  roomData.status==="waiting"?"Wartet auf den Host ...":
+  roomData.status==="playing"?"Quiz läuft!":"Quiz beendet.";
+
+ $("players").innerHTML="";
+ players.forEach(p=>{
+  const el=document.createElement("div");
+  el.className="player"+(p.uid===user.uid?" me":"");
+  const name=document.createElement("strong");
+  name.textContent=p.name+(p.uid===roomData.hostUid?" 👑":"")+(p.uid===user.uid?" (Du)":"");
+  const score=document.createElement("span");
+  score.className="player-score";
+  score.textContent=(p.score||0)+" Punkte";
+  el.append(name,score);
+  $("players").append(el);
+ });
+
+ if(roomData.status==="playing"){
+  show("roomGame");
+  renderRoomGame();
+ }else if(roomData.status==="finished"){
+  show("roomResult");
+  renderRoomResult();
+ }else{
+  show("room");
+ }
+}
+
+$("createRoom").onclick=createRoom;
+$("joinRoom").onclick=joinRoom;
+
+/* MULTIPLAYER: QUIZ STARTEN */
+
+async function startRoom(){
+ if(!roomData||roomData.hostUid!==user.uid)return;
+
+ const subject=$("roomSubject").value;
+ const difficulty=$("roomDifficulty").value;
+ const count=Number($("roomQuestionCount").value);
+ const source=bank[subject]?.[difficulty]||[];
+
+ if(!source.length)return alert("Keine Fragen verfügbar.");
+
+ const questionsForRoom=shuffle(source).slice(0,count).map(q=>({
+  question:q[0],
+  answers:q[1],
+  correct:q[2]
+ }));
+
+ try{
+  await update(ref(db,`quizRooms/${roomCode}`),{
+   status:"playing",
+   subject,
+   difficulty,
+   questions:questionsForRoom,
+   currentIndex:0,
+   startedAt:Date.now()
+  });
+ }catch(e){
+  alert("Start fehlgeschlagen: "+e.message);
+ }
+}
+
+$("startRoom").onclick=startRoom;
+
+/* MULTIPLAYER: FRAGE ANZEIGEN */
+
+function renderRoomGame(){
+ if(!roomData||roomData.status!=="playing")return;
+
+ const q=roomData.questions?.[roomData.currentIndex];
+ if(!q)return;
+
+ const idx=roomData.currentIndex;
+ const players=Object.values(roomData.players||{});
+ const answers=roomData.answers||{};
+ const answered=players.filter(p=>answers[p.uid]?.[idx]!=null);
+ const myAnswer=answers[user.uid]?.[idx];
+
+ $("roomRound").textContent=`Frage ${idx+1} / ${roomData.questions.length}`;
+ $("roomProgress").style.width=((idx+1)/roomData.questions.length*100)+"%";
+ $("roomQuestion").textContent=q.question;
+ $("roomAnswers").innerHTML="";
+ $("roomFeedback").textContent=myAnswer
+  ?"Deine Antwort wurde gespeichert. Warte auf die anderen ..."
+  :"Wähle deine Antwort.";
+
+ q.answers.forEach((a,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=a;
+  b.disabled=myAnswer!=null;
+  b.onclick=()=>submitRoomAnswer(i);
+  if(myAnswer!=null){
+   if(i===q.correct)b.classList.add("correct");
+   else if(i===myAnswer.choice)b.classList.add("wrong");
+  }
+  $("roomAnswers").append(b);
+ });
+
+ $("livePlayers").innerHTML="";
+ players.sort((a,b)=>(b.score||0)-(a.score||0)).forEach(p=>{
+  const el=document.createElement("div");
+  el.className="player"+(p.uid===user.uid?" me":"");
+  const name=document.createElement("strong");
+  name.textContent=p.name+(p.uid===roomData.hostUid?" 👑":"");
+  const state=document.createElement("span");
+  state.className="muted";
+  state.textContent=answers[p.uid]?.[idx]!=null?"✅ Fertig":"⏳ Antwortet ...";
+  const score=document.createElement("span");
+  score.className="player-score";
+  score.textContent=(p.score||0)+" P.";
+  el.append(name,state,score);
+  $("livePlayers").append(el);
+ });
+
+ const allAnswered=players.length>0&&answered.length===players.length;
+ const host=roomData.hostUid===user.uid;
+
+ $("hostNext").classList.toggle("hidden",!host);
+ $("hostNext").disabled=!allAnswered;
+ $("hostNext").textContent=idx+1>=roomData.questions.length
+  ?"🏆 Ergebnisse anzeigen"
+  :"Nächste Frage →";
+
+ $("hostHint").textContent=host
+  ?`${answered.length}/${players.length} Spieler haben geantwortet.`
+  :"Der Host wechselt zur nächsten Frage, sobald alle geantwortet haben.";
+}
+
+/* MULTIPLAYER: ANTWORT */
+
+async function submitRoomAnswer(choice){
+ if(!roomData||roomData.status!=="playing")return;
+
+ const idx=roomData.currentIndex;
+ const q=roomData.questions[idx];
+ const answerRef=ref(db,`quizRooms/${roomCode}/answers/${user.uid}/${idx}`);
+
+ try{
+  const result=await runTransaction(answerRef,current=>{
+   if(current!==null)return;
+   return{
+    choice,
+    correct:choice===q.correct,
+    answeredAt:Date.now()
+   };
+  });
+
+  if(!result.committed)return;
+
+  if(choice===q.correct){
+   await runTransaction(ref(db,`quizRooms/${roomCode}/players/${user.uid}/score`),score=>(Number(score)||0)+10);
+   $("roomFeedback").textContent="Richtig! 🎉 +10 Punkte";
+  }else{
+   $("roomFeedback").textContent="Antwort gespeichert. Die Auflösung folgt.";
+  }
+
+ }catch(e){
+  $("roomFeedback").textContent="Fehler: "+e.message;
+ }
+}
+
+/* MULTIPLAYER: NÄCHSTE FRAGE */
+
+async function nextRoomQuestion(){
+ if(!roomData||roomData.hostUid!==user.uid)return;
+
+ const players=Object.values(roomData.players||{});
+ const idx=roomData.currentIndex;
+ const answers=roomData.answers||{};
+ if(!players.every(p=>answers[p.uid]?.[idx]!=null))return;
+
+ if(idx+1>=roomData.questions.length){
+  await update(ref(db,`quizRooms/${roomCode}`),{
+   status:"finished",
+   finishedAt:Date.now()
+  });
+ }else{
+  await update(ref(db,`quizRooms/${roomCode}`),{
+   currentIndex:idx+1
+  });
+ }
+}
+
+$("hostNext").onclick=nextRoomQuestion;
+
+/* MULTIPLAYER: ERGEBNISSE */
+
+function renderRoomResult(){
+ if(!roomData)return;
+
+ const players=Object.values(roomData.players||{})
+ .sort((a,b)=>(b.score||0)-(a.score||0));
+
+ const winner=players[0];
+ $("winner").textContent=winner
+  ?"🥇 "+winner.name+" gewinnt!"
+  :"Quiz beendet!";
+
+ $("finalPlayers").innerHTML="";
+ players.forEach((p,i)=>{
+  const el=document.createElement("div");
+  el.className="player";
+  const name=document.createElement("strong");
+  name.textContent=(i+1)+". "+p.name;
+  const score=document.createElement("span");
+  score.className="player-score";
+  score.textContent=(p.score||0)+" Punkte";
+  el.append(name,score);
+  $("finalPlayers").append(el);
+ });
+
+ $("roomXPInfo").textContent="Deine persönlichen globalen XP werden nach dem Ergebnis gutgeschrieben.";
+ awardRoomXP();
+}
+
+async function awardRoomXP(){
+ if(!user||!roomData||!roomCode)return;
+ if(awardedRooms[roomCode])return;
+ awardedRooms[roomCode]=true;
+
+ const myScore=Number(roomData.players?.[user.uid]?.score)||0;
+ const reward=Math.floor(myScore/10)*5;
+ if(reward<=0)return;
+
+ try{
+  const profileRef=ref(db,`users/${user.uid}/gamification`);
+  await runTransaction(profileRef,p=>{
+   p=normalizeProfile(p);
+   const key="quizmaster_room_"+roomCode;
+   if(p.awards[key])return p;
+
+   p.xp+=reward;
+   p.awards[key]=reward;
+
+   const date=today();
+   if(p.lastStudyDate!==date){
+    if(p.lastStudyDate&&dateDiff(p.lastStudyDate,date)===1)p.streak++;
+    else p.streak=1;
+    p.lastStudyDate=date;
+   }
+
+   p.achievements=p.achievements||{};
+   achievements.forEach(a=>{
+    if(a.test())p.achievements["quizmaster_"+a.id]=true;
+   });
+   return p;
+  });
+  $("roomXPInfo").textContent="🎉 Du hast "+reward+" globale XP erhalten!";
+ }catch(e){
+  awardedRooms[roomCode]=false;
+  $("roomXPInfo").textContent="XP-Synchronisierung fehlgeschlagen.";
+ }
+}
+
+/* MULTIPLAYER: VERLASSEN */
+
+async function leaveRoom(){
+ if(!roomCode||!user)return;
+
+ const code=roomCode;
+ const isHost=roomData?.hostUid===user.uid;
+
+ if(!confirm("Raum wirklich verlassen?"))return;
+
+ if(roomUnsubscribe){roomUnsubscribe();roomUnsubscribe=null}
+
+ try{
+  if(isHost){
+   await remove(ref(db,`quizRooms/${code}`));
+  }else{
+   await remove(ref(db,`quizRooms/${code}/players/${user.uid}`));
+   await remove(ref(db,`quizRooms/${code}/answers/${user.uid}`));
+  }
+ }catch(e){
+  console.error(e);
+ }
+
+ roomCode=null;
+ roomData=null;
+ show("home");
+}
+
+$("leaveRoom").onclick=leaveRoom;
+
+$("roomHome").onclick=()=>{
+ roomCode=null;
+ roomData=null;
+ if(roomUnsubscribe){roomUnsubscribe();roomUnsubscribe=null}
+ show("home");
+};
+
+$("copyCode").onclick=async()=>{
+ if(!roomCode)return;
+ try{
+  await navigator.clipboard.writeText(roomCode);
+  $("copyCode").textContent="✓ Kopiert!";
+ }catch{
+  $("copyCode").textContent="Code: "+roomCode;
+ }
+};
+
+/* IMPORT / EXPORT */
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="quizmaster-backup.json";
+ a.click();
+ URL.revokeObjectURL(a.href);
+ $("message").textContent="Export erfolgreich!";
+}
+
+async function importData(){
+ const file=$("importFile").files[0];
+ if(!file)return;
+
+ try{
+  const imported=JSON.parse(await file.text());
+  if(!Array.isArray(imported.custom))throw Error("Ungültiges Format.");
+  if(!confirm(imported.custom.length+" Fragen importieren?"))return;
+
+  imported.custom.forEach(q=>{
+   if(q.question&&Array.isArray(q.answers)&&q.answers.length===4&&
+      Number.isInteger(Number(q.correct))&&Number(q.correct)>=0&&Number(q.correct)<=3){
+    data.custom.push({
+     id:crypto.randomUUID(),
+     quizTitle:String(q.quizTitle||"Importiertes Quiz"),
+     question:String(q.question),
+     answers:q.answers.map(String),
+     correct:Number(q.correct)
+    });
+   }
+  });
+
+  saveAppData();
+  $("message").textContent="Import erfolgreich!";
+ }catch(e){
+  $("message").textContent="Import fehlgeschlagen: "+e.message;
+ }
+}
+
+$("export").onclick=exportData;
+$("importButton").onclick=()=>$("importFile").click();
+$("importFile").onchange=importData;
+
+$("clearHistory").onclick=()=>{
+ if(!confirm("Quizverlauf löschen?"))return;
+ data.history=[];
+ saveAppData();
+};
+
+/* DARK MODE */
+
+function setTheme(dark){
+ document.body.classList.toggle("dark",dark);
+ $("themeBtn").textContent=dark?"☀️":"🌙";
+ localStorage.quizmasterTheme=dark?"dark":"light";
+}
+$("themeBtn").onclick=()=>setTheme(!document.body.classList.contains("dark"));
+
+/* AUTHENTIFIZIERUNG */
+
+$("loginBtn").onclick=()=>$("auth").classList.remove("hidden");
+$("closeAuth").onclick=()=>$("auth").classList.add("hidden");
+
+$("emailLogin").onclick=async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
+ }catch(e){$("authMessage").textContent=e.message}
+};
+
+$("register").onclick=async()=>{
+ try{
+  await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
+ }catch(e){$("authMessage").textContent=e.message}
+};
+
+async function provider(p){
+ try{await signInWithPopup(auth,p)}
+ catch(e){$("authMessage").textContent=e.message}
+}
+
+$("google").onclick=()=>provider(new GoogleAuthProvider());
+$("github").onclick=()=>provider(new GithubAuthProvider());
+$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+
+$("reset").onclick=async()=>{
+ try{
+  await sendPasswordResetEmail(auth,$("email").value);
+  $("authMessage").textContent="E-Mail zum Zurücksetzen versendet.";
+ }catch(e){$("authMessage").textContent=e.message}
+};
+
+$("logoutBtn").onclick=async()=>{
+ if(roomCode){
+  if(!confirm("Du bist noch in einem Multiplayer-Raum. Trotzdem abmelden?"))return;
+  const code=roomCode;
+  const host=roomData?.hostUid===user.uid;
+  if(roomUnsubscribe){roomUnsubscribe();roomUnsubscribe=null}
+  try{
+   if(host)await remove(ref(db,`quizRooms/${code}`));
+   else await remove(ref(db,`quizRooms/${code}/players/${user.uid}`));
+  }catch(e){console.error(e)}
+  roomCode=null;
+  roomData=null;
+ }
+ await signOut(auth);
+};
+
+/* FIREBASE CLOUD UND PROFIL */
+
+onAuthStateChanged(auth,u=>{
+ user=u;
+ cloudReady=false;
+
+ if(appUnsubscribe){appUnsubscribe();appUnsubscribe=null}
+ if(profileUnsubscribe){profileUnsubscribe();profileUnsubscribe=null}
+ if(roomUnsubscribe){roomUnsubscribe();roomUnsubscribe=null}
+
+ roomCode=null;
+ roomData=null;
+
+ $("userLabel").textContent=u?(u.displayName||u.email):"Gastmodus";
+ $("loginBtn").classList.toggle("hidden",!!u);
+ $("logoutBtn").classList.toggle("hidden",!u);
+
+ if(!u){
+  profile=normalizeProfile({});
+  renderProfile();
+  return;
+ }
+
+ const appRef=ref(db,`users/${u.uid}/apps/${APP}`);
+ let first=true;
+
+ appUnsubscribe=onValue(appRef,s=>{
+  if(s.exists()){
+   data=normalizeData(s.val());
+   localStorage.quizmasterV5=JSON.stringify(data);
+  }else if(first){
+   data=normalizeData(data);
+   set(appRef,data).catch(console.error);
+  }
+  first=false;
+  cloudReady=true;
+  render();
+ },e=>console.error("App-Daten:",e));
+
+ const profileRef=ref(db,`users/${u.uid}/gamification`);
+
+ profileUnsubscribe=onValue(profileRef,s=>{
+  profile=normalizeProfile(s.val());
+  renderProfile();
+ },e=>console.error("Profil:",e));
+});
+
+/* START */
+
+for(let i=1;i<=4;i++){
+ const cachedInput=document.getElementById("opt"+i);
+ if(cachedInput)cachedInput.value="";
+}
+
+try{
+ const cache=localStorage.quizmasterV5;
+ if(cache)data=normalizeData(JSON.parse(cache));
+}catch(e){console.warn(e)}
+
+setTheme(localStorage.quizmasterTheme==="dark");
+makeSubjects();
+render();
+show("home");
+
 </script>
 </body>
 </html>
