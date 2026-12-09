@@ -2,57 +2,401 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TypeRace</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff7a00">
+<title>TypeRace – LearnlamaHub</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:850px;margin:35px auto;padding:15px}.card{background:white;padding:23px;border:1px solid #eee;border-radius:17px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,select,textarea{font:inherit;padding:13px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}textarea{width:100%;height:130px;resize:vertical}.sample{font-size:20px;line-height:2}.good{color:#159447}.bad{color:#d33;text-decoration:underline}.muted{color:#888}.hidden{display:none!important}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+:root{
+ --accent:#ff7a00;--bg:#f6f7f9;--surface:#fff;--surface2:#f0f1f3;
+ --text:#191b20;--muted:#777d87;--border:#e5e7eb;--good:#159b65;
+ --bad:#dc4545;--shadow:0 8px 28px #1720330b
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.dark{--bg:#111318;--surface:#1b1e25;--surface2:#252933;--text:#f5f6f8;--muted:#a0a5af;--border:#303540;--shadow:0 8px 28px #0003}
+button,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1050px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:850;letter-spacing:-.7px}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--accent);display:grid;place-items:center;color:white;font-size:23px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill,.secondary,.icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 13px;font-size:13px;font-weight:700}
+.pill{border-radius:30px}
+.primary{border:0;background:var(--accent);color:white;border-radius:12px;padding:12px 17px;font-weight:750}
+.primary:hover{filter:brightness(.94)}
+.hero{padding:30px;border-radius:24px;background:linear-gradient(120deg,#fff0e2,#fff);border:1px solid #ffdfc3;position:relative;overflow:hidden}
+.dark .hero{background:linear-gradient(120deg,#38291f,#252933);border-color:#5c3c28}
+.hero h1{font-size:clamp(28px,5vw,43px);letter-spacing:-1.6px;margin:0 0 9px}
+.hero p{color:var(--muted);max-width:600px;line-height:1.55;margin:0}
+.hero-icon{position:absolute;right:35px;top:15px;font-size:95px;opacity:.16}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 24px}
+.stat,.panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+.stat{padding:16px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:650}
+.stat-value{font-size:25px;font-weight:850;margin-top:7px}
+.section-title{font-size:19px;font-weight:800;margin:25px 0 13px}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.mode{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;text-align:left;color:var(--text);transition:.15s}
+.mode:hover{border-color:var(--accent);transform:translateY(-2px)}
+.mode-icon{font-size:30px;margin-bottom:12px}
+.mode h3{margin:0 0 7px;font-size:17px}
+.mode p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.mode small{display:block;color:var(--accent);font-weight:800;margin-top:13px}
+.panel{padding:21px;margin-top:17px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel h2{font-size:18px;margin:0}
+.settings{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.setting{flex:1;min-width:145px}
+.setting label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
+select{width:100%;padding:11px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text)}
+.hidden{display:none!important}
+.game{max-width:850px;margin:20px auto}
+.game-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.game-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.game-stat{padding:13px;border:1px solid var(--border);background:var(--surface);border-radius:13px}
+.game-stat span{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.game-stat strong{font-size:23px;display:block;margin-top:5px}
+.text-box{padding:23px;background:var(--surface);border:1px solid var(--border);border-radius:18px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:19px;line-height:1.9;letter-spacing:.1px;min-height:180px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none}
+.char.correct{color:var(--good)}
+.char.wrong{color:var(--bad);background:#dc454420;border-radius:3px}
+.char.current{border-left:2px solid var(--accent);animation:blink 1s infinite}
+.char.pending{color:var(--muted)}
+@keyframes blink{50%{border-color:transparent}}
+textarea{width:100%;min-height:115px;resize:vertical;margin-top:13px;padding:15px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font-family:ui-monospace,monospace;font-size:16px;line-height:1.6;outline:none}
+textarea:focus{border-color:var(--accent)}
+textarea:disabled{opacity:.55}
+.game-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.result{text-align:center;padding:35px 20px}
+.result-emoji{font-size:60px}
+.result h2{font-size:28px;margin:10px}
+.result-score{font-size:42px;font-weight:900;color:var(--accent);margin:10px}
+.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.history-item{display:flex;justify-content:space-between;gap:10px;padding:12px;background:var(--surface2);border-radius:11px;margin-top:8px;font-size:13px}
+.progress{height:8px;background:var(--surface2);border-radius:20px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:35px 0 15px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#20232b;color:white;padding:12px 18px;border-radius:12px;z-index:5;display:none;font-size:13px}
+@media(max-width:650px){.app{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.modes{grid-template-columns:1fr}.game-stats{grid-template-columns:repeat(2,1fr)}.hero{padding:23px}.hero-icon{right:10px;font-size:70px}.text-box{font-size:16px;padding:16px}}
 </style>
 </head>
 <body>
-<header><div class="logo">Type<span class="orange">Race.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
-<main>
-<h1>Werde zum Tastatur-Profi. ⌨️</h1>
-<div class="grid"><div class="stat">⚡ WPM <h2 id="wpm">0</h2></div><div class="stat">🎯 Genauigkeit <h2 id="accuracy">100%</h2></div><div class="stat">🏆 Rekord <h2 id="best">0</h2></div><div class="stat">⭐ XP <h2 id="xp">0</h2></div></div>
-<div class="card">
-<h2>Training konfigurieren</h2>
-<select id="duration"><option value="30">30 Sekunden</option><option value="60">60 Sekunden</option><option value="120">120 Sekunden</option></select>
-<select id="difficulty"><option value="easy">Einfach</option><option value="medium">Mittel</option><option value="hard">Schwer</option></select>
-<button class="primary" id="start">Training starten →</button>
-</div>
-<section id="game" class="hidden">
-<div class="card"><div class="grid"><div>⏱️ Zeit: <b id="time">60</b></div><div>❌ Fehler: <b id="errors">0</b></div><div>📝 Zeichen: <b id="chars">0</b></div></div><p class="sample" id="sample"></p><textarea id="typed" placeholder="Tippe hier den Text ab ..." disabled></textarea><p id="status" class="muted"></p><button id="finish" class="primary">Training beenden</button></div>
-</section>
-<div class="card"><h2>Persönliche Bestleistungen</h2><p>Trainings: <b id="played">0</b></p><p>Durchschnittliche WPM: <b id="average">0</b></p><div id="history"></div></div>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">⌨️</div><span>TypeRace</span></div>
+ <div class="header-actions">
+  <span class="pill" id="xpPill">⭐ 0 XP</span>
+  <button class="icon-btn" id="themeBtn">🌙</button>
+  <button class="secondary" id="loginBtn">Anmelden</button>
+ </div>
+</header>
+
+<main id="home">
+ <section class="hero">
+  <div class="hero-icon">⚡</div>
+  <h1>Tippe schneller. Werde besser.</h1>
+  <p>Trainiere deine Tippgeschwindigkeit, verbessere deine Genauigkeit und knacke deine persönlichen Rekorde!</p>
+ </section>
+
+ <section class="stats">
+  <div class="stat"><div class="stat-label">Gesammelte XP</div><div class="stat-value" id="score">0</div></div>
+  <div class="stat"><div class="stat-label">Beste Geschwindigkeit</div><div class="stat-value" id="bestWpm">0 WPM</div></div>
+  <div class="stat"><div class="stat-label">Gespielte Runden</div><div class="stat-value" id="rounds">0</div></div>
+  <div class="stat"><div class="stat-label">Durchschnittliche Genauigkeit</div><div class="stat-value" id="avgAccuracy">0 %</div></div>
+ </section>
+
+ <div class="section-title">Wähle deinen Modus</div>
+ <section class="modes">
+  <button class="mode" data-mode="time"><div class="mode-icon">⏱️</div><h3>Time Challenge</h3><p>Tippe so viele Wörter wie möglich innerhalb einer festgelegten Zeit.</p><small>Zeitmodus →</small></button>
+  <button class="mode" data-mode="text"><div class="mode-icon">📖</div><h3>Text Challenge</h3><p>Schreibe einen vollständigen Text fehlerfrei ab.</p><small>Textmodus →</small></button>
+  <button class="mode" data-mode="accuracy"><div class="mode-icon">🎯</div><h3>Genauigkeitsmodus</h3><p>Konzentriere dich auf möglichst wenige Tippfehler.</p><small>Präzisionsmodus →</small></button>
+  <button class="mode" data-mode="practice"><div class="mode-icon">🧠</div><h3>Freies Training</h3><p>Übe ohne Zeitlimit und verbessere dein Schreibgefühl.</p><small>Training starten →</small></button>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>⚙️ Einstellungen</h2></div>
+  <div class="settings">
+   <div class="setting"><label>Schwierigkeit</label><select id="difficulty"><option value="easy">Einfach</option><option value="normal" selected>Normal</option><option value="hard">Schwer</option></select></div>
+   <div class="setting"><label>Zeitlimit</label><select id="duration"><option value="15">15 Sekunden</option><option value="30">30 Sekunden</option><option value="60" selected>60 Sekunden</option><option value="120">120 Sekunden</option></select></div>
+   <div class="setting"><label>Textlänge</label><select id="textLength"><option value="short">Kurz</option><option value="medium" selected>Mittel</option><option value="long">Lang</option></select></div>
+  </div>
+  <p class="small">WPM bedeutet „Words Per Minute“ und gibt deine Tippgeschwindigkeit in Wörtern pro Minute an. Ein Wort entspricht hier fünf Zeichen.</p>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>🏆 Deine Bestleistungen</h2><button class="secondary" id="historyBtn">Verlauf</button></div>
+  <div id="history" class="hidden"></div>
+ </section>
 </main>
-<div id="auth" class="hidden"><div class="authbox"><h2>TypeRace-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+
+<section id="game" class="game hidden">
+ <div class="game-top">
+  <button class="secondary" id="backBtn">← Beenden</button>
+  <span class="pill" id="modeLabel">Time Challenge</span>
+  <button class="primary" id="restartBtn">Neu starten ↻</button>
+ </div>
+ <div class="game-stats">
+  <div class="game-stat"><span>GESCHWINDIGKEIT</span><strong id="wpm">0</strong></div>
+  <div class="game-stat"><span>GENAUIGKEIT</span><strong id="accuracy">100%</strong></div>
+  <div class="game-stat"><span>ZEIT</span><strong id="time">60s</strong></div>
+  <div class="game-stat"><span>FEHLER</span><strong id="errors">0</strong></div>
+ </div>
+ <div class="progress"><div id="gameProgress"></div></div>
+ <div class="text-box" id="targetText"></div>
+ <textarea id="typingInput" placeholder="Hier anfangen zu tippen..." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+ <div class="game-actions">
+  <span class="small" id="gameHint">Tippe den Text oben ab.</span>
+  <button class="primary" id="finishBtn">Runde beenden</button>
+ </div>
+</section>
+
+<section id="result" class="panel result hidden">
+ <div class="result-emoji" id="resultEmoji">🏆</div>
+ <h2 id="resultTitle">Stark gemacht!</h2>
+ <p class="small" id="resultDescription"></p>
+ <div class="result-score" id="resultWpm">0 WPM</div>
+ <p id="resultDetails"></p>
+ <p id="resultXP"></p>
+ <div class="result-actions">
+  <button class="primary" id="againBtn">Nochmal spielen</button>
+  <button class="secondary" id="homeBtn">Zur Übersicht</button>
+ </div>
+</section>
+
+<footer>TypeRace · LearnlamaHub · Trainiere deine Tippfähigkeiten ⌨️</footer>
+</div>
+<div class="toast" id="toast"></div>
+
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
-const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="typerace",$=id=>document.getElementById(id);
-const texts={
-easy:["Lernen macht Spaß und jeden Tag kann man etwas Neues entdecken.","Ein guter Plan hilft dabei, Ziele Schritt für Schritt zu erreichen.","Heute ist ein schöner Tag, um etwas Neues auszuprobieren."],
-medium:["Wer neugierig bleibt, entdeckt ständig neue Möglichkeiten und spannende Ideen.","Eine gute Vorbereitung erleichtert viele Aufgaben und sorgt für mehr Sicherheit."],
-hard:["Wissenschaftliche Erkenntnisse entstehen durch sorgfältige Beobachtung, Experimente und kritisches Denken.","Komplexe Zusammenhänge lassen sich verständlicher erklären, wenn man sie systematisch untersucht."]
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,get,set,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
 };
-let user=null,timer=null,remaining=60,active=false,started=0,target="",saveTimer;
-let data={xp:0,best:0,played:0,totalWpm:0,history:[]};
-try{data=JSON.parse(localStorage.typeRaceV3)||data}catch{}
-function save(){localStorage.typeRaceV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
-function render(){$("xp").textContent=data.xp;$("best").textContent=data.best;$("played").textContent=data.played;$("average").textContent=data.played?Math.round(data.totalWpm/data.played):0;$("history").innerHTML=data.history.slice(0,10).map(x=>`<p>${x.date}: ${x.wpm} WPM · ${x.accuracy}% Genauigkeit</p>`).join("")||"Noch keine Trainings."}
-function start(){clearInterval(timer);target=texts[difficulty.value][Math.floor(Math.random()*texts[difficulty.value].length)];$("sample").textContent=target;$("typed").value="";$("typed").disabled=false;$("typed").focus();remaining=+duration.value;$("time").textContent=remaining;$("errors").textContent=0;$("chars").textContent=0;$("status").textContent="Los geht's!";active=true;started=Date.now();$("game").classList.remove("hidden");timer=setInterval(()=>{remaining--;$("time").textContent=remaining;stats();if(remaining<=0)finish()},1000)}
-function stats(){let t=$("typed").value,errors=0;for(let i=0;i<t.length;i++)if(t[i]!==target[i])errors++;let minutes=Math.max((Date.now()-started)/60000,0.001),wpm=Math.round(t.trim().split(/\s+/).filter(Boolean).length/minutes),acc=t.length?Math.round((t.length-errors)/t.length*100):100;$("wpm").textContent=wpm;$("accuracy").textContent=acc+"%";$("errors").textContent=errors;$("chars").textContent=t.length;return{wpm,acc,errors}}
-function finish(){if(!active)return;active=false;clearInterval(timer);$("typed").disabled=true;let s=stats();data.played++;data.best=Math.max(data.best,s.wpm);data.totalWpm+=s.wpm;data.xp+=Math.max(5,Math.round(s.wpm/2));data.history.unshift({date:new Date().toLocaleDateString("de-DE"),wpm:s.wpm,accuracy:s.acc});save();$("status").textContent=`Training beendet: ${s.wpm} WPM und ${s.acc}% Genauigkeit. +XP!`}
-$("typed").oninput=()=>{if(active)stats()};$("start").onclick=start;$("finish").onclick=finish;
-$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
-$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
-$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
-$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
-$("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.typeRaceV3=JSON.stringify(data);render()}})});
-render();
+
+const passages={
+ easy:[
+ "Die Sonne scheint heute. Wir gehen nach draußen und spielen im Garten. Das Wetter ist schön und die Luft ist frisch.",
+ "Ein kleiner Hund läuft über die Wiese. Er entdeckt einen Ball und bringt ihn seinem Besitzer zurück.",
+ "Lesen macht Spaß und man kann jeden Tag etwas Neues lernen. Gute Bücher nehmen uns mit auf spannende Reisen."
+ ],
+ normal:[
+ "Technologie verändert unseren Alltag. Computer helfen uns beim Lernen, beim Arbeiten und beim Entdecken neuer Ideen. Trotzdem ist es wichtig, regelmäßig Pausen einzulegen und Zeit ohne Bildschirm zu verbringen.",
+ "Die Natur steckt voller faszinierender Geheimnisse. In Wäldern leben unzählige Tiere und Pflanzen. Jeder Organismus erfüllt eine wichtige Aufgabe im Ökosystem und trägt zum Gleichgewicht der Natur bei.",
+ "Wissenschaft beginnt mit Neugier. Wer Fragen stellt, Beobachtungen macht und sorgfältig experimentiert, kann neue Erkenntnisse gewinnen. Auch Fehler gehören zum Lernen und helfen uns, Dinge besser zu verstehen."
+ ],
+ hard:[
+ "Eine zuverlässige Kommunikation ist eine wichtige Grundlage für Zusammenarbeit. Dabei kommt es nicht nur darauf an, Informationen möglichst schnell zu übermitteln, sondern auch darauf, sie verständlich, vollständig und verantwortungsvoll zu formulieren.",
+ "Digitale Anwendungen ermöglichen es Menschen, Wissen auszutauschen und gemeinsam an Projekten zu arbeiten. Gleichzeitig müssen Datenschutz, Sicherheit und ein bewusster Umgang mit Informationen berücksichtigt werden.",
+ "Kreativität entsteht häufig dann, wenn unterschiedliche Ideen miteinander verbunden werden. Ein Problem aus verschiedenen Perspektiven zu betrachten, kann zu überraschenden Lösungen führen und neue Möglichkeiten eröffnen."
+ ]
+};
+const STORE="typerace_v1";
+const defaults={score:0,rounds:0,bestWpm:0,totalAccuracy:0,accuracyCount:0,history:[],dark:false};
+let stats={...defaults,...JSON.parse(localStorage.getItem(STORE)||"{}")};
+let app,auth,db,user=null;
+let mode="time",target="",startedAt=0,elapsed=0,remaining=60,interval=null,finished=false;
+let latest={wpm:0,accuracy:100,errors:0,xp:0};
+let saveTimer;
+
+const $=id=>document.getElementById(id);
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2300)}
+function persist(){
+ localStorage.setItem(STORE,JSON.stringify(stats));renderStats();
+ if(user){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,500)}
+}
+function renderStats(){
+ $("score").textContent=stats.score;$("xpPill").textContent="⭐ "+stats.score+" XP";
+ $("bestWpm").textContent=stats.bestWpm+" WPM";
+ $("rounds").textContent=stats.rounds;
+ $("avgAccuracy").textContent=(stats.accuracyCount?Math.round(stats.totalAccuracy/stats.accuracyCount):0)+" %";
+ $("themeBtn").textContent=stats.dark?"☀️":"🌙";
+ document.body.classList.toggle("dark",stats.dark);
+}
+function show(screen){
+ ["home","game","result"].forEach(id=>$(id).classList.toggle("hidden",id!==screen));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function getPassage(){
+ const difficulty=$("difficulty").value;
+ const list=passages[difficulty];
+ let p=list[Math.floor(Math.random()*list.length)];
+ const length=$("textLength").value;
+ if(length==="short")p=p.split(".")[0]+".";
+ if(length==="long")p=p+" "+p;
+ return p;
+}
+function startGame(){
+ if(interval)clearInterval(interval);
+ mode=mode||"time";finished=false;startedAt=0;elapsed=0;
+ remaining=Number($("duration").value);
+ target=getPassage();
+ $("modeLabel").textContent=({time:"⏱️ Time Challenge",text:"📖 Text Challenge",accuracy:"🎯 Genauigkeit",practice:"🧠 Freies Training"})[mode];
+ $("typingInput").value="";$("typingInput").disabled=false;
+ $("typingInput").placeholder="Hier anfangen zu tippen...";
+ $("typingInput").focus();
+ $("time").textContent=mode==="time"?remaining+"s":"—";
+ $("wpm").textContent="0";$("accuracy").textContent="100%";$("errors").textContent="0";
+ $("gameHint").textContent=mode==="time"?"Tippe so schnell du kannst!": "Schreibe den Text möglichst fehlerfrei ab.";
+ $("finishBtn").textContent=mode==="text"||mode==="accuracy"?"Abschließen":"Runde beenden";
+ renderTarget("");show("game");
+ if(mode==="time")updateGameStats();
+}
+function renderTarget(value){
+ const box=$("targetText");box.innerHTML="";
+ [...target].forEach((char,i)=>{
+  const span=document.createElement("span");span.className="char "+(i<value.length?(value[i]===char?"correct":"wrong"):i===value.length?"current":"pending");
+  span.textContent=char;box.append(span);
+ });
+ $("gameProgress").style.width=Math.min(100,value.length/target.length*100)+"%";
+}
+function getMetrics(value){
+ let correct=0,errors=0;
+ for(let i=0;i<value.length;i++){if(value[i]===target[i])correct++;else errors++}
+ const minutes=Math.max((Date.now()-startedAt)/60000,1/60000);
+ const wpm=Math.round((correct/5)/minutes);
+ const accuracy=value.length?Math.round(correct/value.length*100):100;
+ return {wpm,accuracy,errors,correct};
+}
+function updateGameStats(){
+ if(finished)return;
+ const value=$("typingInput").value;
+ const m=startedAt?getMetrics(value):{wpm:0,accuracy:100,errors:0};
+ $("wpm").textContent=m.wpm;$("accuracy").textContent=m.accuracy+"%";$("errors").textContent=m.errors;
+ if(mode==="time"){
+  const seconds=Math.max(0,remaining-Math.floor((Date.now()-startedAt)/1000));
+  $("time").textContent=seconds+"s";
+  if(seconds<=0){finishGame();return}
+ }
+}
+function beginIfNeeded(){
+ if(startedAt)return;
+ startedAt=Date.now();
+ if(mode==="time"){
+  interval=setInterval(updateGameStats,200);
+ }
+}
+function onTyping(){
+ if(finished)return;
+ const value=$("typingInput").value;
+ beginIfNeeded();
+ renderTarget(value);
+ updateGameStats();
+ if((mode==="text"||mode==="accuracy")&&value===target)finishGame();
+}
+function calculateXP(metrics){
+ const base=Math.floor(metrics.wpm/3);
+ const accuracyBonus=Math.floor(metrics.accuracy/10);
+ const difficultyBonus=$("difficulty").value==="hard"?10:$("difficulty").value==="normal"?5:0;
+ return Math.max(1,Math.min(100,base+accuracyBonus+difficultyBonus));
+}
+async function awardXP(key,points){
+ if(!user||!db)return;
+ try{
+  await runTransaction(ref(db,"users/"+user.uid+"/gamification"),current=>{
+   current=current||{};current.awards=current.awards||{};
+   if(current.awards[key])return current;
+   current.xp=(Number(current.xp)||0)+points;
+   current.level=Math.floor(current.xp/100)+1;
+   current.awards[key]={xp:points,at:Date.now()};
+   return current;
+  });
+ }catch(e){console.warn("XP konnten nicht synchronisiert werden",e)}
+}
+async function finishGame(){
+ if(finished)return;
+ finished=true;
+ if(interval){clearInterval(interval);interval=null}
+ const value=$("typingInput").value;
+ const m=startedAt?getMetrics(value):{wpm:0,accuracy:100,errors:0,correct:0};
+ const xp=calculateXP(m);
+ latest={...m,xp};
+ $("typingInput").disabled=true;
+ stats.rounds++;stats.score+=xp;
+ stats.bestWpm=Math.max(stats.bestWpm,m.wpm);
+ stats.totalAccuracy+=m.accuracy;stats.accuracyCount++;
+ stats.history.unshift({mode,wpm:m.wpm,accuracy:m.accuracy,errors:m.errors,xp,date:new Date().toLocaleDateString("de-DE")});
+ stats.history=stats.history.slice(0,10);
+ persist();
+ await awardXP("typerace_"+Date.now()+"_"+Math.random().toString(36).slice(2),xp);
+ $("resultEmoji").textContent=m.accuracy>=95?"🏆":m.accuracy>=80?"🎉":"💪";
+ $("resultTitle").textContent=m.accuracy>=95?"Perfekt getippt!":m.accuracy>=80?"Stark gemacht!":"Weiter üben!";
+ $("resultDescription").textContent="Dein Ergebnis:";
+ $("resultWpm").textContent=m.wpm+" WPM";
+ $("resultDetails").textContent=m.accuracy+" % Genauigkeit · "+m.errors+" Fehler · "+m.correct+" richtige Zeichen";
+ $("resultXP").textContent="⭐ +"+xp+" XP";
+ show("result");
+}
+async function saveCloud(){
+ if(!user||!db)return;
+ try{
+  await set(ref(db,"users/"+user.uid+"/apps/typerace"),{
+   stats:{score:stats.score,rounds:stats.rounds,bestWpm:stats.bestWpm,totalAccuracy:stats.totalAccuracy,accuracyCount:stats.accuracyCount},
+   history:stats.history.slice(0,10),updatedAt:Date.now()
+  });
+ }catch(e){console.warn(e)}
+}
+async function loadCloud(){
+ if(!user)return;
+ try{
+  const snap=await get(ref(db,"users/"+user.uid+"/apps/typerace"));
+  if(!snap.exists())return;
+  const d=snap.val();
+  if(d.stats){
+   stats.score=Math.max(stats.score,Number(d.stats.score)||0);
+   stats.rounds=Math.max(stats.rounds,Number(d.stats.rounds)||0);
+   stats.bestWpm=Math.max(stats.bestWpm,Number(d.stats.bestWpm)||0);
+   stats.totalAccuracy=Math.max(stats.totalAccuracy,Number(d.stats.totalAccuracy)||0);
+   stats.accuracyCount=Math.max(stats.accuracyCount,Number(d.stats.accuracyCount)||0);
+  }
+  if(Array.isArray(d.history)&&d.history.length>stats.history.length)stats.history=d.history;
+  persist();
+ }catch(e){console.warn(e)}
+}
+function showHistory(){
+ const box=$("history");box.innerHTML="";
+ if(!stats.history.length){box.textContent="Noch keine Runden gespielt."}
+ stats.history.forEach(h=>{
+  const row=document.createElement("div");row.className="history-item";
+  const a=document.createElement("span");a.textContent=({time:"Time Challenge",text:"Text Challenge",accuracy:"Genauigkeit",practice:"Freies Training"})[h.mode]+" · "+h.date;
+  const b=document.createElement("strong");b.textContent=h.wpm+" WPM · "+h.accuracy+" % · "+h.xp+" XP";
+  row.append(a,b);box.append(row);
+ });
+ box.classList.toggle("hidden");
+}
+
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;startGame()}));
+$("typingInput").addEventListener("input",onTyping);
+$("finishBtn").addEventListener("click",finishGame);
+$("restartBtn").addEventListener("click",startGame);
+$("backBtn").addEventListener("click",()=>{if(interval)clearInterval(interval);interval=null;finished=true;show("home")});
+$("againBtn").addEventListener("click",startGame);
+$("homeBtn").addEventListener("click",()=>show("home"));
+$("historyBtn").addEventListener("click",showHistory);
+$("themeBtn").addEventListener("click",()=>{stats.dark=!stats.dark;persist()});
+$("loginBtn").addEventListener("click",async()=>{
+ if(!auth)return;
+ try{if(user)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider())}
+ catch(e){toast("Anmeldung fehlgeschlagen: "+e.message)}
+});
+renderStats();
+try{
+ app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
+ onAuthStateChanged(auth,async u=>{
+  user=u;$("loginBtn").textContent=u?"Abmelden":"Anmelden";
+  if(u){await loadCloud();toast("Angemeldet – Cloud-Synchronisierung aktiv.")}
+ });
+}catch(e){console.warn("Firebase konnte nicht initialisiert werden",e)}
 </script>
-</body></html>
+</body>
+</html>
