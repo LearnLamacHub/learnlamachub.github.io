@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeQuest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:950px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}textarea{width:100%;height:210px;background:#1e1e1e;color:#eee;font:14px monospace;resize:vertical}.muted{color:#888}.hidden{display:none!important}pre{background:#f2f2f2;padding:15px;border-radius:10px;white-space:pre-wrap;min-height:55px}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+</style>
+</head>
+<body>
+<header><div class="logo">Code<span class="orange">Quest.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+<main>
+<h1>Code lernen. Selbst programmieren. 💻</h1>
+<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">✓ Aufgaben <h2 id="solved">0</h2></div><div class="stat">🏆 Level <h2 id="level">1</h2></div></div>
+<section id="home">
+<div class="card"><h2>Lernpfad</h2><div id="tasks"></div></div>
+<div class="card"><h2>Eigene Code-Snippets</h2><input id="snippetName" placeholder="Name"><textarea id="snippetCode" placeholder="Code hier einfügen ..."></textarea><button id="saveSnippet" class="primary">Snippet speichern</button><div id="snippets"></div></div>
+</section>
+<section id="editor" class="hidden">
+<div class="card"><button id="back">← Zurück</button><h2 id="taskTitle"></h2><p id="description"></p><p id="hint" class="muted"></p><button id="showHint">Tipp anzeigen</button><textarea id="code" spellcheck="false"></textarea><button id="run" class="primary">▶ Ausführen</button><button id="check">Aufgabe prüfen</button><pre id="output">Ausgabe erscheint hier.</pre><p id="feedback"></p><button id="next">Nächste Aufgabe →</button></div>
+</section>
+</main>
+<div id="auth" class="hidden"><div class="authbox"><h2>CodeQuest-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
+const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="codequest",$=id=>document.getElementById(id);
+const lessons=[
+{title:"1. Hallo Welt",description:'Gib mit console.log("Hallo Welt!") den Text Hallo Welt! aus.',hint:"Verwende console.log() mit einem Text.",starter:'console.log("Hallo Welt!");',expected:"Hallo Welt!"},
+{title:"2. Variablen",description:'Erstelle eine Variable namens name mit dem Wert "Alex" und gib sie aus.',hint:"Verwende let name = ...",starter:'let name = "Alex";\nconsole.log(name);',expected:"Alex"},
+{title:"3. Rechnen",description:"Berechne 7 + 5 und gib das Ergebnis aus.",hint:"Verwende den Plus-Operator.",starter:"console.log(7 + 5);",expected:"12"},
+{title:"4. Funktionen",description:"Schreibe eine Funktion hallo, die Hallo! ausgibt, und rufe sie auf.",hint:"Verwende function hallo() {...}",starter:'function hallo(){\n console.log("Hallo!");\n}\nhallo();',expected:"Hallo!"},
+{title:"5. Bedingungen",description:'Gib "Ja" aus, wenn 10 größer als 5 ist.',hint:"Verwende if.",starter:'if(10 > 5){\n console.log("Ja");\n}',expected:"Ja"}
+];
+let user=null,saveTimer,index=0,solved=[],lastOutput="",data={xp:0,solved:[],snippets:[]};
+try{data=JSON.parse(localStorage.codeQuestV3)||data;solved=data.solved||[]}catch{}
+function save(){data.solved=solved;localStorage.codeQuestV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
+function render(){ $("xp").textContent=data.xp;$("level").textContent=Math.floor(data.xp/100)+1;$("solved").textContent=solved.length;$("tasks").innerHTML="";lessons.forEach((l,i)=>{let b=document.createElement("button");b.style.display="block";b.style.width="100%";b.style.textAlign="left";b.textContent=l.title+(solved.includes(i)?" ✓":" →");b.onclick=()=>openTask(i);$("tasks").append(b)});$("snippets").innerHTML="";data.snippets.forEach((s,i)=>{let d=document.createElement("p"),b=document.createElement("button");d.textContent=s.name+" ";b.textContent="Laden";b.onclick=()=>{$("snippetCode").value=s.code};d.append(b);$("snippets").append(d)})}
+function openTask(i){index=i;let l=lessons[i];$("taskTitle").textContent=l.title;$("description").textContent=l.description;$("hint").textContent="";$("code").value=l.starter;$("output").textContent="Bereit.";$("feedback").textContent="";$("editor").classList.remove("hidden");$("home").classList.add("hidden")}
+$("showHint").onclick=()=>{$("hint").textContent=lessons[index].hint};
+function execute(){let code=$("code").value;let frame=document.createElement("iframe");frame.sandbox="allow-scripts";frame.style.display="none";let safe=JSON.stringify(code);frame.srcdoc=`<!doctype html><script>try{let logs=[];let c={log:(...x)=>logs.push(x.map(String).join(" ")),warn:(...x)=>logs.push(x.join(" ")),error:(...x)=>logs.push(x.join(" "))};new Function("console",${safe})(c);parent.postMessage({type:"cq-result",logs},"*")}catch(e){parent.postMessage({type:"cq-error",error:e.message},"*")}<\/script>`;document.body.append(frame);setTimeout(()=>frame.remove(),2500)}
+let handler=e=>{if(!e.data||!["cq-result","cq-error"].includes(e.data.type))return;lastOutput=e.data.type==="cq-error"?"Fehler: "+e.data.error:e.data.logs.join("\n")||"Code ausgeführt, keine Ausgabe.";if(lastOutput.length>3000)lastOutput=lastOutput.slice(0,3000);$("output").textContent=lastOutput};
+window.addEventListener("message",handler);
+$("run").onclick=execute;
+$("check").onclick=()=>{execute();setTimeout(()=>{if(lastOutput.includes(lessons[index].expected)){if(!solved.includes(index)){solved.push(index);data.xp+=25;save()}$("feedback").textContent="Aufgabe geschafft! +25 XP 🎉"}else $("feedback").textContent="Noch nicht ganz. Prüfe deinen Code und die Ausgabe."},200)};
+$("next").onclick=()=>openTask((index+1)%lessons.length);
+$("back").onclick=()=>{$("editor").classList.add("hidden");$("home").classList.remove("hidden")};
+$("saveSnippet").onclick=()=>{let name=$("snippetName").value.trim(),code=$("snippetCode").value;if(!name||!code)return;data.snippets.push({name,code});$("snippetName").value="";save()};
+$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
+$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
+async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
+$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};solved=data.solved||[];localStorage.codeQuestV3=JSON.stringify(data);render()}})});
+render();
+</script>
+</body></html>
