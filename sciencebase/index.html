@@ -2,60 +2,488 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ScienceBase</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff7a00">
+<title>ScienceBase – LearnlamaHub</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.logo{font-size:22px;font-weight:800}.orange{color:#ff7a00}main{max-width:950px;margin:35px auto;padding:15px}.card{background:white;padding:22px;border:1px solid #eee;border-radius:17px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#f7f7f7;padding:15px;border-radius:12px}button,input,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}textarea,input{width:100%}.muted{color:#888}.hidden{display:none!important}.lesson{padding:15px;border-radius:12px;background:#fafafa;margin:10px 0}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox input,.authbox button{width:100%}
+:root{
+ --accent:#ff7a00;--bg:#f6f7f9;--surface:#fff;--surface2:#f0f1f3;
+ --text:#191b20;--muted:#777d87;--border:#e5e7eb;--good:#159b65;
+ --bad:#d94343;--shadow:0 8px 28px #1720330b
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.dark{--bg:#111318;--surface:#1b1e25;--surface2:#252933;--text:#f5f6f8;--muted:#a0a5af;--border:#303540;--shadow:0 8px 28px #0003}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1120px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:850;letter-spacing:-.7px}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--accent);display:grid;place-items:center;color:white;font-size:23px}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill,.secondary,.icon-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 13px;font-size:13px;font-weight:700}
+.pill{border-radius:30px}
+.primary{border:0;background:var(--accent);color:white;border-radius:12px;padding:12px 17px;font-weight:750}
+.primary:hover{filter:brightness(.94)}
+.hero{padding:30px;border-radius:24px;background:linear-gradient(120deg,#fff0e2,#fff);border:1px solid #ffdfc3;position:relative;overflow:hidden}
+.dark .hero{background:linear-gradient(120deg,#38291f,#252933);border-color:#5c3c28}
+.hero h1{font-size:clamp(28px,5vw,43px);letter-spacing:-1.6px;margin:0 0 9px}
+.hero p{color:var(--muted);max-width:600px;line-height:1.55;margin:0}
+.hero-icon{position:absolute;right:35px;top:15px;font-size:95px;opacity:.16}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 24px}
+.stat,.panel,.course{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+.stat{padding:16px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:650}
+.stat-value{font-size:25px;font-weight:850;margin-top:7px}
+.section-title{font-size:19px;font-weight:800;margin:25px 0 13px}
+.courses{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.course{padding:20px;text-align:left;color:var(--text);transition:.15s}
+.course:hover{border-color:var(--accent);transform:translateY(-2px)}
+.course-icon{font-size:32px;margin-bottom:12px}
+.course h3{margin:0 0 7px;font-size:17px}
+.course p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.course small{display:block;color:var(--accent);font-weight:800;margin-top:13px}
+.panel{padding:21px;margin-top:17px}
+.panel h2{font-size:18px;margin:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.progress{height:8px;background:var(--surface2);border-radius:20px;overflow:hidden;margin-top:12px}
+.progress div{height:100%;background:var(--accent);width:0;transition:.2s}
+.hidden{display:none!important}
+.lesson{max-width:790px;margin:20px auto}
+.lesson-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.lesson-content{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:25px;line-height:1.7}
+.lesson-content h1{font-size:27px;line-height:1.2;letter-spacing:-.8px}
+.lesson-content h2{font-size:19px;margin-top:24px}
+.lesson-content p{color:var(--muted)}
+.lesson-content li{margin:8px 0}
+.fact{background:var(--surface2);padding:15px;border-radius:13px;margin:16px 0}
+.fact strong{color:var(--accent)}
+.quiz-question{font-size:20px;font-weight:800;line-height:1.4;margin:20px 0}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.answer{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:15px;border-radius:13px;text-align:left;font-weight:700}
+.answer:hover:not(:disabled){border-color:var(--accent)}
+.answer.correct{border-color:var(--good);color:var(--good);background:#159b6512}
+.answer.wrong{border-color:var(--bad);color:var(--bad);background:#d9434312}
+.answer:disabled{cursor:default}
+.feedback{display:none;margin-top:14px;padding:14px;border-radius:12px;background:var(--surface2);font-size:14px}
+.feedback.show{display:block}
+.lesson-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.flashcard{min-height:210px;border:1px solid var(--border);background:var(--surface2);border-radius:18px;padding:25px;display:grid;place-items:center;text-align:center;cursor:pointer}
+.flashcard h2{font-size:25px}
+.flashcard p{color:var(--muted)}
+.flash-actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.experiment{padding:18px;border:1px solid var(--border);border-radius:15px;margin-top:13px}
+.experiment h3{margin:0 0 7px}
+.experiment p{color:var(--muted);font-size:14px;line-height:1.5}
+.experiment button{margin-top:5px}
+.history-item{display:flex;justify-content:space-between;gap:10px;padding:12px;background:var(--surface2);border-radius:11px;font-size:13px;margin-top:8px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#20232b;color:white;padding:12px 18px;border-radius:12px;z-index:5;display:none;font-size:13px}
+footer{text-align:center;padding:35px 0 15px;color:var(--muted);font-size:12px}
+@media(max-width:650px){.app{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.courses{grid-template-columns:1fr}.answers{grid-template-columns:1fr}.hero{padding:23px}.hero-icon{right:10px;font-size:70px}.lesson-content{padding:18px}}
 </style>
 </head>
 <body>
-<header><div class="logo">Science<span class="orange">Base.</span></div><div><span id="userLabel">Gast</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
-<main>
-<h1>Wissenschaft entdecken. 🔬</h1>
-<div class="grid"><div class="stat">⭐ XP <h2 id="xp">0</h2></div><div class="stat">📚 Kapitel <h2 id="completed">0</h2></div><div class="stat">🏆 Level <h2 id="level">1</h2></div></div>
-<section id="home">
-<div class="grid"><button onclick="selectSubject('bio')">🧬 Biologie</button><button onclick="selectSubject('chem')">⚗️ Chemie</button><button onclick="selectSubject('phys')">⚡ Physik</button></div>
-<div class="card"><h2 id="subjectTitle">Wähle ein Fach</h2><div id="lessons"></div></div>
-<div class="card"><h2>Deine Notizen</h2><textarea id="notes" rows="5" placeholder="Eigene Zusammenfassungen ..."></textarea><button class="primary" id="saveNotes">Notizen speichern</button><p id="noteMessage"></p></div>
-<div class="card"><h2>Eigene Quizfrage</h2><input id="newQ" placeholder="Frage"><input id="newA" placeholder="Richtige Antwort"><button id="addQ">Frage hinzufügen</button></div>
-<div class="card"><h2>Favoriten</h2><div id="favorites"></div></div>
-</section>
-<section id="lessonView" class="hidden"><div class="card"><button id="back">← Zurück</button><h2 id="lessonTitle"></h2><p id="lessonText"></p><button id="favorite">☆ Favorit</button><button class="primary" id="complete">Kapitel abschließen +20 XP</button></div><div class="card"><h2>Wissenstest</h2><h3 id="question"></h3><div id="answers"></div><p id="feedback"></p><button id="next">Nächste Frage</button></div></section>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">🔬</div><span>ScienceBase</span></div>
+ <div class="header-actions">
+  <span class="pill" id="xpPill">⭐ 0 XP</span>
+  <button class="icon-btn" id="themeBtn">🌙</button>
+  <button class="secondary" id="loginBtn">Anmelden</button>
+ </div>
+</header>
+
+<main id="home">
+ <section class="hero">
+  <div class="hero-icon">🧬</div>
+  <h1>Wissen ist Wissenschaft.</h1>
+  <p>Entdecke die Geheimnisse der Natur. Lerne Physik, Chemie, Biologie und vieles mehr – verständlich erklärt und interaktiv.</p>
+ </section>
+
+ <section class="stats">
+  <div class="stat"><div class="stat-label">Gesammelte XP</div><div class="stat-value" id="score">0</div></div>
+  <div class="stat"><div class="stat-label">Abgeschlossene Lektionen</div><div class="stat-value" id="completed">0</div></div>
+  <div class="stat"><div class="stat-label">Richtige Antworten</div><div class="stat-value" id="correct">0</div></div>
+  <div class="stat"><div class="stat-label">Level</div><div class="stat-value" id="level">1</div></div>
+ </section>
+
+ <div class="section-title">🧪 Wissenschaftsbereiche</div>
+ <section class="courses">
+  <button class="course" data-course="biology"><div class="course-icon">🧬</div><h3>Biologie</h3><p>Zellen, Körper, Tiere, Pflanzen und die faszinierende Welt des Lebens.</p><small>Biologie entdecken →</small></button>
+  <button class="course" data-course="physics"><div class="course-icon">⚡</div><h3>Physik</h3><p>Kräfte, Energie, Strom, Licht und die Gesetze des Universums.</p><small>Physik entdecken →</small></button>
+  <button class="course" data-course="chemistry"><div class="course-icon">⚗️</div><h3>Chemie</h3><p>Atome, Moleküle, Stoffe, Reaktionen und das Periodensystem.</p><small>Chemie entdecken →</small></button>
+  <button class="course" data-course="space"><div class="course-icon">🚀</div><h3>Astronomie</h3><p>Planeten, Sterne, Galaxien und die Entstehung des Universums.</p><small>Weltraum entdecken →</small></button>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>📊 Dein Fortschritt</h2><span class="small" id="progressLabel">0 % abgeschlossen</span></div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="settings-row" style="display:flex;justify-content:space-between;padding-top:15px">
+   <span>Trefferquote</span><strong id="accuracy">0 %</strong>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>🧠 Lernkarten</h2><button class="secondary" id="openCards">Öffnen</button></div>
+  <p class="small">Wiederhole wichtige wissenschaftliche Begriffe mit digitalen Karteikarten.</p>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head"><h2>🧪 Wissenschaft zum Ausprobieren</h2></div>
+  <div class="experiment">
+   <h3>🌈 Licht und Farben</h3>
+   <p>Weißes Licht besteht aus verschiedenen Farben. Entdecke, wie ein Prisma Licht in seine Bestandteile aufteilen kann.</p>
+   <button class="secondary" data-experiment="light">Mehr erfahren</button>
+  </div>
+  <div class="experiment">
+   <h3>🫧 Dichte verstehen</h3>
+   <p>Warum schwimmen manche Gegenstände und andere sinken? Erfahre mehr über Masse, Volumen und Dichte.</p>
+   <button class="secondary" data-experiment="density">Mehr erfahren</button>
+  </div>
+  <div class="experiment">
+   <h3>🪐 Das Sonnensystem</h3>
+   <p>Erkunde die Planeten und lerne, wie sie sich um die Sonne bewegen.</p>
+   <button class="secondary" data-experiment="solar">Mehr erfahren</button>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h2>🏅 Deine letzten Erfolge</h2></div>
+  <div id="history"><p class="small">Du hast noch keine Lektionen abgeschlossen.</p></div>
+ </section>
 </main>
-<div id="auth" class="hidden"><div class="authbox"><h2>ScienceBase-Konto</h2><input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort"><button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button><hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage"></p></div></div>
+
+<section id="courseScreen" class="lesson hidden">
+ <div class="lesson-top"><button class="secondary" id="backHome">← Übersicht</button><span class="pill" id="courseName">Biologie</span></div>
+ <div class="panel">
+  <div class="panel-head"><h2 id="courseTitle">Lektionen</h2><span class="small" id="courseProgress">0/0</span></div>
+  <div class="progress"><div id="courseBar"></div></div>
+  <div id="lessonList"></div>
+ </div>
+</section>
+
+<section id="lessonScreen" class="lesson hidden">
+ <div class="lesson-top"><button class="secondary" id="backCourse">← Lektionen</button><span class="pill" id="lessonCategory"></span></div>
+ <div class="lesson-content">
+  <div class="small" id="lessonNumber"></div>
+  <h1 id="lessonTitle"></h1>
+  <div id="lessonBody"></div>
+  <div class="fact"><strong>💡 Merke:</strong><div id="lessonFact"></div></div>
+  <div class="lesson-actions">
+   <span class="small">Lies die Lektion aufmerksam durch.</span>
+   <button class="primary" id="startLessonQuiz">Wissen testen →</button>
+  </div>
+ </div>
+</section>
+
+<section id="quizScreen" class="lesson hidden">
+ <div class="lesson-top"><button class="secondary" id="cancelQuiz">← Zurück</button><span class="pill" id="quizProgress">Frage 1/5</span></div>
+ <div class="panel">
+  <div class="progress"><div id="quizBar"></div></div>
+  <div class="quiz-question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="lesson-actions"><span class="small" id="quizPoints">⭐ 0 Punkte</span><button class="primary hidden" id="nextQuestion">Weiter →</button></div>
+ </div>
+</section>
+
+<section id="cardsScreen" class="lesson hidden">
+ <div class="lesson-top"><button class="secondary" id="cardsBack">← Übersicht</button><span class="pill">Lernkarten</span></div>
+ <div class="panel">
+  <div class="panel-head"><h2>Wissen wiederholen</h2><span class="small" id="cardCounter">1/10</span></div>
+  <div class="progress"><div id="cardBar"></div></div>
+  <div class="flashcard" id="flashcard">
+   <div><h2 id="cardFront"></h2><p id="cardBack" class="hidden"></p><span class="small">Tippe auf die Karte, um die Antwort zu sehen.</span></div>
+  </div>
+  <div class="flash-actions">
+   <button class="secondary" id="prevCard">← Zurück</button>
+   <button class="primary" id="flipCard">Antwort zeigen</button>
+   <button class="secondary" id="nextCard">Weiter →</button>
+  </div>
+ </div>
+</section>
+
+<section id="experimentScreen" class="lesson hidden">
+ <div class="lesson-top"><button class="secondary" id="experimentBack">← Übersicht</button><span class="pill">Wissenschaft erklärt</span></div>
+ <div class="lesson-content">
+  <h1 id="experimentTitle"></h1>
+  <div id="experimentBody"></div>
+ </div>
+</section>
+
+<footer>ScienceBase · LearnlamaHub · Wissenschaft entdecken 🔬</footer>
+</div>
+<div class="toast" id="toast"></div>
+
 <script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
-const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="sciencebase",$=id=>document.getElementById(id);
-const subjects={
-bio:{title:"Biologie 🧬",lessons:[["Die Zelle","Zellen sind grundlegende Baueinheiten des Lebens. Tierische und pflanzliche Zellen besitzen eine Zellmembran und Zellplasma. Der Zellkern enthält einen Großteil der Erbinformation. Mitochondrien stellen Energie für die Zelle bereit."],["Fotosynthese","Pflanzen nutzen Lichtenergie, um aus Wasser und Kohlenstoffdioxid Glucose herzustellen. Dabei entsteht Sauerstoff. Dieser Prozess findet in den Chloroplasten statt."],["Ökosysteme","Ein Ökosystem besteht aus Lebensraum und Lebensgemeinschaft. Pflanzen, Tiere, Pilze und Mikroorganismen beeinflussen sich gegenseitig. Nahrungsketten zeigen einen Teil dieser Beziehungen."]],q:[["Welches Zellorganell stellt viel Energie bereit?",["Mitochondrium","Zellwand","Zellkern"],0],["Welches Gas entsteht bei der Fotosynthese?",["Stickstoff","Sauerstoff","Helium"],1]]},
-chem:{title:"Chemie ⚗️",lessons:[["Atome","Atome bestehen aus Protonen und Neutronen im Kern sowie Elektronen in der Hülle. Die Protonenzahl bestimmt, um welches Element es sich handelt."],["Periodensystem","Das Periodensystem ordnet die Elemente nach ihrer Ordnungszahl. Elemente einer Gruppe besitzen ähnliche chemische Eigenschaften."],["Chemische Reaktionen","Bei einer chemischen Reaktion werden Atome neu angeordnet. Die Gesamtmasse bleibt in einem abgeschlossenen System erhalten."]],q:[["Welches Symbol hat Sauerstoff?",["O","S","W"],0],["Wie heißt die kleinste Einheit eines Elements?",["Molekül","Atom","Zelle"],1]]},
-phys:{title:"Physik ⚡",lessons:[["Kräfte","Kräfte können Körper beschleunigen, abbremsen oder verformen. Die Einheit der Kraft ist Newton."],["Energie","Energie kann verschiedene Formen haben, etwa Bewegungsenergie, Lageenergie und Wärmeenergie. Sie kann umgewandelt werden."],["Elektrizität","Elektrischer Strom ist eine gerichtete Bewegung elektrischer Ladungen. Spannung wird in Volt, Stromstärke in Ampere gemessen."]],q:[["Einheit der Kraft?",["Watt","Newton","Volt"],1],["Einheit der Spannung?",["Volt","Meter","Kilogramm"],0]]}
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getDatabase,ref,get,set,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
 };
-let user=null,saveTimer,subject="bio",lessonIndex=0,questionIndex=0,answered=false;
-let data={xp:0,completed:[],favorites:[],notes:"",custom:[]};
-try{data=JSON.parse(localStorage.scienceV3)||data}catch{}
-function save(){localStorage.scienceV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(console.error),500)}render()}
-function render(){ $("xp").textContent=data.xp;$("level").textContent=Math.floor(data.xp/100)+1;$("completed").textContent=data.completed.length;$("notes").value=data.notes;$("favorites").innerHTML=data.favorites.map(x=>`<p>${x}</p>`).join("")||"Noch keine Favoriten."}
-function selectSubject(s){subject=s;$("subjectTitle").textContent=subjects[s].title;$("lessons").innerHTML="";subjects[s].lessons.forEach((l,i)=>{let d=document.createElement("div");d.className="lesson";let h=document.createElement("h3");h.textContent=l[0];let b=document.createElement("button");b.textContent="Kapitel öffnen";b.onclick=()=>openLesson(i);d.append(h,b);$("lessons").append(d)})}
-function openLesson(i){lessonIndex=i;let l=subjects[subject].lessons[i];$("lessonTitle").textContent=l[0];$("lessonText").textContent=l[1];$("favorite").textContent=data.favorites.includes(l[0])?"★ Favorit":"☆ Favorit";$("lessonView").classList.remove("hidden");$("home").classList.add("hidden");questionIndex=0;ask()}
-function ask(){answered=false;let q=subjects[subject].q[questionIndex%subjects[subject].q.length];$("question").textContent=q[0];$("feedback").textContent="";$("answers").innerHTML="";q[1].forEach((x,i)=>{let b=document.createElement("button");b.textContent=x;b.onclick=()=>{if(answered)return;answered=true;if(i===q[2]){$("feedback").textContent="Richtig! 🎉";data.xp+=5;save()}else $("feedback").textContent="Richtige Antwort: "+q[1][q[2]];[...$("answers").children].forEach(y=>y.disabled=true)};$("answers").append(b)})}
-$("next").onclick=()=>{questionIndex++;ask()};
-$("back").onclick=()=>{$("lessonView").classList.add("hidden");$("home").classList.remove("hidden")};
-$("favorite").onclick=()=>{let name=subjects[subject].lessons[lessonIndex][0];data.favorites=data.favorites.includes(name)?data.favorites.filter(x=>x!==name):[...data.favorites,name];save();$("favorite").textContent=data.favorites.includes(name)?"★ Favorit":"☆ Favorit"};
-$("complete").onclick=()=>{let name=subject+"-"+lessonIndex;if(!data.completed.includes(name)){data.completed.push(name);data.xp+=20;save()}$("feedback").textContent="Kapitel abgeschlossen! +20 XP"};
-$("saveNotes").onclick=()=>{data.notes=$("notes").value;save();$("noteMessage").textContent="Notizen gespeichert."};
-$("addQ").onclick=()=>{if(!$("newQ").value.trim()||!$("newA").value.trim())return;data.custom.push({q:$("newQ").value,a:$("newA").value});$("newQ").value=$("newA").value="";save()};
-$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
-$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
-$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
-$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
-$("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gast";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data={...data,...s.val()};localStorage.scienceV3=JSON.stringify(data);render()}})});
-selectSubject("bio");render();
+
+const courses={
+ biology:{
+  name:"Biologie",icon:"🧬",lessons:[
+   {id:"bio_cells",title:"Die Zelle – Baustein des Lebens",body:`<p>Alle Lebewesen bestehen aus Zellen. Eine Zelle ist die kleinste lebende Einheit eines Organismus. Manche Lebewesen bestehen nur aus einer einzigen Zelle, andere aus Milliarden.</p><h2>Die wichtigsten Zellbestandteile</h2><ul><li><b>Zellmembran:</b> Grenzt die Zelle ab und kontrolliert, welche Stoffe hinein- und hinausgelangen.</li><li><b>Zellkern:</b> Enthält die Erbinformation (DNA) und steuert viele Vorgänge.</li><li><b>Zellplasma:</b> Grundsubstanz, in der viele Zellvorgänge stattfinden.</li><li><b>Mitochondrien:</b> Stellen Energie für die Zelle bereit.</li></ul><p>Pflanzenzellen besitzen zusätzlich eine Zellwand, Chloroplasten und eine große Zentralvakuole.</p>`,fact:"Die Zelle ist die grundlegende Baueinheit aller Lebewesen.",questions:[["Was ist eine Zelle?","Die kleinste lebende Einheit","Ein Organ","Ein Atom","Ein Knochen",0],["Welcher Bestandteil enthält die DNA?","Zellmembran","Zellkern","Zellplasma","Mitochondrium",1],["Was machen Mitochondrien?","Sie speichern Licht","Sie bilden Knochen","Sie stellen Energie bereit","Sie schützen die Haut",2],["Was besitzen Pflanzenzellen zusätzlich?","Flügel","Schuppen","Federn","Chloroplasten",3],["Was kontrolliert den Stoffaustausch?","Zellmembran","Zellkern","DNA","Vakuole",0]]},
+   {id:"bio_dna",title:"DNA und Vererbung",body:`<p>Die DNA ist ein Molekül, das die Erbinformation eines Lebewesens speichert. Sie befindet sich bei Menschen hauptsächlich im Zellkern.</p><h2>Gene und Chromosomen</h2><p>Bestimmte Abschnitte der DNA heißen Gene. Sie enthalten Informationen, die unter anderem beeinflussen, welche Merkmale ein Lebewesen entwickelt. Die DNA ist in Chromosomen organisiert.</p><p>Bei der Fortpflanzung wird Erbinformation von Eltern an Nachkommen weitergegeben. Dabei entsteht eine einzigartige Kombination von Erbanlagen.</p>`,fact:"DNA steht für Desoxyribonukleinsäure.",questions:[["Was speichert die DNA?","Erbinformation","Sauerstoff","Wasser","Licht",0],["Wie heißen Abschnitte der DNA?","Organe","Gene","Zellen","Gewebe",1],["Wo befindet sich die menschliche DNA hauptsächlich?","Im Blutplasma","Im Magen","Im Zellkern","In der Hautoberfläche",2],["Wie heißt die Organisationsform der DNA?","Muskeln","Nerven","Knochen","Chromosomen",3],["Was bedeutet Vererbung?","Weitergabe von Erbinformation","Verdauung","Atmung","Bewegung",0]]},
+   {id:"bio_photosynthesis",title:"Fotosynthese",body:`<p>Pflanzen können mithilfe von Lichtenergie energiereiche Stoffe herstellen. Diesen Vorgang nennt man Fotosynthese.</p><h2>Was benötigt eine Pflanze?</h2><ul><li>Wasser aus dem Boden</li><li>Kohlenstoffdioxid aus der Luft</li><li>Lichtenergie der Sonne</li></ul><p>In den Chloroplasten wird daraus Zucker aufgebaut. Sauerstoff entsteht als Nebenprodukt und wird an die Umgebung abgegeben.</p>`,fact:"Bei der Fotosynthese entstehen Zucker und Sauerstoff aus Wasser und Kohlenstoffdioxid mithilfe von Licht.",questions:[["Wo findet Fotosynthese statt?","Im Zellkern","In Chloroplasten","In Mitochondrien","In der Zellwand",1],["Was wird für Fotosynthese benötigt?","Nur Sauerstoff","Nur Zucker","Wasser, CO₂ und Licht","Nur Erde",2],["Welches Gas wird dabei abgegeben?","Sauerstoff","Stickstoff","Helium","Wasserstoff",0],["Welche Energie treibt den Vorgang an?","Wärme aus dem Boden","Schall","Elektrizität aus dem Boden","Lichtenergie",3],["Welcher Stoff wird aufgebaut?","Salz","Zucker","Sand","Eisen",1]]}
+  ]
+ },
+ physics:{
+  name:"Physik",icon:"⚡",lessons:[
+   {id:"phy_force",title:"Kräfte und Bewegung",body:`<p>Kräfte können Gegenstände beschleunigen, abbremsen, ihre Bewegungsrichtung ändern oder verformen.</p><h2>Kraft messen</h2><p>Die Einheit der Kraft ist Newton (N). Ein Kraftmesser kann Kräfte messen. Die Gewichtskraft ist die Kraft, mit der ein Himmelskörper einen Gegenstand anzieht.</p><p>Die Bewegung eines Körpers hängt von den wirkenden Kräften ab. Sind die Kräfte ausgeglichen, ändert sich seine Bewegung nicht.</p>`,fact:"Die Einheit der Kraft heißt Newton und wird mit N abgekürzt.",questions:[["Wie heißt die Einheit der Kraft?","Watt","Newton","Volt","Meter",1],["Was kann eine Kraft bewirken?","Nur Farbe ändern","Nur Licht erzeugen","Bewegung ändern","Nur Temperatur senken",2],["Womit misst man Kräfte?","Kraftmesser","Thermometer","Lineal","Kompass",0],["Was ist Gewichtskraft?","Luftdruck","Magnetkraft","Reibung","Anziehung durch einen Himmelskörper",3],["Was passiert bei ausgeglichenen Kräften?","Der Körper explodiert","Die Bewegung ändert sich nicht","Er wird unsichtbar","Er wird leichter",1]]},
+   {id:"phy_electricity",title:"Elektrischer Strom",body:`<p>Elektrischer Strom ist die gerichtete Bewegung elektrischer Ladungen. In einem einfachen Stromkreis fließt Strom, wenn der Stromkreis geschlossen ist.</p><h2>Bestandteile eines Stromkreises</h2><ul><li>Eine Spannungsquelle, zum Beispiel eine Batterie</li><li>Leitungen</li><li>Ein Verbraucher, zum Beispiel eine Lampe</li><li>Gegebenenfalls ein Schalter</li></ul><p>Die elektrische Spannung wird in Volt (V), die Stromstärke in Ampere (A) gemessen.</p>`,fact:"Ein geschlossener Stromkreis ermöglicht einen dauerhaften Stromfluss.",questions:[["Was benötigt ein einfacher Stromkreis?","Nur eine Lampe","Nur einen Schalter","Spannungsquelle und geschlossenen Stromkreis","Nur ein Kabel",2],["In welcher Einheit misst man Spannung?","Volt","Ampere","Newton","Watt",0],["Was ist ein Verbraucher?","Eine Batterie","Ein Kabel","Ein Schalter","Eine Lampe",3],["Was misst Ampere?","Temperatur","Stromstärke","Länge","Masse",1],["Wann kann Strom dauerhaft fließen?","Bei offenem Stromkreis","Ohne Spannungsquelle","Bei geschlossenem Stromkreis","Ohne Leitungen",2]]},
+   {id:"phy_light",title:"Licht und Optik",body:`<p>Licht ist elektromagnetische Strahlung. Im Vakuum breitet es sich mit ungefähr 300.000 Kilometern pro Sekunde aus.</p><h2>Reflexion und Brechung</h2><p>Bei der Reflexion wird Licht zurückgeworfen, beispielsweise an einem Spiegel. Bei der Brechung ändert Licht beim Übergang zwischen verschiedenen Stoffen seine Richtung.</p><p>Weißes Licht kann durch ein Prisma in seine Spektralfarben aufgeteilt werden.</p>`,fact:"Licht benötigt im Vakuum ungefähr 8 Minuten und 20 Sekunden von der Sonne bis zur Erde.",questions:[["Wie schnell ist Licht ungefähr?","300 km/s","3.000 km/s","30.000 km/s","300.000 km/s",3],["Was passiert bei Reflexion?","Licht wird zurückgeworfen","Licht verschwindet","Licht wird zu Schall","Licht wird schwerer",0],["Was ist Brechung?","Licht wird gespeichert","Licht ändert beim Stoffübergang seine Richtung","Licht wird zu Wasser","Licht wird langsamer als Schall",1],["Womit kann man weißes Licht aufteilen?","Magnet","Batterie","Prisma","Thermometer",2],["Welche Art Strahlung ist Licht?","Schallwelle","Wasserwelle","Mechanische Welle","Elektromagnetische Strahlung",3]]}
+  ]
+ },
+ chemistry:{
+  name:"Chemie",icon:"⚗️",lessons:[
+   {id:"chem_atoms",title:"Atome und Elemente",body:`<p>Alle Stoffe bestehen aus Teilchen. Ein Atom ist ein grundlegender Baustein der Materie. Atome bestehen aus einem Atomkern und einer Elektronenhülle.</p><h2>Der Aufbau</h2><ul><li>Protonen sind positiv geladen.</li><li>Neutronen sind elektrisch neutral.</li><li>Elektronen sind negativ geladen.</li></ul><p>Ein chemisches Element ist durch die Anzahl seiner Protonen festgelegt. Diese Zahl nennt man Ordnungszahl.</p>`,fact:"Die Ordnungszahl gibt an, wie viele Protonen sich im Atomkern befinden.",questions:[["Welche Ladung haben Protonen?","Negativ","Positiv","Keine","Wechselnd",1],["Wo befinden sich Elektronen?","Im Atomkern","Im Proton","In der Elektronenhülle","Im Neutron",2],["Was bestimmt ein Element?","Anzahl der Protonen","Anzahl der Farben","Größe des Atoms allein","Temperatur",0],["Welche Ladung haben Neutronen?","Positiv","Negativ","Doppelt positiv","Neutral",3],["Wie heißt die Protonenzahl?","Masse","Ordnungszahl","Temperatur","Dichte",1]]},
+  {id:"chem_reactions",title:"Chemische Reaktionen",body:`<p>Bei einer chemischen Reaktion werden Ausgangsstoffe in neue Stoffe umgewandelt. Die Ausgangsstoffe heißen Edukte, die entstehenden Stoffe Produkte.</p><h2>Was passiert?</h2><p>Atome werden neu angeordnet. Sie verschwinden nicht einfach und werden nicht aus dem Nichts erzeugt. Deshalb bleibt bei einer Reaktion in einem abgeschlossenen System die Gesamtmasse erhalten.</p><p>Ein Beispiel ist die Reaktion von Eisen mit Sauerstoff, bei der Eisenoxid entstehen kann.</p>`,fact:"Bei chemischen Reaktionen werden Atome neu angeordnet.",questions:[["Wie heißen Ausgangsstoffe?","Produkte","Elemente","Edukte","Lösungen",2],["Was entsteht bei einer chemischen Reaktion?","Neue Stoffe","Neue Atome aus dem Nichts","Nur Licht","Immer Wasser",0],["Was passiert mit Atomen?","Sie verschwinden","Sie werden neu angeordnet","Sie werden zu Energie","Sie ändern ihre Protonenzahl immer",1],["Was bleibt im abgeschlossenen System erhalten?","Farbe","Form","Temperatur immer","Gesamtmasse",3],["Was ist ein Produkt?","Ein Ausgangsstoff","Ein Lösungsmittel","Ein entstehender Stoff","Ein Atomkern",2]]},
+  {id:"chem_periodic",title:"Das Periodensystem",body:`<p>Im Periodensystem sind alle bekannten chemischen Elemente geordnet. Die Reihen heißen Perioden, die Spalten Gruppen.</p><h2>Elemente erkennen</h2><p>Jedes Element hat ein Symbol. Zum Beispiel steht H für Wasserstoff, O für Sauerstoff und Fe für Eisen.</p><p>Elemente derselben Gruppe haben häufig ähnliche chemische Eigenschaften.</p>`,fact:"Das Periodensystem ordnet Elemente nach steigender Ordnungszahl.",questions:[["Was zeigt das Periodensystem?","Nur Metalle","Alle bekannten chemischen Elemente","Nur Gase","Nur Flüssigkeiten",1],["Wofür steht H?","Helium","Eisen","Wasserstoff","Gold",2],["Wie heißen die Zeilen?","Perioden","Gruppen","Moleküle","Reaktionen",0],["Wofür steht Fe?","Fluor","Francium","Fermium","Eisen",3],["Wonach sind Elemente geordnet?","Nach Farbe","Nach Ordnungszahl","Nach Dichte","Nach Entdeckungsjahr",1]]}
+  ]
+ },
+ space:{
+  name:"Astronomie",icon:"🚀",lessons:[
+   {id:"space_solar",title:"Unser Sonnensystem",body:`<p>Unser Sonnensystem besteht aus der Sonne, acht Planeten und vielen weiteren Himmelskörpern wie Monden, Asteroiden und Kometen.</p><h2>Die acht Planeten</h2><p>Von der Sonne aus betrachtet: Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus und Neptun.</p><p>Die inneren Planeten sind überwiegend Gesteinsplaneten. Jupiter und Saturn sind Gasriesen, Uranus und Neptun werden als Eisriesen bezeichnet.</p>`,fact:"Die Erde ist der dritte Planet von der Sonne.",questions:[["Wie viele Planeten hat unser Sonnensystem?","7","8","9","10",1],["Welcher Planet ist der Sonne am nächsten?","Merkur","Venus","Erde","Mars",0],["Welcher Planet ist besonders für seine Ringe bekannt?","Mars","Venus","Saturn","Merkur",2],["Welcher Planet ist der größte?","Erde","Neptun","Mars","Jupiter",3],["Welcher Planet ist der dritte von der Sonne?","Venus","Erde","Mars","Jupiter",1]]},
+   {id:"space_stars",title:"Sterne und Galaxien",body:`<p>Sterne sind riesige Kugeln aus heißem Gas, die Energie erzeugen. Unsere Sonne ist ein Stern. Sie gibt Licht und Wärme ab.</p><h2>Galaxien</h2><p>Eine Galaxie ist eine große Ansammlung von Sternen, Gas, Staub und dunkler Materie, die durch Gravitation zusammengehalten wird.</p><p>Unsere Heimatgalaxie heißt Milchstraße. Sie enthält sehr viele Sterne, darunter auch unsere Sonne.</p>`,fact:"Die Sonne ist ein Stern in der Milchstraße.",questions:[["Was ist die Sonne?","Ein Planet","Ein Mond","Ein Stern","Eine Galaxie",2],["Wie heißt unsere Galaxie?","Milchstraße","Andromeda","Sonnensystem","Orion",0],["Was hält eine Galaxie zusammen?","Schall","Licht","Wärme","Gravitation",3],["Was erzeugen Sterne?","Nur Wasser","Licht und Energie","Nur Staub","Nur Sauerstoff",1],["Was ist die Milchstraße?","Ein Planet","Ein Stern","Eine Galaxie","Ein Mond",2]]},
+   {id:"space_moon",title:"Der Mond und die Erde",body:`<p>Der Mond ist der natürliche Satellit der Erde. Er umkreist unseren Planeten. Die sichtbare Form des Mondes verändert sich im Laufe eines Monats, weil wir unterschiedlich große Teile seiner beleuchteten Seite sehen.</p><h2>Die Mondphasen</h2><p>Zu den bekannten Mondphasen gehören Neumond, zunehmender Mond, Vollmond und abnehmender Mond.</p><p>Der Mond reflektiert das Sonnenlicht. Er leuchtet also nicht selbst wie ein Stern.</p>`,fact:"Der Mond leuchtet durch reflektiertes Sonnenlicht.",questions:[["Was ist der Mond?","Ein Stern","Ein natürlicher Satellit der Erde","Ein Planet","Eine Galaxie",1],["Warum leuchtet der Mond?","Er reflektiert Sonnenlicht","Er brennt","Er erzeugt eigenes Licht","Er ist aus Feuer",0],["Wie heißt die Phase mit vollständig sichtbarer Mondscheibe?","Neumond","Halbmond","Vollmond","Sonnenfinsternis",2],["Was umkreist der Mond?","Die Sonne direkt","Den Mars","Die Venus","Die Erde",3],["Warum ändern sich die Mondphasen?","Der Mond verschwindet","Wir sehen unterschiedlich große Teile seiner beleuchteten Seite","Die Sonne geht aus","Der Mond verändert seine Form",1]]}
+  ]
+ }
+};
+
+const experiments={
+ light:{title:"Licht und Farben 🌈",body:`<p>Weißes Licht erscheint uns farblos, enthält aber viele verschiedene Farben. Ein Prisma kann diese Farben unterschiedlich stark brechen und dadurch ein Farbspektrum sichtbar machen.</p><h2>Die Spektralfarben</h2><p>Typische Farben des sichtbaren Spektrums sind Rot, Orange, Gelb, Grün, Blau und Violett.</p><div class="fact">Ein Regenbogen entsteht, wenn Sonnenlicht in Regentropfen gebrochen, reflektiert und in seine Farben aufgeteilt wird.</div><p>Das ist ein schönes Beispiel dafür, wie Licht und Wasser zusammenwirken.</p>`},
+ density:{title:"Dichte verstehen 🫧",body:`<p>Die Dichte beschreibt, wie viel Masse in einem bestimmten Volumen steckt. Die Formel lautet:</p><div class="fact"><strong>Dichte = Masse ÷ Volumen</strong></div><p>Ein Stoff mit hoher Dichte hat bei gleichem Volumen mehr Masse als ein Stoff mit niedriger Dichte.</p><p>Ob ein Gegenstand in einer Flüssigkeit schwimmt oder sinkt, hängt unter anderem von seiner mittleren Dichte im Vergleich zur Flüssigkeit ab.</p>`},
+ solar:{title:"Das Sonnensystem 🪐",body:`<p>Die Sonne steht im Zentrum unseres Sonnensystems. Acht Planeten bewegen sich auf Umlaufbahnen um sie.</p><ol><li>Merkur</li><li>Venus</li><li>Erde</li><li>Mars</li><li>Jupiter</li><li>Saturn</li><li>Uranus</li><li>Neptun</li></ol><div class="fact">Jupiter ist der größte Planet unseres Sonnensystems. Merkur ist der kleinste.</div><p>Die Planeten bewegen sich aufgrund der Gravitation der Sonne auf ihren Umlaufbahnen.</p>`}
+};
+
+const cards=[
+["Was ist eine Zelle?","Die kleinste lebende Einheit eines Organismus."],
+["Wofür steht DNA?","Desoxyribonukleinsäure – sie speichert Erbinformation."],
+["Was ist Fotosynthese?","Pflanzen nutzen Lichtenergie, um Zucker herzustellen."],
+["Einheit der Kraft?","Newton (N)."],
+["Einheit der Spannung?","Volt (V)."],
+["Was ist Reflexion?","Das Zurückwerfen von Licht."],
+["Was ist ein Atom?","Ein grundlegender Baustein der Materie."],
+["Was ist ein Proton?","Ein positiv geladenes Teilchen im Atomkern."],
+["Was ist ein chemisches Element?","Ein Stoff, dessen Atome dieselbe Protonenzahl haben."],
+["Wie viele Planeten hat unser Sonnensystem?","Acht Planeten."],
+["Wie heißt unsere Galaxie?","Milchstraße."],
+["Was ist die Dichte?","Masse geteilt durch Volumen."]
+];
+
+const STORE="sciencebase_v1";
+const defaults={score:0,correct:0,total:0,completed:[],history:[],dark:false};
+let stats={...defaults,...JSON.parse(localStorage.getItem(STORE)||"{}")};
+let currentCourse=null,currentLesson=null,quizQuestions=[],questionIndex=0,lessonCorrect=0,lessonPoints=0,locked=false,cardIndex=0,cardFlipped=false;
+let app,auth,db,user=null;
+let saveTimer;
+
+const $=id=>document.getElementById(id);
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2400)}
+function level(){return Math.floor(stats.score/100)+1}
+function render(){
+ $("score").textContent=stats.score;$("xpPill").textContent="⭐ "+stats.score+" XP";
+ $("completed").textContent=stats.completed.length;
+ $("correct").textContent=stats.correct;
+ $("level").textContent=level();
+ const acc=stats.total?Math.round(stats.correct/stats.total*100):0;
+ $("accuracy").textContent=acc+" %";
+ const totalLessons=Object.values(courses).reduce((n,c)=>n+c.lessons.length,0);
+ const percent=Math.round(stats.completed.length/totalLessons*100);
+ $("progressLabel").textContent=percent+" % abgeschlossen";
+ $("progressBar").style.width=percent+"%";
+ $("themeBtn").textContent=stats.dark?"☀️":"🌙";
+ document.body.classList.toggle("dark",stats.dark);
+ $("history").innerHTML=stats.history.length?"":"<p class='small'>Du hast noch keine Lektionen abgeschlossen.</p>";
+ stats.history.slice(0,6).forEach(h=>{
+  const el=document.createElement("div");el.className="history-item";
+  const a=document.createElement("span");a.textContent=h.title;
+  const b=document.createElement("strong");b.textContent=h.correct+"/"+h.total+" · "+h.xp+" XP";
+  el.append(a,b);$("history").append(el);
+ });
+}
+function persist(){
+ localStorage.setItem(STORE,JSON.stringify(stats));render();
+ if(user){clearTimeout(saveTimer);saveTimer=setTimeout(saveCloud,500)}
+}
+function screen(name){
+ ["home","courseScreen","lessonScreen","quizScreen","cardsScreen","experimentScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+async function awardXP(key,points){
+ if(!user||!db)return;
+ try{
+  await runTransaction(ref(db,"users/"+user.uid+"/gamification"),current=>{
+   current=current||{};current.awards=current.awards||{};
+   if(current.awards[key])return current;
+   current.xp=(Number(current.xp)||0)+points;
+   current.level=Math.floor(current.xp/100)+1;
+   current.awards[key]={xp:points,at:Date.now()};
+   return current;
+  });
+ }catch(e){console.warn("XP-Synchronisierung fehlgeschlagen",e)}
+}
+async function saveCloud(){
+ if(!user||!db)return;
+ try{
+  await set(ref(db,"users/"+user.uid+"/apps/sciencebase"),{
+   stats:{score:stats.score,correct:stats.correct,total:stats.total,completed:stats.completed},
+   history:stats.history.slice(0,10),updatedAt:Date.now()
+  });
+ }catch(e){console.warn(e)}
+}
+async function loadCloud(){
+ if(!user)return;
+ try{
+  const snap=await get(ref(db,"users/"+user.uid+"/apps/sciencebase"));
+  if(!snap.exists())return;
+  const d=snap.val();
+  if(d.stats){
+   stats.score=Math.max(stats.score,Number(d.stats.score)||0);
+   stats.correct=Math.max(stats.correct,Number(d.stats.correct)||0);
+   stats.total=Math.max(stats.total,Number(d.stats.total)||0);
+   stats.completed=[...new Set([...stats.completed,...(d.stats.completed||[])])];
+  }
+  if(Array.isArray(d.history)&&d.history.length>stats.history.length)stats.history=d.history;
+  persist();
+ }catch(e){console.warn(e)}
+}
+function openCourse(id){
+ currentCourse=id;const c=courses[id];
+ $("courseName").textContent=c.icon+" "+c.name;
+ $("courseTitle").textContent=c.name+" – Lektionen";
+ $("lessonList").innerHTML="";
+ const done=c.lessons.filter(l=>stats.completed.includes(l.id)).length;
+ $("courseProgress").textContent=done+"/"+c.lessons.length+" abgeschlossen";
+ $("courseBar").style.width=(done/c.lessons.length*100)+"%";
+ c.lessons.forEach((lesson,i)=>{
+  const button=document.createElement("button");button.className="course";button.style.width="100%";button.style.marginTop="12px";
+  const title=document.createElement("h3");title.textContent=(stats.completed.includes(lesson.id)?"✅ ":"📘 ")+(i+1)+". "+lesson.title;
+  const desc=document.createElement("p");desc.textContent=stats.completed.includes(lesson.id)?"Bereits abgeschlossen – du kannst die Lektion erneut lernen.":"Lektion lesen und anschließend dein Wissen testen.";
+  button.append(title,desc);button.addEventListener("click",()=>openLesson(lesson));$("lessonList").append(button);
+ });
+ screen("courseScreen");
+}
+function openLesson(lesson){
+ currentLesson=lesson;
+ $("lessonCategory").textContent=courses[currentCourse].name;
+ $("lessonNumber").textContent="LEKTION "+(courses[currentCourse].lessons.indexOf(lesson)+1);
+ $("lessonTitle").textContent=lesson.title;
+ $("lessonBody").innerHTML=lesson.body;
+ $("lessonFact").textContent=lesson.fact;
+ screen("lessonScreen");
+}
+function startQuiz(){
+ quizQuestions=currentLesson.questions.map(q=>({question:q[0],options:q.slice(1,5),correct:q[5]}));
+ questionIndex=0;lessonCorrect=0;lessonPoints=0;locked=false;
+ screen("quizScreen");renderQuestion();
+}
+function renderQuestion(){
+ const q=quizQuestions[questionIndex];
+ $("quizProgress").textContent="Frage "+(questionIndex+1)+"/"+quizQuestions.length;
+ $("quizBar").style.width=(questionIndex/quizQuestions.length*100)+"%";
+ $("question").textContent=q.question;
+ $("answers").innerHTML="";
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("nextQuestion").classList.add("hidden");
+ q.options.forEach((answer,i)=>{
+  const b=document.createElement("button");b.className="answer";b.textContent=answer;
+  b.addEventListener("click",()=>selectAnswer(i,b));$("answers").append(b);
+ });
+ $("quizPoints").textContent="⭐ "+lessonPoints+" Punkte";
+}
+async function selectAnswer(i,button){
+ if(locked)return;locked=true;
+ const q=quizQuestions[questionIndex],right=i===q.correct;
+ [...$("answers").children].forEach((b,index)=>{
+  b.disabled=true;
+  if(index===q.correct)b.classList.add("correct");
+ });
+ if(!right)button.classList.add("wrong");
+ stats.total++;
+ if(right){stats.correct++;lessonCorrect++;lessonPoints+=10}
+ $("feedback").textContent=right?"Richtig! 🎉 +10 Punkte.":"Nicht ganz! Die richtige Antwort ist: "+q.options[q.correct]+".";
+ $("feedback").classList.add("show");
+ $("nextQuestion").textContent=questionIndex===quizQuestions.length-1?"Ergebnis anzeigen →":"Weiter →";
+ $("nextQuestion").classList.remove("hidden");
+ $("quizPoints").textContent="⭐ "+lessonPoints+" Punkte";
+ persist();
+}
+async function finishLesson(){
+ const id=currentLesson.id;
+ const first=!stats.completed.includes(id);
+ const bonus=first?25:0;
+ const gained=lessonPoints+bonus;
+ if(first)stats.completed.push(id);
+ stats.score+=gained;
+ stats.history.unshift({title:currentLesson.title,correct:lessonCorrect,total:quizQuestions.length,xp:gained,date:Date.now()});
+ stats.history=stats.history.slice(0,10);
+ await awardXP("sciencebase_lesson_"+id,gained);
+ persist();
+ $("lessonTitle").textContent="Lektion abgeschlossen! 🎉";
+ $("lessonBody").innerHTML=`<h2>${lessonCorrect} von ${quizQuestions.length} richtig!</h2><p>Du hast ${lessonPoints} Punkte für richtige Antworten gesammelt.</p><p>${first?"Zusätzlich erhältst du 25 XP für deinen ersten Abschluss dieser Lektion.":"Du hast diese Lektion bereits abgeschlossen."}</p><div class="fact"><strong>Gesamt:</strong> ${gained} Punkte</div>`;
+ $("lessonFact").textContent="Wissenschaft macht Spaß!";
+ $("startLessonQuiz").textContent="Zurück zu den Lektionen";
+ $("startLessonQuiz").onclick=()=>{ $("startLessonQuiz").onclick=null;openCourse(currentCourse)};
+ screen("lessonScreen");
+}
+function showCards(){
+ cardIndex=0;cardFlipped=false;renderCard();screen("cardsScreen");
+}
+function renderCard(){
+ const c=cards[cardIndex];
+ $("cardFront").textContent=c[0];$("cardBack").textContent=c[1];
+ $("cardBack").classList.toggle("hidden",!cardFlipped);
+ $("cardCounter").textContent=(cardIndex+1)+"/"+cards.length;
+ $("cardBar").style.width=((cardIndex+1)/cards.length*100)+"%";
+ $("flipCard").textContent=cardFlipped?"Frage zeigen":"Antwort zeigen";
+}
+function showExperiment(id){
+ const e=experiments[id];$("experimentTitle").textContent=e.title;$("experimentBody").innerHTML=e.body;screen("experimentScreen");
+}
+document.querySelectorAll("[data-course]").forEach(b=>b.addEventListener("click",()=>openCourse(b.dataset.course)));
+document.querySelectorAll("[data-experiment]").forEach(b=>b.addEventListener("click",()=>showExperiment(b.dataset.experiment)));
+$("backHome").addEventListener("click",()=>screen("home"));
+$("backCourse").addEventListener("click",()=>openCourse(currentCourse));
+$("startLessonQuiz").addEventListener("click",startQuiz);
+$("cancelQuiz").addEventListener("click",()=>openLesson(currentLesson));
+$("nextQuestion").addEventListener("click",()=>{
+ if(questionIndex<quizQuestions.length-1){questionIndex++;locked=false;renderQuestion()}
+ else finishLesson();
+});
+$("openCards").addEventListener("click",showCards);
+$("cardsBack").addEventListener("click",()=>screen("home"));
+$("flashcard").addEventListener("click",()=>{cardFlipped=!cardFlipped;renderCard()});
+$("flipCard").addEventListener("click",()=>{cardFlipped=!cardFlipped;renderCard()});
+$("prevCard").addEventListener("click",()=>{cardIndex=(cardIndex-1+cards.length)%cards.length;cardFlipped=false;renderCard()});
+$("nextCard").addEventListener("click",()=>{cardIndex=(cardIndex+1)%cards.length;cardFlipped=false;renderCard()});
+$("experimentBack").addEventListener("click",()=>screen("home"));
+$("themeBtn").addEventListener("click",()=>{stats.dark=!stats.dark;persist()});
+$("loginBtn").addEventListener("click",async()=>{
+ if(!auth)return;
+ try{if(user)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider())}
+ catch(e){toast("Anmeldung fehlgeschlagen: "+e.message)}
+});
+render();
+try{
+ app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
+ onAuthStateChanged(auth,async u=>{
+  user=u;$("loginBtn").textContent=u?"Abmelden":"Anmelden";
+  if(u){await loadCloud();toast("Angemeldet – Cloud-Synchronisierung aktiv.")}
+ });
+}catch(e){console.warn("Firebase konnte nicht initialisiert werden",e)}
 </script>
-</body></html>
+</body>
+</html>
