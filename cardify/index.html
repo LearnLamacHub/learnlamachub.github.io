@@ -2,73 +2,736 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cardify</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Cardify – Smart Learning</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#222;font-family:Inter,Arial,sans-serif}header{padding:18px 6%;background:white;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}.logo{font-size:23px;font-weight:800}.orange{color:#ff7a00}main{max-width:900px;margin:35px auto;padding:15px}.card{background:white;border:1px solid #eee;border-radius:17px;padding:22px;margin:14px 0}button,input,select,textarea{font:inherit;padding:12px;border:1px solid #ddd;border-radius:10px;margin:4px}button{cursor:pointer;background:white}button:hover{border-color:#ff7a00}.primary{background:#ff7a00;color:white;border:0}input,textarea{width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.set{padding:17px;background:#fafafa;border:1px solid #eee;border-radius:13px}.flash{min-height:220px;display:grid;place-items:center;text-align:center;font-size:30px;font-weight:700;cursor:pointer;background:#fffaf5;border:1px solid #ffe4cc;border-radius:16px;padding:20px}.muted{color:#888;font-size:14px}.hidden{display:none!important}.bar{height:8px;background:#eee;border-radius:8px}.bar div{height:100%;background:#ff7a00;border-radius:8px}#auth{position:fixed;inset:0;background:#0008;z-index:5;display:grid;place-items:center;padding:15px}.authbox{background:white;padding:25px;border-radius:18px;width:min(420px,100%)}.authbox button{width:100%}
+:root{
+ --bg:#f6f7f9;--surface:#fff;--text:#202124;
+ --muted:#858585;--border:#e9e9e9;
+ --orange:#ff7a00;--soft:#fff3e8;
+ --green:#16a36a;--shadow:0 5px 24px #00000008;
+}
+body.dark{
+ --bg:#151515;--surface:#222;--text:#f5f5f5;
+ --muted:#aaa;--border:#363636;--soft:#352719;
+ --shadow:0 5px 24px #00000020;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ transition:.2s;
+}
+button,input,textarea,select{font:inherit}
+button{
+ border:1px solid var(--border);background:var(--surface);
+ color:var(--text);padding:11px 15px;border-radius:11px;
+ cursor:pointer;transition:.15s;
+}
+button:hover{border-color:var(--orange);transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary{background:var(--orange);color:white;border-color:var(--orange)}
+.danger{color:#e34b4b}
+header{
+ background:var(--surface);border-bottom:1px solid var(--border);
+ padding:15px 5%;display:flex;align-items:center;
+ justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3;
+}
+.logo{font-size:24px;font-weight:850;letter-spacing:-1px}
+.orange{color:var(--orange)}
+.header-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+main{max-width:1050px;margin:30px auto;padding:0 17px 70px}
+h1{font-size:clamp(27px,5vw,38px);letter-spacing:-1.3px;margin-bottom:5px}
+h2{letter-spacing:-.5px}
+.muted{color:var(--muted);font-size:14px}
+.card{
+ background:var(--surface);border:1px solid var(--border);
+ border-radius:18px;padding:21px;margin:15px 0;box-shadow:var(--shadow);
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px}
+.stat{padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.stat strong{display:block;font-size:27px;margin-top:8px}
+.stat-icon{font-size:22px}
+input,textarea,select{
+ width:100%;padding:12px;border:1px solid var(--border);
+ background:var(--surface);color:var(--text);border-radius:10px;
+ margin:5px 0;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--orange)}
+textarea{resize:vertical;min-height:85px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.row button{flex:0 0 auto}
+.set{
+ padding:17px;border:1px solid var(--border);
+ border-radius:14px;background:var(--bg);min-width:0;
+}
+.set h3{margin-top:0;overflow-wrap:anywhere}
+.set-actions{display:flex;gap:6px;flex-wrap:wrap}
+.set-actions button{font-size:13px}
+.bar{height:9px;background:var(--border);border-radius:20px;overflow:hidden}
+.bar div{height:100%;background:var(--orange);transition:.3s}
+.flash{
+ min-height:235px;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;text-align:center;
+ font-size:clamp(22px,4vw,32px);font-weight:750;
+ padding:25px;border:1px solid #ffdbbd;border-radius:18px;
+ background:var(--soft);cursor:pointer;overflow-wrap:anywhere;
+}
+.flash img{max-width:100%;max-height:160px;object-fit:contain;border-radius:10px}
+.hidden{display:none!important}
+.badge{
+ display:inline-block;padding:5px 10px;border-radius:20px;
+ background:var(--soft);color:var(--orange);font-size:12px;font-weight:700;
+}
+#auth{
+ position:fixed;inset:0;background:#0009;z-index:10;
+ display:grid;place-items:center;padding:15px;
+}
+.authbox{
+ width:min(420px,100%);background:var(--surface);
+ border-radius:20px;padding:25px;
+}
+.authbox button{width:100%;margin:4px 0}
+.authbox input{margin:6px 0}
+.achievement{
+ border:1px solid var(--border);border-radius:13px;
+ padding:14px;background:var(--bg);
+}
+.achievement.locked{opacity:.4}
+#message{min-height:20px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 12px}
+.tabs button{white-space:nowrap}
+.tabs button.active{background:var(--soft);border-color:var(--orange);color:var(--orange)}
+.card-entry{
+ padding:13px;border:1px solid var(--border);
+ border-radius:12px;margin:10px 0;
+}
+.card-entry img{max-width:100px;max-height:75px;object-fit:cover}
+footer{text-align:center;color:var(--muted);padding:20px}
+@media(max-width:600px){
+ header{padding:12px 14px}
+ .logo{font-size:21px}
+ main{margin-top:20px}
+ .card{padding:16px}
+ .header-right button{padding:9px;font-size:12px}
+}
 </style>
 </head>
 <body>
-<header><div class="logo">Card<span class="orange">ify.</span></div><div><span id="userLabel">Gastmodus</span> <button id="loginBtn">Anmelden</button><button id="logoutBtn" class="hidden">Abmelden</button></div></header>
+
+<header>
+ <div class="logo">Card<span class="orange">ify.</span></div>
+ <div class="header-right">
+  <span id="userLabel" class="muted">Gastmodus</span>
+  <button id="themeBtn" title="Design wechseln">🌙</button>
+  <button id="loginBtn" class="primary">Anmelden</button>
+  <button id="logoutBtn" class="hidden">Abmelden</button>
+ </div>
+</header>
+
 <main>
-<h1>Dein Wissen. Deine Karten. 📚</h1><p class="muted">Erstelle Lernsets und lerne überall weiter.</p>
-<div class="grid">
-<div class="card">📇 Karten <h2 id="totalCards">0</h2></div>
-<div class="card">✅ Gewusst <h2 id="knownCount">0</h2></div>
-<div class="card">📖 Lernsets <h2 id="setCount">0</h2></div>
-</div>
-<section id="overview">
-<div class="card"><h2>Deine Lernsets</h2><div id="sets" class="grid"></div></div>
-<div class="card"><h2>Neues Lernset</h2><input id="setName" placeholder="Name des Lernsets"><input id="setDescription" placeholder="Beschreibung"><button class="primary" id="createSet">+ Lernset erstellen</button></div>
-<div class="card"><h3>Daten sichern</h3><button id="export">JSON exportieren</button><input id="importFile" type="file" accept=".json,application/json"><button id="import">JSON importieren</button><p id="message" class="muted"></p></div>
-</section>
-<section id="editor" class="hidden">
-<div class="card"><button id="back">← Zurück</button><h2 id="currentSet"></h2><p id="description"></p><div class="grid"><input id="front" placeholder="Vorderseite / Frage"><input id="backText" placeholder="Rückseite / Antwort"></div><button class="primary" id="addCard">Karte hinzufügen</button><div id="cardList"></div></div>
-</section>
-<section id="study" class="hidden">
-<div class="card"><button id="backStudy">← Zurück</button><h2 id="studyTitle"></h2><p id="studyNumber" class="muted"></p><div class="bar"><div id="studyProgress" style="width:0%"></div></div><div class="flash" id="flash">Karte</div><p style="text-align:center"><button id="flip">Umdrehen ↻</button></p><div class="grid"><button id="unknown">↻ Noch üben</button><button class="primary" id="known">✓ Gewusst</button></div><button id="testMode">Prüfungsmodus</button><p id="studyFeedback"></p></div>
-</section>
+ <section id="overview">
+  <h1>Dein Wissen. Deine Karten. 📚</h1>
+  <p class="muted">Lerne intelligenter mit Cardify.</p>
+
+  <div class="card">
+   <div class="row">
+    <div>
+     <span class="badge">DEIN LERNLEVEL</span>
+     <h2 id="levelName">Level 1 – Anfänger</h2>
+     <p class="muted"><span id="xp">0</span> XP insgesamt</p>
+    </div>
+    <div style="text-align:right">
+     <strong style="font-size:30px">⭐ <span id="level">1</span></strong>
+     <p class="muted">Dein Level</p>
+    </div>
+   </div>
+   <div class="bar"><div id="xpBar" style="width:0%"></div></div>
+   <p class="muted" id="xpNext">Noch 100 XP bis Level 2</p>
+   <div class="row">
+    <div>🔥 <strong id="streak">0</strong> Tage Lernserie</div>
+    <div>🏆 <strong id="achievementCount">0</strong> Erfolge</div>
+   </div>
+   <p class="muted" id="syncStatus">XP werden mit deinem Konto synchronisiert.</p>
+  </div>
+
+  <div class="grid">
+   <div class="stat"><span class="stat-icon">📇</span><strong id="totalCards">0</strong><span class="muted">Karteikarten</span></div>
+   <div class="stat"><span class="stat-icon">📚</span><strong id="setCount">0</strong><span class="muted">Lernsets</span></div>
+   <div class="stat"><span class="stat-icon">✅</span><strong id="knownCount">0</strong><span class="muted">Beherrschte Karten</span></div>
+   <div class="stat"><span class="stat-icon">⏰</span><strong id="dueCount">0</strong><span class="muted">Fällige Wiederholungen</span></div>
+  </div>
+
+  <div class="tabs">
+   <button class="active" data-tab="sets">📚 Lernsets</button>
+   <button data-tab="stats">📊 Statistiken</button>
+   <button data-tab="achievements">🏆 Erfolge</button>
+  </div>
+
+  <section id="tab-sets">
+   <div class="card">
+    <div class="row">
+     <h2>Deine Lernsets</h2>
+     <button id="createQuick" class="primary">+ Erstellen</button>
+    </div>
+    <input id="search" placeholder="🔎 Lernsets suchen ...">
+    <div id="sets" class="grid"></div>
+    <p id="emptySets" class="muted">Noch keine Lernsets vorhanden.</p>
+   </div>
+
+   <div class="card" id="createPanel">
+    <h2>Neues Lernset erstellen</h2>
+    <input id="setName" placeholder="Name des Lernsets">
+    <input id="setDescription" placeholder="Beschreibung">
+    <button class="primary" id="createSet">+ Lernset erstellen</button>
+   </div>
+
+   <div class="card">
+    <h2>📦 Daten sichern und teilen</h2>
+    <p class="muted">Exportiere deine Lernsets oder importiere fremde Lernsets.</p>
+    <div class="row">
+     <button id="export">JSON exportieren</button>
+     <button id="exportSet">Aktuelles Lernset teilen</button>
+    </div>
+    <input id="importFile" type="file" accept=".json,application/json">
+    <button id="import">JSON importieren</button>
+    <p id="message" class="muted"></p>
+   </div>
+  </section>
+
+  <section id="tab-stats" class="hidden">
+   <div class="card">
+    <h2>📊 Dein Lernfortschritt</h2>
+    <div class="grid">
+     <div class="stat"><strong id="statXP">0</strong><span class="muted">XP</span></div>
+     <div class="stat"><strong id="statCards">0</strong><span class="muted">Karten gesamt</span></div>
+     <div class="stat"><strong id="statKnown">0%</strong><span class="muted">Beherrscht</span></div>
+     <div class="stat"><strong id="statSets">0</strong><span class="muted">Lernsets</span></div>
+    </div>
+    <h3>Kartenfortschritt</h3>
+    <div class="bar"><div id="masteryBar" style="width:0%"></div></div>
+    <p class="muted" id="masteryText">Noch keine Karten gelernt.</p>
+   </div>
+   <div class="card">
+    <h2>🌟 Lernaktivität</h2>
+    <p>Deine bisherige Lernserie: <strong id="statStreak">0 Tage</strong></p>
+    <p>Deine Gesamt-XP: <strong id="statTotalXP">0</strong></p>
+    <p class="muted">Die XP werden über alle LearnlamaHub-Websites gemeinsam gezählt.</p>
+   </div>
+  </section>
+
+  <section id="tab-achievements" class="hidden">
+   <div class="card">
+    <h2>🏆 Deine Erfolge</h2>
+    <p class="muted">Schalte neue Abzeichen frei und sammle XP.</p>
+    <div id="achievements" class="grid"></div>
+   </div>
+  </section>
+ </section>
+
+ <section id="editor" class="hidden">
+  <div class="card">
+   <button id="back">← Zurück</button>
+   <h1 id="currentSet"></h1>
+   <p class="muted" id="description"></p>
+   <h2>Neue Karte hinzufügen</h2>
+   <input id="front" placeholder="Vorderseite / Frage">
+   <textarea id="backText" placeholder="Rückseite / Antwort"></textarea>
+   <input id="imageURL" type="url" placeholder="Bild-URL (optional)">
+   <button class="primary" id="addCard">+ Karte hinzufügen</button>
+   <hr style="border:0;border-top:1px solid var(--border);margin:22px 0">
+   <h2>Deine Karten</h2>
+   <div id="cardList"></div>
+  </div>
+ </section>
+
+ <section id="study" class="hidden">
+  <div class="card">
+   <button id="backStudy">← Zurück</button>
+   <div class="row">
+    <h2 id="studyTitle"></h2>
+    <span class="badge" id="studyMode">Lernmodus</span>
+   </div>
+   <p class="muted" id="studyNumber"></p>
+   <div class="bar"><div id="studyProgress" style="width:0%"></div></div>
+   <p class="muted" style="text-align:center">Tippe auf die Karte, um sie umzudrehen.</p>
+   <div class="flash" id="flash">Karte</div>
+   <p style="text-align:center"><button id="flip">Umdrehen ↻</button></p>
+   <div class="grid">
+    <button id="unknown">↻ Noch üben</button>
+    <button class="primary" id="known">✓ Gewusst (+5 XP)</button>
+   </div>
+   <p id="studyFeedback" class="muted"></p>
+   <button id="testMode">📝 Prüfungsmodus starten</button>
+  </div>
+ </section>
 </main>
-<div id="auth" class="hidden"><div class="authbox">
-<h2>Cardify-Konto</h2><p class="muted">Synchronisiere deine Lernkarten.</p>
-<input id="email" type="email" placeholder="E-Mail"><input id="password" type="password" placeholder="Passwort">
-<button class="primary" id="emailLogin">Anmelden</button><button id="register">Registrieren</button>
-<hr><button id="google">Google</button><button id="microsoft">Microsoft</button><button id="github">GitHub</button><button id="reset">Passwort zurücksetzen</button><button id="closeAuth">Schließen</button><p id="authMessage" class="muted"></p>
-</div></div>
+
+<footer>Cardify · Ein Teil von LearnlamaHub</footer>
+
+<div id="auth" class="hidden">
+ <div class="authbox">
+  <h2>Cardify-Konto</h2>
+  <p class="muted">Melde dich an, um Lernkarten und XP zu synchronisieren.</p>
+  <input id="email" type="email" placeholder="E-Mail-Adresse">
+  <input id="password" type="password" placeholder="Passwort">
+  <button class="primary" id="emailLogin">Anmelden</button>
+  <button id="register">Konto erstellen</button>
+  <hr>
+  <button id="google">Google</button>
+  <button id="microsoft">Microsoft</button>
+  <button id="github">GitHub</button>
+  <button id="reset">Passwort zurücksetzen</button>
+  <button id="closeAuth">Schließen</button>
+  <p id="authMessage" class="muted"></p>
+ </div>
+</div>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-const config={apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",authDomain:"learnlamachubfirebase.firebaseapp.com",databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",projectId:"learnlamachubfirebase",storageBucket:"learnlamachubfirebase.firebasestorage.app",messagingSenderId:"261714896712",appId:"1:261714896712:web:b166665f3b32799f52357d"};
-const app=initializeApp(config),auth=getAuth(app),db=getDatabase(app),APP="cardify";
+import{
+ getAuth,onAuthStateChanged,GoogleAuthProvider,GithubAuthProvider,
+ OAuthProvider,signInWithPopup,signInWithEmailAndPassword,
+ createUserWithEmailAndPassword,sendPasswordResetEmail,signOut
+}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import{
+ getDatabase,ref,set,onValue,runTransaction
+}from"https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+/* FIREBASE */
+const config={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
+};
+
+const app=initializeApp(config);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const APP="cardify";
 const $=id=>document.getElementById(id);
-let user=null,current=null,position=0,flipped=false,exam=false,saveTimer;
+
+let user=null;
+let current=null;
+let position=0;
+let flipped=false;
+let exam=false;
+let studyCards=[];
+let cloudReady=false;
+let appUnsubscribe=null;
+let profileUnsubscribe=null;
+let saveTimer=null;
+let remoteRevision=0;
+
 let data={sets:[]};
-try{data=JSON.parse(localStorage.cardifyV3)||data}catch{}
-function save(){localStorage.cardifyV3=JSON.stringify(data);if(user){clearTimeout(saveTimer);saveTimer=setTimeout(()=>set(ref(db,`users/${user.uid}/apps/${APP}`),data).catch(showError),500)}render()}
-function showError(e){$("message").textContent="Speichern fehlgeschlagen: "+e.message}
-function view(id){["overview","editor","study"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function render(){let total=0,known=0;data.sets.forEach(s=>s.cards.forEach(c=>{total++;if(c.known)known++}));$("totalCards").textContent=total;$("knownCount").textContent=known;$("setCount").textContent=data.sets.length;$("sets").innerHTML="";data.sets.forEach(s=>{let d=document.createElement("div");d.className="set";let h=document.createElement("h3");h.textContent=s.name;let p=document.createElement("p");p.textContent=s.description+" · "+s.cards.length+" Karten";let edit=document.createElement("button");edit.textContent="Bearbeiten";edit.onclick=()=>openSet(s.id);let learn=document.createElement("button");learn.textContent="Lernen";learn.onclick=()=>studySet(s.id);d.append(h,p,edit,learn);$("sets").append(d)})}
-$("createSet").onclick=()=>{let name=$("setName").value.trim();if(!name)return;data.sets.push({id:crypto.randomUUID(),name,description:$("setDescription").value,cards:[]});$("setName").value=$("setDescription").value="";save()};
-function openSet(id){current=data.sets.find(s=>s.id===id);$("currentSet").textContent=current.name;$("description").textContent=current.description;renderCards();view("editor")}
-function renderCards(){$("cardList").innerHTML="";current.cards.forEach((c,i)=>{let d=document.createElement("div");d.className="set";let p=document.createElement("p");p.textContent=c.front+" → "+c.back;let del=document.createElement("button");del.textContent="Löschen";del.onclick=()=>{current.cards.splice(i,1);save();renderCards()};let edit=document.createElement("button");edit.textContent="Bearbeiten";edit.onclick=()=>{let a=prompt("Vorderseite",c.front);if(a===null)return;let b=prompt("Rückseite",c.back);if(b===null)return;c.front=a;c.back=b;save();renderCards()};d.append(p,edit,del);$("cardList").append(d)})}
-$("addCard").onclick=()=>{let a=$("front").value.trim(),b=$("backText").value.trim();if(!a||!b)return;current.cards.push({front:a,back:b,known:false});$("front").value=$("backText").value="";save();renderCards()};
-function studySet(id){current=data.sets.find(s=>s.id===id);if(!current.cards.length){alert("Dieses Lernset hat noch keine Karten.");return}position=0;exam=false;view("study");renderStudy()}
-function renderStudy(){let c=current.cards[position];flipped=false;$("studyTitle").textContent=current.name;$("studyNumber").textContent=`Karte ${position+1} von ${current.cards.length}`;$("studyProgress").style.width=(position/current.cards.length*100)+"%";$("flash").textContent=c.front;$("studyFeedback").textContent=""}
-function flip(){if(!current)return;flipped=!flipped;$("flash").textContent=flipped?current.cards[position].back:current.cards[position].front}
-function mark(known){if(!current)return;current.cards[position].known=known;save();if(exam){$("studyFeedback").textContent=known?"Als gewusst markiert":"Zum Wiederholen vorgemerkt"};position++;if(position>=current.cards.length){position=0;if(exam){$("studyFeedback").textContent="Runde beendet! Alle Karten wurden durchgesehen.";exam=false;return}}renderStudy()}
-$("flip").onclick=flip;$("flash").onclick=flip;$("known").onclick=()=>mark(true);$("unknown").onclick=()=>mark(false);$("testMode").onclick=()=>{exam=true;position=0;renderStudy()};
-$("back").onclick=()=>{view("overview");render()};$("backStudy").onclick=()=>{view("overview");render()};
-$("export").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="cardify-backup.json";a.click();URL.revokeObjectURL(a.href)};
-$("import").onclick=async()=>{let f=$("importFile").files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.sets))throw Error("Ungültiges Format");data=x;save();$("message").textContent="Import erfolgreich."}catch(e){$("message").textContent="Import fehlgeschlagen: "+e.message}};
-$("loginBtn").onclick=()=> $("auth").classList.remove("hidden");$("closeAuth").onclick=()=> $("auth").classList.add("hidden");
-$("emailLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-$("register").onclick=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}catch(e){$("authMessage").textContent=e.message}};
-async function provider(p){try{await signInWithPopup(auth,p)}catch(e){$("authMessage").textContent=e.message}}
-$("google").onclick=()=>provider(new GoogleAuthProvider());$("github").onclick=()=>provider(new GithubAuthProvider());$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
-$("reset").onclick=async()=>{try{await sendPasswordResetEmail(auth,$("email").value);$("authMessage").textContent="E-Mail versendet."}catch(e){$("authMessage").textContent=e.message}};
+let profile={xp:0,streak:0,lastStudyDate:null,awards:{},achievements:{}};
+
+const achievements=[
+ {id:"first",name:"Erster Schritt",icon:"🌱",desc:"Sammle 5 XP.",xp:5},
+ {id:"beginner",name:"Lernstarter",icon:"📚",desc:"Sammle 50 XP.",xp:50},
+ {id:"dedicated",name:"Fleißig",icon:"🔥",desc:"Sammle 250 XP.",xp:250},
+ {id:"expert",name:"Experte",icon:"🧠",desc:"Sammle 500 XP.",xp:500},
+ {id:"master",name:"Meister",icon:"👑",desc:"Sammle 1000 XP.",xp:1000},
+ {id:"legend",name:"Legende",icon:"🏆",desc:"Sammle 5000 XP.",xp:5000}
+];
+
+function localDate(){
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function dateDiff(a,b){
+ return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+}
+function levelFor(xp){return Math.floor(Math.max(0,xp)/100)+1}
+function levelName(level){
+ if(level>=50)return"Legende";
+ if(level>=25)return"Meister";
+ if(level>=15)return"Experte";
+ if(level>=10)return"Profi";
+ if(level>=5)return"Fortgeschritten";
+ return"Anfänger";
+}
+function normalizeData(x){
+ if(!x||!Array.isArray(x.sets))return{sets:[]};
+ x.sets.forEach(s=>{
+  s.cards=Array.isArray(s.cards)?s.cards:[];
+  s.cards.forEach(c=>{
+   c.id=c.id||crypto.randomUUID();
+   c.ease=Number(c.ease)||2.5;
+   c.interval=Number(c.interval)||0;
+   c.reps=Number(c.reps)||0;
+   c.dueAt=Number(c.dueAt)||0;
+   c.known=!!c.known;
+  });
+ });
+ return x;
+}
+function normalizeProfile(p){
+ return{
+  xp:Number(p?.xp)||0,
+  streak:Number(p?.streak)||0,
+  lastStudyDate:p?.lastStudyDate||null,
+  awards:p?.awards||{},
+  achievements:p?.achievements||{}
+ };
+}
+function showMessage(t){$("message").textContent=t}
+function showAuthMessage(t){$("authMessage").textContent=t}
+function view(id){
+ ["overview","editor","study"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+}
+function save(){
+ localStorage.cardifyV4=JSON.stringify(data);
+ if(user&&cloudReady){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+   try{
+    await set(ref(db,`users/${user.uid}/apps/${APP}`),data);
+   }catch(e){showMessage("Cloud-Speicherung fehlgeschlagen: "+e.message)}
+  },500);
+ }
+ render();
+}
+function renderProfile(){
+ const xp=profile.xp;
+ const level=levelFor(xp);
+ const progress=xp%100;
+ $("xp").textContent=xp;
+ $("level").textContent=level;
+ $("levelName").textContent=`Level ${level} – ${levelName(level)}`;
+ $("xpBar").style.width=progress+"%";
+ $("xpNext").textContent=`${100-progress} XP bis Level ${level+1}`;
+ $("streak").textContent=profile.streak;
+ $("achievementCount").textContent=Object.keys(profile.achievements).length;
+ $("statXP").textContent=xp;
+ $("statTotalXP").textContent=xp;
+ $("statStreak").textContent=profile.streak+" Tage";
+ $("syncStatus").textContent=user?"☁️ XP und Profil sind mit deinem Konto verbunden.":"🔒 Melde dich an, um deine XP kontoübergreifend zu synchronisieren.";
+ renderAchievements();
+}
+async function awardXP(cardId){
+ if(!user){
+  $("studyFeedback").textContent="Melde dich an, um XP zu sammeln und zu synchronisieren.";
+  return;
+ }
+ const today=localDate();
+ const awardKey=`cardify_${cardId}_${today}`;
+ const profileRef=ref(db,`users/${user.uid}/gamification`);
+ try{
+  const result=await runTransaction(profileRef,p=>{
+   p=normalizeProfile(p);
+   if(p.awards[awardKey])return p;
+   p.xp+=5;
+   p.awards[awardKey]=true;
+   if(p.lastStudyDate!==today){
+    if(p.lastStudyDate&&dateDiff(p.lastStudyDate,today)===1)p.streak++;
+    else if(p.lastStudyDate!==today)p.streak=1;
+    p.lastStudyDate=today;
+   }
+   achievements.forEach(a=>{
+    if(p.xp>=a.xp)p.achievements[a.id]=true;
+   });
+   return p;
+  });
+  if(result.committed){
+   profile=normalizeProfile(result.snapshot.val());
+   renderProfile();
+   $("studyFeedback").textContent="🎉 +5 XP! Deine Punkte wurden kontoübergreifend gespeichert.";
+  }else{
+   $("studyFeedback").textContent="Diese Karte wurde heute bereits für XP gewertet.";
+  }
+ }catch(e){
+  $("studyFeedback").textContent="XP konnten nicht gespeichert werden: "+e.message;
+ }
+}
+function renderAchievements(){
+ $("achievements").innerHTML="";
+ achievements.forEach(a=>{
+  const unlocked=!!profile.achievements[a.id];
+  const d=document.createElement("div");
+  d.className="achievement"+(unlocked?"":" locked");
+  const h=document.createElement("h3");
+  h.textContent=a.icon+" "+a.name;
+  const p=document.createElement("p");
+  p.className="muted";p.textContent=a.desc;
+  const b=document.createElement("span");
+  b.className="badge";b.textContent=unlocked?"Freigeschaltet":"Gesperrt";
+  d.append(h,p,b);
+  $("achievements").append(d);
+ });
+}
+function render(){
+ let total=0,known=0,due=0;
+ const now=Date.now();
+ data.sets.forEach(s=>s.cards.forEach(c=>{
+  total++;
+  if(c.known)known++;
+  if(!c.dueAt||c.dueAt<=now)due++;
+ }));
+ $("totalCards").textContent=total;
+ $("knownCount").textContent=known;
+ $("setCount").textContent=data.sets.length;
+ $("dueCount").textContent=due;
+ $("statCards").textContent=total;
+ $("statKnown").textContent=total?Math.round(known/total*100)+"%":"0%";
+ $("statSets").textContent=data.sets.length;
+ $("masteryBar").style.width=(total?known/total*100:0)+"%";
+ $("masteryText").textContent=`${known} von ${total} Karten beherrscht.`;
+ $("sets").innerHTML="";
+ const query=$("search").value.toLowerCase();
+ let visible=0;
+ data.sets.filter(s=>(s.name+" "+s.description).toLowerCase().includes(query)).forEach(s=>{
+  visible++;
+  const d=document.createElement("div");d.className="set";
+  const h=document.createElement("h3");h.textContent=s.name;
+  const p=document.createElement("p");p.className="muted";
+  p.textContent=(s.description||"Keine Beschreibung")+" · "+s.cards.length+" Karten";
+  const actions=document.createElement("div");actions.className="set-actions";
+  const edit=document.createElement("button");edit.textContent="Bearbeiten";edit.onclick=()=>openSet(s.id);
+  const learn=document.createElement("button");learn.className="primary";learn.textContent="Lernen";learn.onclick=()=>studySet(s.id,false);
+  const dueBtn=document.createElement("button");dueBtn.textContent="⏰ Wiederholen";dueBtn.onclick=()=>studySet(s.id,true);
+  const share=document.createElement("button");share.textContent="Teilen";share.onclick=()=>shareSet(s);
+  const del=document.createElement("button");del.className="danger";del.textContent="Löschen";del.onclick=()=>deleteSet(s.id);
+  actions.append(edit,learn,dueBtn,share,del);
+  d.append(h,p,actions);$("sets").append(d);
+ });
+ $("emptySets").classList.toggle("hidden",visible>0);
+ renderProfile();
+}
+function createSet(){
+ const name=$("setName").value.trim();
+ if(!name)return alert("Bitte gib einen Namen ein.");
+ data.sets.push({id:crypto.randomUUID(),name,description:$("setDescription").value.trim(),cards:[]});
+ $("setName").value="";$("setDescription").value="";
+ save();
+}
+function openSet(id){
+ current=data.sets.find(s=>s.id===id);
+ if(!current)return;
+ $("currentSet").textContent=current.name;
+ $("description").textContent=current.description;
+ renderCards();view("editor");
+}
+function renderCards(){
+ $("cardList").innerHTML="";
+ current.cards.forEach((c,i)=>{
+  const d=document.createElement("div");d.className="card-entry";
+  const p=document.createElement("p");p.textContent=c.front+" → "+c.back;
+  const meta=document.createElement("p");meta.className="muted";
+  meta.textContent=c.known?"✅ Beherrscht":"📖 Noch in Übung";
+  const actions=document.createElement("div");actions.className="row";
+  const edit=document.createElement("button");edit.textContent="Bearbeiten";
+  edit.onclick=()=>{
+   const a=prompt("Vorderseite",c.front);if(a===null)return;
+   const b=prompt("Rückseite",c.back);if(b===null)return;
+   const image=prompt("Bild-URL (leer lassen zum Entfernen)",c.image||"");
+   if(image===null)return;
+   c.front=a.trim();c.back=b.trim();c.image=image.trim();
+   save();renderCards();
+  };
+  const del=document.createElement("button");del.className="danger";del.textContent="Löschen";
+  del.onclick=()=>{if(confirm("Karte wirklich löschen?")){current.cards.splice(i,1);save();renderCards()}};
+  actions.append(edit,del);d.append(p,meta);
+  if(c.image){const img=document.createElement("img");img.src=c.image;img.alt="Karte";img.loading="lazy";d.append(img)}
+  d.append(actions);$("cardList").append(d);
+ });
+}
+async function addCard(){
+ const front=$("front").value.trim(),back=$("backText").value.trim(),image=$("imageURL").value.trim();
+ if(!front||!back)return alert("Bitte beide Kartenseiten ausfüllen.");
+ if(image&&!/^https?:\/\//i.test(image))return alert("Bitte eine gültige Bild-URL verwenden.");
+ current.cards.push({id:crypto.randomUUID(),front,back,image,known:false,ease:2.5,interval:0,reps:0,dueAt:0});
+ $("front").value=$("backText").value=$("imageURL").value="";
+ save();renderCards();
+}
+function deleteSet(id){
+ if(!confirm("Dieses Lernset wirklich löschen?"))return;
+ data.sets=data.sets.filter(s=>s.id!==id);save();
+}
+function shareSet(s){
+ const blob=new Blob([JSON.stringify({sets:[s]},null,2)],{type:"application/json"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=s.name.replace(/[^a-z0-9äöü]/gi,"_")+".json";a.click();
+ URL.revokeObjectURL(a.href);
+}
+function studySet(id,dueOnly){
+ current=data.sets.find(s=>s.id===id);
+ if(!current)return;
+ studyCards=dueOnly?current.cards.filter(c=>!c.dueAt||c.dueAt<=Date.now()):[...current.cards];
+ if(!studyCards.length){alert(dueOnly?"Keine Wiederholungen fällig! 🎉":"Dieses Lernset enthält noch keine Karten.");return}
+ position=0;exam=false;view("study");renderStudy();
+}
+function renderStudy(){
+ const c=studyCards[position];if(!c)return;
+ flipped=false;
+ $("studyTitle").textContent=current.name;
+ $("studyNumber").textContent=`Karte ${position+1} von ${studyCards.length}`;
+ $("studyProgress").style.width=(position/studyCards.length*100)+"%";
+ $("studyMode").textContent=exam?"Prüfungsmodus":"Lernmodus";
+ renderFlash();
+ $("studyFeedback").textContent="";
+}
+function renderFlash(){
+ const c=studyCards[position];$("flash").innerHTML="";
+ if(c.image&&!flipped){
+  const img=document.createElement("img");img.src=c.image;img.alt="Lernkartenbild";$("flash").append(img);
+ }
+ const t=document.createElement("div");t.textContent=flipped?c.back:c.front;
+ $("flash").append(t);
+}
+function flip(){
+ if(!studyCards.length)return;
+ flipped=!flipped;renderFlash();
+}
+function updateSchedule(c,known){
+ if(known){
+  c.reps=(c.reps||0)+1;
+  if(c.reps===1)c.interval=1;
+  else if(c.reps===2)c.interval=3;
+  else c.interval=Math.round((c.interval||3)*(c.ease||2.5));
+  c.ease=Math.max(1.3,(c.ease||2.5)+0.1);
+  c.known=c.interval>=7;
+  c.dueAt=Date.now()+c.interval*86400000;
+ }else{
+  c.reps=0;c.interval=0;c.ease=Math.max(1.3,(c.ease||2.5)-0.2);
+  c.known=false;c.dueAt=Date.now()+10*60*1000;
+ }
+}
+async function mark(known){
+ const c=studyCards[position];if(!c)return;
+ updateSchedule(c,known);
+ save();
+ if(known&&!exam)await awardXP(c.id);
+ else if(!known&&!exam)$("studyFeedback").textContent="Kein Problem! Diese Karte kommt bald wieder.";
+ position++;
+ if(position>=studyCards.length){
+  $("studyProgress").style.width="100%";
+  $("flash").textContent="🎉 Runde beendet!";
+  $("studyNumber").textContent="Alle Karten durchgesehen.";
+  $("known").disabled=true;$("unknown").disabled=true;
+  $("studyFeedback").textContent=exam?"Prüfung beendet!":"Super gelernt!";
+  exam=false;
+  return;
+ }
+ renderStudy();
+}
+function startExam(){
+ if(!studyCards.length)return;
+ exam=true;position=0;
+ $("known").disabled=false;$("unknown").disabled=false;
+ renderStudy();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="cardify-backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+async function importData(){
+ const f=$("importFile").files[0];if(!f)return showMessage("Bitte zuerst eine JSON-Datei auswählen.");
+ try{
+  const x=normalizeData(JSON.parse(await f.text()));
+  if(!Array.isArray(x.sets))throw Error("Ungültiges Format.");
+  x.sets.forEach(s=>{if(!s.id)s.id=crypto.randomUUID()});
+  if(!confirm(`${x.sets.length} Lernsets importieren?`))return;
+  data.sets.push(...x.sets);
+  save();showMessage("Import erfolgreich!");
+ }catch(e){showMessage("Import fehlgeschlagen: "+e.message)}
+}
+function setTheme(dark){
+ document.body.classList.toggle("dark",dark);
+ $("themeBtn").textContent=dark?"☀️":"🌙";
+ localStorage.cardifyTheme=dark?"dark":"light";
+}
+$("themeBtn").onclick=()=>setTheme(!document.body.classList.contains("dark"));
+$("createSet").onclick=createSet;
+$("createQuick").onclick=()=>$("setName").focus();
+$("addCard").onclick=addCard;
+$("back").onclick=()=>{view("overview");render()};
+$("backStudy").onclick=()=>{view("overview");$("known").disabled=false;$("unknown").disabled=false;render()};
+$("flip").onclick=flip;$("flash").onclick=flip;
+$("known").onclick=()=>mark(true);$("unknown").onclick=()=>mark(false);
+$("testMode").onclick=startExam;
+$("export").onclick=exportData;
+$("exportSet").onclick=()=>current?shareSet(current):showMessage("Öffne zuerst ein Lernset.");
+$("import").onclick=importData;
+$("search").oninput=render;
+$("loginBtn").onclick=()=>$("auth").classList.remove("hidden");
+$("closeAuth").onclick=()=>$("auth").classList.add("hidden");
+$("emailLogin").onclick=async()=>{
+ try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}
+ catch(e){showAuthMessage(e.message)}
+};
+$("register").onclick=async()=>{
+ try{await createUserWithEmailAndPassword(auth,$("email").value,$("password").value)}
+ catch(e){showAuthMessage(e.message)}
+};
+async function provider(p){
+ try{await signInWithPopup(auth,p)}
+ catch(e){showAuthMessage(e.message)}
+}
+$("google").onclick=()=>provider(new GoogleAuthProvider());
+$("github").onclick=()=>provider(new GithubAuthProvider());
+$("microsoft").onclick=()=>provider(new OAuthProvider("microsoft.com"));
+$("reset").onclick=async()=>{
+ try{await sendPasswordResetEmail(auth,$("email").value);showAuthMessage("E-Mail zum Zurücksetzen versendet.")}
+ catch(e){showAuthMessage(e.message)}
+};
 $("logoutBtn").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{user=u;$("userLabel").textContent=u?(u.displayName||u.email):"Gastmodus";$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);if(u)onValue(ref(db,`users/${u.uid}/apps/${APP}`),s=>{if(s.exists()){data=s.val();localStorage.cardifyV3=JSON.stringify(data);render()}})});
+
+document.querySelectorAll("[data-tab]").forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  ["sets","stats","achievements"].forEach(id=>$("tab-"+id).classList.toggle("hidden",id!==btn.dataset.tab));
+ };
+});
+
+/* AUTH UND CLOUD-SYNCHRONISIERUNG */
+onAuthStateChanged(auth,u=>{
+ user=u;cloudReady=false;
+ if(appUnsubscribe){appUnsubscribe();appUnsubscribe=null}
+ if(profileUnsubscribe){profileUnsubscribe();profileUnsubscribe=null}
+ $("userLabel").textContent=u?(u.displayName||u.email):"Gastmodus";
+ $("loginBtn").classList.toggle("hidden",!!u);
+ $("logoutBtn").classList.toggle("hidden",!u);
+ if(!u){
+  profile=normalizeProfile({});
+  renderProfile();render();
+  $("auth").classList.add("hidden");
+  return;
+ }
+ $("auth").classList.add("hidden");
+ const appRef=ref(db,`users/${u.uid}/apps/${APP}`);
+ let firstAppValue=true;
+ appUnsubscribe=onValue(appRef,s=>{
+  if(s.exists()){
+   data=normalizeData(s.val());
+   localStorage.cardifyV4=JSON.stringify(data);
+  }else if(firstAppValue){
+   data=normalizeData(data);
+   set(appRef,data).catch(e=>showMessage(e.message));
+  }
+  firstAppValue=false;cloudReady=true;render();
+ });
+ const profileRef=ref(db,`users/${u.uid}/gamification`);
+ profileUnsubscribe=onValue(profileRef,s=>{
+  profile=normalizeProfile(s.val());
+  renderProfile();
+ });
+});
+
+try{
+ const cached=localStorage.cardifyV4||localStorage.cardifyV3;
+ if(cached)data=normalizeData(JSON.parse(cached));
+}catch(e){console.warn("Lokaler Cache konnte nicht geladen werden.",e)}
+setTheme(localStorage.cardifyTheme==="dark");
 render();view("overview");
 </script>
 </body>
