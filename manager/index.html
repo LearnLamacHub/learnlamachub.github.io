@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff7a00">
+<title>LearnlamaHub School</title>
+<style>
+:root{
+ --a:#ff7a00;--bg:#f5f6f8;--s:#fff;--s2:#f0f1f3;
+ --t:#191919;--m:#777;--b:#e5e6e8;--green:#159967;
+ --red:#dc4848;--shadow:0 8px 30px #00000008
+}
+.dark{--bg:#151515;--s:#202020;--s2:#2b2b2b;--t:#f5f5f5;--m:#aaa;--b:#393939;--shadow:0 8px 30px #00000025}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1400px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:24px}
+.logo{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:900}
+.logoicon{width:43px;height:43px;border-radius:14px;background:var(--a);color:white;display:grid;place-items:center;font-size:22px}
+.headeractions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:750}
+.primary{background:var(--a);color:white}
+.secondary{background:var(--s2);color:var(--t);border:1px solid var(--b)}
+.danger{background:#ffe9e9;color:#b22}
+.iconbtn{width:40px;height:40px;border:1px solid var(--b);background:var(--s);color:var(--t);border-radius:11px}
+.hero,.panel,.stat,.authbox{background:var(--s);border:1px solid var(--b);border-radius:18px;box-shadow:var(--shadow)}
+.hero{padding:25px;margin-bottom:17px}
+.eyebrow{font-size:11px;color:var(--a);font-weight:900;letter-spacing:1.5px}
+h1{font-size:clamp(27px,4vw,38px);margin:9px 0}
+h2{font-size:18px;margin:0 0 15px}
+h3{font-size:15px;margin:0 0 10px}
+p{line-height:1.55}
+.muted{color:var(--m)}
+.small{font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{padding:16px}
+.stat .label{font-size:12px;color:var(--m)}
+.stat .value{font-size:25px;font-weight:900;margin-top:7px}
+.layout{display:grid;grid-template-columns:235px 1fr;gap:16px;align-items:start}
+.sidebar{position:sticky;top:12px;background:var(--s);border:1px solid var(--b);border-radius:18px;padding:11px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border:0;border-radius:11px;background:transparent;color:var(--t);font-weight:700;text-align:left}
+.nav:hover,.nav.active{background:var(--s2);color:var(--a)}
+.content{min-width:0}
+.panel{padding:20px;margin-bottom:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field{display:grid;gap:6px;margin-bottom:12px}
+label{font-size:12px;color:var(--m);font-weight:750}
+input,select,textarea{width:100%;padding:12px;background:var(--s);border:1px solid var(--b);border-radius:10px;color:var(--t);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--a)}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.item{padding:14px;background:var(--s2);border-radius:12px;margin:9px 0}
+.item strong{display:block;margin-bottom:5px}
+.tag{display:inline-block;background:var(--s2);border:1px solid var(--b);border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800}
+.orange{background:#fff0e3;color:#b95700;border-color:#ffd4ae}
+.green{background:#e3f7ed;color:#14764e;border-color:#b9e8d0}
+.redtag{background:#ffeded;color:#b52d2d;border-color:#ffd0d0}
+.empty{padding:25px;text-align:center;color:var(--m);font-size:13px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--b)}
+th{font-size:11px;text-transform:uppercase;color:var(--m)}
+.auth{max-width:470px;margin:7vh auto;padding:15px}
+.authbox{padding:25px}
+.authbox h1{font-size:27px}
+.notice{padding:12px;background:var(--s2);border-radius:11px;font-size:13px;color:var(--m);line-height:1.55;margin:12px 0}
+.hidden{display:none!important}
+.progress{height:8px;background:var(--s2);border-radius:20px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:var(--a)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--t);color:var(--s);padding:12px 18px;border-radius:12px;z-index:30;font-size:13px;max-width:90vw}
+a{color:var(--a)}
+footer{text-align:center;color:var(--m);padding:25px;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto}.nav{white-space:nowrap;width:auto}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:550px){.app{padding:12px}.grid2,.grid3{grid-template-columns:1fr}.panel{padding:15px}.hero{padding:19px}}
+</style>
+</head>
+<body>
+
+<div id="authView" class="auth">
+ <div class="authbox">
+  <div class="logo"><div class="logoicon">S</div>LearnlamaHub School</div>
+  <h1 id="authTitle">Willkommen zurück.</h1>
+  <p class="muted">Die zentrale Lern- und Klassenverwaltung.</p>
+
+  <div id="loginFields">
+   <div class="field"><label>E-Mail-Adresse</label><input id="email" type="email" autocomplete="username"></div>
+   <div class="field"><label>Passwort</label><input id="password" type="password" autocomplete="current-password"></div>
+   <button class="btn primary" style="width:100%" onclick="login()">Anmelden</button>
+  </div>
+
+  <div id="registerFields" class="hidden">
+   <div class="field"><label>Vollständiger Name</label><input id="regName" autocomplete="name"></div>
+   <div class="field"><label>E-Mail-Adresse</label><input id="regEmail" type="email" autocomplete="email"></div>
+   <div class="field"><label>Passwort (mindestens 8 Zeichen)</label><input id="regPassword" type="password" autocomplete="new-password"></div>
+   <div class="field"><label>Klasseneinladungscode</label><input id="inviteCode" placeholder="Code vom Lehrer"></div>
+   <button class="btn primary" style="width:100%" onclick="register()">Schülerkonto erstellen</button>
+   <div class="notice">Die Registrierung ist für Schüler vorgesehen. Lehrer registrieren sich ebenfalls zunächst und werden danach von einem Superadmin freigeschaltet.</div>
+  </div>
+
+  <p class="small" style="text-align:center;margin-top:18px">
+   <a href="#" id="authSwitch" onclick="toggleRegister();return false">Noch kein Konto? Registrieren</a>
+  </p>
+  <p id="authError" class="small" style="color:var(--red)"></p>
+ </div>
+</div>
+
+<div id="mainView" class="hidden">
+ <div class="app">
+  <header>
+   <div class="logo"><div class="logoicon">S</div><div>LearnlamaHub School<small class="muted" style="display:block;font-size:10px;letter-spacing:1px">LEARNING MANAGEMENT</small></div></div>
+   <div class="headeractions">
+    <span class="tag" id="roleTag">Konto</span>
+    <span class="tag" id="xpTag">⭐ 0 XP</span>
+    <button class="iconbtn" onclick="toggleTheme()">◐</button>
+    <button class="btn secondary" onclick="logout()">Abmelden</button>
+   </div>
+  </header>
+
+  <section class="hero">
+   <div class="eyebrow" id="welcomeRole">SCHOOL DASHBOARD</div>
+   <h1 id="welcomeTitle">Willkommen!</h1>
+   <p class="muted" id="welcomeText">Deine Übersicht.</p>
+  </section>
+
+  <div class="stats" id="stats"></div>
+  <div class="layout">
+   <aside class="sidebar" id="sidebar"></aside>
+   <main class="content" id="content"></main>
+  </div>
+  <footer>LearnlamaHub School · Lernen gemeinsam organisieren.</footer>
+ </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import{
+ getAuth,onAuthStateChanged,signInWithEmailAndPassword,
+ createUserWithEmailAndPassword,signOut
+}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import{
+ getDatabase,ref,get,set,update,push,runTransaction
+}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyAbaSsuCTz2sQSzT10CSydo3N8h7GG-Qi0",
+ authDomain:"learnlamachubfirebase.firebaseapp.com",
+ databaseURL:"https://learnlamachubfirebase-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId:"learnlamachubfirebase",
+ storageBucket:"learnlamachubfirebase.firebasestorage.app",
+ messagingSenderId:"261714896712",
+ appId:"1:261714896712:web:b166665f3b32799f52357d"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+const $=id=>document.getElementById(id);
+const dbref=p=>ref(db,p);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const makeCode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+const platforms=[
+ ["cardify","Cardify"],["quizmaster","QuizMaster"],["vocabflow","VocabFlow"],
+ ["studyquest","StudyQuest"],["historytime","HistoryTime"],
+ ["codequest","CodeQuest"],["geochallenge","GeoChallenge"],
+ ["typerace","TypeRace"],["mathlab","MathLab"]
+];
+
+let user=null,profile=null,role="student",xp=0;
+let classes={},tasks={},submissions={},announcements={};
+let currentPage="overview",selectedClass=null;
+
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").classList.remove("hidden");
+ setTimeout(()=>$("toast").classList.add("hidden"),2800);
+}
+function showError(e){
+ console.error(e);
+ $("authError").textContent=e.message||String(e);
+ toast(e.message||"Ein Fehler ist aufgetreten.");
+}
+function isAdmin(){return role==="admin"}
+function isTeacher(){return role==="teacher"||role==="admin"}
+function canManage(c){return isAdmin()||c?.owner===user?.uid}
+
+window.toggleTheme=()=>{
+ document.body.classList.toggle("dark");
+ localStorage.setItem("school-theme",document.body.classList.contains("dark")?"dark":"light");
+};
+if(localStorage.getItem("school-theme")==="dark")document.body.classList.add("dark");
+
+window.toggleRegister=()=>{
+ const show=$("registerFields").classList.contains("hidden");
+ $("registerFields").classList.toggle("hidden");
+ $("loginFields").classList.toggle("hidden");
+ $("authTitle").textContent=show?"Konto erstellen.":"Willkommen zurück.";
+ $("authSwitch").textContent=show?"Zurück zur Anmeldung":"Noch kein Konto? Registrieren";
+};
+
+window.login=async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+ }catch(e){showError(e)}
+};
+
+window.logout=()=>signOut(auth);
+
+window.register=async()=>{
+ const name=$("regName").value.trim();
+ const email=$("regEmail").value.trim();
+ const password=$("regPassword").value;
+ const invite=$("inviteCode").value.trim().toUpperCase();
+
+ if(!name||!email||password.length<8||!invite){
+  toast("Bitte alle Felder ausfüllen. Das Passwort benötigt mindestens 8 Zeichen.");
+  return;
+ }
+ try{
+  const credential=await createUserWithEmailAndPassword(auth,email,password);
+  const uid=credential.user.uid;
+
+  await set(dbref(`school/profiles/${uid}`),{
+   name,email,role:"student",createdAt:Date.now()
+  });
+
+  const codeSnap=await get(dbref(`school/classCodes/${invite}`));
+  const classId=codeSnap.val();
+
+  if(!classId){
+   toast("Konto wurde erstellt, aber der Einladungscode ist ungültig. Bitte melde dich erneut an, sobald du einen gültigen Code hast.");
+   return;
+  }
+
+  const classSnap=await get(dbref(`school/classes/${classId}`));
+  if(!classSnap.exists()){
+   toast("Die Klasse existiert nicht mehr.");
+   return;
+  }
+
+  await set(dbref(`school/classes/${classId}/requests/${uid}`),{
+   name,email,createdAt:Date.now(),code:invite
+  });
+  toast("Registrierung erfolgreich! Warte auf die Aufnahme durch deine Lehrkraft.");
+ }catch(e){showError(e)}
+};
+
+onAuthStateChanged(auth,async currentUser=>{
+ user=currentUser;
+ if(!user){
+  $("authView").classList.remove("hidden");
+  $("mainView").classList.add("hidden");
+  return;
+ }
+ try{
+  await initializeProfile();
+  await loadData();
+  $("authView").classList.add("hidden");
+  $("mainView").classList.remove("hidden");
+  render();
+ }catch(e){
+  console.error(e);
+  toast("Daten konnten nicht geladen werden. Prüfe die Firebase Rules.");
+ }
+});
+
+async function initializeProfile(){
+ const adminSnap=await get(dbref(`admins/${user.uid}`));
+ const admin=adminSnap.val()===true;
+ const profileSnap=await get(dbref(`school/profiles/${user.uid}`));
+
+ if(!profileSnap.exists()){
+  const p={
+   name:user.displayName||user.email.split("@")[0],
+   email:user.email,
+   role:admin?"admin":"student",
+   createdAt:Date.now()
+  };
+  await set(dbref(`school/profiles/${user.uid}`),p);
+  profile=p;
+ }else{
+  profile=profileSnap.val();
+ }
+ role=admin?"admin":(profile.role||"student");
+ if(role==="pending")role="student";
+ if(role==="student"&&profile.role==="pending"){
+  toast("Dein Konto wartet auf Freigabe.");
+ }
+}
+
+async function loadData(){
+ classes={};tasks={};submissions={};announcements={};
+ const indexSnap=await get(dbref(`school/userClasses/${user.uid}`));
+ const index=indexSnap.val()||{};
+ const ids=Object.keys(index);
+
+ if(isAdmin()){
+  const all=await get(dbref("school/classes"));
+  classes=all.val()||{};
+ }else{
+  const results=await Promise.all(ids.map(id=>get(dbref(`school/classes/${id}`))));
+  results.forEach((snap,i)=>{
+   if(snap.exists())classes[ids[i]]=snap.val();
+  });
+ }
+
+ for(const [classId,c] of Object.entries(classes)){
+  const [taskSnap,announcementSnap]=await Promise.all([
+   get(dbref(`school/tasks/${classId}`)),
+   get(dbref(`school/classes/${classId}/announcements`))
+  ]);
+  tasks[classId]=taskSnap.val()||{};
+  announcements[classId]=announcementSnap.val()||{};
+ }
+ const xpSnap=await get(dbref(`users/${user.uid}/gamification/xp`));
+ xp=Number(xpSnap.val())||0;
+}
+
+function myClasses(){return Object.entries(classes)}
+function allTasks(){
+ return Object.entries(tasks).flatMap(([classId,list])=>
+  Object.entries(list||{}).map(([taskId,t])=>({classId,taskId,...t}))
+ );
+}
+function nav(items){
+ $("sidebar").innerHTML=items.map(([id,label,icon])=>
+  `<button class="nav ${currentPage===id?"active":""}" onclick="page('${id}')">${icon} ${label}</button>`
+ ).join("");
+}
+function stat(label,value,icon){
+ return `<div class="stat"><div>${icon}</div><div class="label">${label}</div><div class="value">${value}</div></div>`;
+}
+window.page=name=>{currentPage=name;render()};
+function render(){
+ $("roleTag").textContent=isAdmin()?"Superadmin":role==="teacher"?"Lehrer":"Schüler";
+ $("xpTag").textContent=`⭐ ${xp} XP`;
+ $("welcomeRole").textContent=isAdmin()?"SYSTEMVERWALTUNG":role==="teacher"?"LEHRERBEREICH":"SCHÜLERBEREICH";
+ $("welcomeTitle").textContent=`Hallo, ${profile?.name||user.email}!`;
+ $("welcomeText").textContent=isAdmin()?"Verwalte Lehrer, Klassen und Aufgaben.":role==="teacher"?"Verwalte deine Klassen und Schüler.":"Hier findest du deine Klassen und Aufgaben.";
+
+ const cls=myClasses();
+ const taskCount=allTasks().length;
+ const studentCount=cls.reduce((n,[id,c])=>n+Object.keys(c.members||{}).length,0);
+ $("stats").innerHTML=
+  stat("Klassen",cls.length,"🏫")+
+  stat("Aufgaben",taskCount,"📝")+
+  stat("Schüler",studentCount,"🎓")+
+  stat("Deine XP",xp,"⭐");
+
+ const items=[
+  ["overview","Übersicht","⌂"],
+  ["classes","Klassen","🏫"],
+  ["tasks","Aufgaben","📝"],
+  ["progress","Fortschritt","📊"],
+  ["announcements","Ankündigungen","📢"],
+  ["account","Mein Konto","👤"]
+ ];
+ if(isTeacher())items.splice(3,0,["createTask","Aufgabe erstellen","＋"]);
+ if(isAdmin())items.push(["admin","Administration","⚙"]);
+ nav(items);
+
+ const views={
+  overview:overviewPage,
+  classes:classesPage,
+  tasks:tasksPage,
+  progress:progressPage,
+  createTask:createTaskPage,
+  announcements:announcementsPage,
+  admin:adminPage,
+  account:accountPage
+ };
+ $("content").innerHTML=(views[currentPage]||overviewPage)();
+}
+
+function overviewPage(){
+ const cls=myClasses();
+ const recent=allTasks().slice(0,5);
+ return `
+ <section class="panel">
+  <h2>Deine Übersicht</h2>
+  <p class="muted">Willkommen bei LearnlamaHub School. Hier verwaltest du deinen Schulalltag.</p>
+  <div class="grid2">
+   <div class="item"><strong>🏫 ${cls.length} Klassen</strong><span class="muted small">Deine verfügbaren Klassen</span></div>
+   <div class="item"><strong>📝 ${allTasks().length} Aufgaben</strong><span class="muted small">Gespeicherte Aufgaben</span></div>
+  </div>
+ </section>
+ <section class="panel">
+  <h2>Aktuelle Aufgaben</h2>
+  ${recent.length?recent.map(t=>taskCard(t)).join(""):'<div class="empty">Noch keine Aufgaben vorhanden.</div>'}
+ </section>
+ <section class="panel">
+  <h2>Deine Klassen</h2>
+  ${cls.length?cls.map(([id,c])=>`
+   <div class="item">
+    <strong>${esc(c.name)}</strong>
+    <span class="muted small">${esc(c.subject||"Kein Fach")} · ${Object.keys(c.members||{}).length} Schüler</span>
+   </div>`).join(""):'<div class="empty">Du bist noch keiner Klasse zugeordnet.</div>'}
+ </section>`;
+}
+
+function classesPage(){
+ const cls=myClasses();
+ return `
+ ${isTeacher()?`
+ <section class="panel">
+  <h2>Neue Klasse erstellen</h2>
+  <div class="grid2">
+   <div class="field"><label>Klassenname</label><input id="className" placeholder="z. B. 8a"></div>
+   <div class="field"><label>Fach</label><input id="classSubject" placeholder="z. B. Mathematik"></div>
+  </div>
+  <div class="field"><label>Beschreibung</label><textarea id="classDescription" placeholder="Informationen zur Klasse"></textarea></div>
+  <button class="btn primary" onclick="createClass()">＋ Klasse erstellen</button>
+ </section>`:""}
+ <section class="panel">
+  <h2>${role==="student"?"Meine Klassen":"Klassen verwalten"}</h2>
+  ${cls.length?cls.map(([id,c])=>`
+   <div class="item">
+    <div class="row">
+     <div><strong>${esc(c.name)}</strong><span class="muted small">${esc(c.subject||"")} · ${Object.keys(c.members||{}).length} Schüler</span></div>
+     <span class="tag">${canManage(c)?"Leitung":"Mitglied"}</span>
+    </div>
+    ${canManage(c)?`
+     <p class="small muted">Einladungscode: <b>${esc(c.joinCode)}</b>
+     <button class="btn secondary" onclick="copyText('${esc(c.joinCode)}')">Kopieren</button></p>
+     <div class="row">
+      <button class="btn secondary" onclick="showRequests('${id}')">Anfragen (${Object.keys(c.requests||{}).length})</button>
+      <button class="btn secondary" onclick="showMembers('${id}')">Schüler ansehen</button>
+      <button class="btn secondary" onclick="showClassTasks('${id}')">Aufgaben</button>
+     </div>`:""}
+   </div>`).join(""):'<div class="empty">Noch keine Klassen vorhanden.</div>'}
+ </section>`;
+}
+
+window.createClass=async()=>{
+ const name=$("className").value.trim();
+ const subject=$("classSubject").value.trim();
+ const description=$("classDescription").value.trim();
+ if(!name){toast("Bitte einen Klassennamen eingeben.");return}
+ const id=push(dbref("school/classes")).key;
+ const joinCode=makeCode();
+ try{
+  await set(dbref(`school/classes/${id}/owner`),user.uid);
+  await set(dbref(`school/classes/${id}/name`),name);
+  await set(dbref(`school/classes/${id}/subject`),subject);
+  await set(dbref(`school/classes/${id}/description`),description);
+  await set(dbref(`school/classes/${id}/joinCode`),joinCode);
+  await set(dbref(`school/classes/${id}/createdAt`),Date.now());
+  await set(dbref(`school/userClasses/${user.uid}/${id}`),true);
+  await set(dbref(`school/classCodes/${joinCode}`),id);
+  await loadData();render();toast("Klasse erstellt!");
+ }catch(e){toast("Klasse konnte nicht erstellt werden: "+e.message)}
+};
+
+window.copyText=async text=>{
+ try{await navigator.clipboard.writeText(text);toast("Kopiert!")}
+ catch{toast("Kopieren nicht möglich. Code markieren und kopieren.")}
+};
+
+window.showRequests=async classId=>{
+ const snap=await get(dbref(`school/classes/${classId}/requests`));
+ const requests=snap.val()||{};
+ $("content").innerHTML=`
+ <section class="panel">
+  <div class="row"><h2>Beitrittsanfragen</h2><button class="btn secondary" onclick="page('classes')">Zurück</button></div>
+  ${Object.entries(requests).map(([uid,r])=>`
+   <div class="item">
+    <strong>${esc(r.name)}</strong><span class="muted small">${esc(r.email)}</span>
+    <button class="btn primary" onclick="approveStudent('${classId}','${uid}')">Aufnehmen</button>
+   </div>`).join("")||'<div class="empty">Keine offenen Anfragen.</div>'}
+ </section>`;
+};
+
+window.approveStudent=async(classId,uid)=>{
+ try{
+  const snap=await get(dbref(`school/classes/${classId}/requests/${uid}`));
+  const request=snap.val();
+  if(!request){toast("Anfrage nicht gefunden.");return}
+  await set(dbref(`school/classes/${classId}/members/${uid}`),{
+   name:request.name,joinedAt:Date.now()
+  });
+  await set(dbref(`school/userClasses/${uid}/${classId}`),true);
+  await set(dbref(`school/classes/${classId}/requests/${uid}`),null);
+  await loadData();render();toast("Schüler aufgenommen.");
+ }catch(e){toast("Fehler: "+e.message)}
+};
+
+window.showMembers=async classId=>{
+ const snap=await get(dbref(`school/classes/${classId}/members`));
+ const members=snap.val()||{};
+ $("content").innerHTML=`
+ <section class="panel">
+  <div class="row"><h2>Schüler der Klasse</h2><button class="btn secondary" onclick="page('classes')">Zurück</button></div>
+  ${Object.entries(members).map(([uid,m])=>`
+   <div class="item"><strong>${esc(m.name)}</strong><span class="muted small">Beigetreten: ${new Date(m.joinedAt||Date.now()).toLocaleDateString("de-DE")}</span></div>
+  `).join("")||'<div class="empty">Noch keine Schüler.</div>'}
+ </section>`;
+};
+
+window.showClassTasks=classId=>{
+ selectedClass=classId;page("tasks");
+};
+
+function taskCard(t){
+ const className=classes[t.classId]?.name||"Klasse";
+ return `<div class="item">
+  <div class="row"><strong>${esc(t.title)}</strong><span class="tag orange">${esc(t.platformName||t.platform)}</span></div>
+  <p class="small muted">${esc(t.description||"Keine Beschreibung")}<br>${esc(className)} · Fällig: ${esc(t.dueDate||"Kein Termin")}</p>
+  <button class="btn secondary" onclick="openTask('${t.classId}','${t.taskId}')">Aufgabe öffnen</button>
+ </div>`;
+}
+
+function tasksPage(){
+ let list=allTasks();
+ if(selectedClass)list=list.filter(t=>t.classId===selectedClass);
+ if(role==="student")list=list.filter(t=>t.status!=="draft");
+ return `<section class="panel">
+  <div class="row"><h2>Aufgaben</h2>${selectedClass?'<button class="btn secondary" onclick="selectedClass=null;page(\'tasks\')">Alle Klassen</button>':""}</div>
+  ${list.length?list.map(taskCard).join(""):'<div class="empty">Noch keine Aufgaben verfügbar.</div>'}
+ </section>`;
+}
+
+function createTaskPage(){
+ const cls=myClasses().filter(([id,c])=>canManage(c));
+ if(!cls.length)return '<section class="panel"><div class="empty">Erstelle zuerst eine Klasse.</div></section>';
+ return `
+ <section class="panel">
+  <h2>Neue Aufgabe erstellen</h2>
+  <div class="field"><label>Titel</label><input id="taskTitle" placeholder="z. B. Prozentrechnung – Übungsrunde 1"></div>
+  <div class="field"><label>Arbeitsauftrag</label><textarea id="taskDescription" placeholder="Was sollen die Schüler erledigen?"></textarea></div>
+  <div class="grid2">
+   <div class="field"><label>Lernplattform</label><select id="taskPlatform">${platforms.map(([key,name])=>`<option value="${key}">${name}</option>`).join("")}</select></div>
+   <div class="field"><label>Klasse</label><select id="taskClass">${cls.map(([id,c])=>`<option value="${id}">${esc(c.name)}</option>`).join("")}</select></div>
+  </div>
+  <div class="grid2">
+   <div class="field"><label>Abgabedatum</label><input id="taskDue" type="date"></div>
+   <div class="field"><label>XP-Hinweis</label><input id="taskXP" type="number" min="0" max="100" value="10"></div>
+  </div>
+  <div class="field"><label>Link zur Lernplattform (optional)</label><input id="taskLink" type="url" placeholder="https://learnlamachub.github.io/..."></div>
+  <button class="btn primary" onclick="saveTask()">Aufgabe veröffentlichen</button>
+  <div class="notice">Die Aufgabe wird in School gespeichert. Die automatische Übertragung in die Lernplattformen benötigt dort eine zusätzliche Integration.</div>
+ </section>`;
+}
+
+window.saveTask=async()=>{
+ const title=$("taskTitle").value.trim();
+ const classId=$("taskClass").value;
+ const platform=$("taskPlatform").value;
+ if(!title||!classId){toast("Titel und Klasse sind erforderlich.");return}
+ const c=classes[classId];
+ if(!c||!canManage(c)){toast("Keine Berechtigung für diese Klasse.");return}
+ const taskId=push(dbref(`school/tasks/${classId}`)).key;
+ const task={
+  title,description:$("taskDescription").value.trim(),
+  platform,platformName:platforms.find(p=>p[0]===platform)?.[1]||platform,
+  dueDate:$("taskDue").value,
+  xp:Math.max(0,Math.min(100,Number($("taskXP").value)||0)),
+  link:$("taskLink").value.trim(),
+  owner:user.uid,status:"active",createdAt:Date.now()
+ };
+ try{
+  await set(dbref(`school/tasks/${classId}/${taskId}`),task);
+  await loadData();toast("Aufgabe veröffentlicht!");page("tasks");
+ }catch(e){toast("Fehler: "+e.message)}
+};
+
+window.openTask=async(classId,taskId)=>{
+ const task=tasks[classId]?.[taskId];
+ if(!task)return;
+ const snap=await get(dbref(`school/submissions/${classId}/${taskId}/${user.uid}`));
+ const own=snap.val();
+ const teacher=canManage(classes[classId]);
+ let submissionsHTML="";
+ if(teacher){
+  const all=await get(dbref(`school/submissions/${classId}/${taskId}`));
+  const data=all.val()||{};
+  submissionsHTML=`
+   <h3>Einreichungen</h3>
+   ${Object.entries(data).map(([uid,s])=>`
+    <div class="item">
+     <strong>${esc(classes[classId]?.members?.[uid]?.name||uid)}</strong>
+     <p class="small">${esc(s.text||"Keine Nachricht")}</p>
+     <span class="tag">${esc(s.status||"Eingereicht")}</span>
+     <p class="small muted">Eingereicht: ${new Date(s.submittedAt||Date.now()).toLocaleString("de-DE")}</p>
+     <div class="field"><label>Feedback</label><textarea id="feedback_${uid}">${esc(s.feedback||"")}</textarea></div>
+     <div class="field"><label>Bewertung (0–100)</label><input id="score_${uid}" type="number" min="0" max="100" value="${Number(s.score)||0}"></div>
+     <button class="btn primary" onclick="gradeSubmission('${classId}','${taskId}','${uid}')">Bewertung speichern</button>
+    </div>`).join("")||'<div class="empty">Noch keine Einreichungen.</div>'}`;
+ }
+ $("content").innerHTML=`
+ <section class="panel">
+  <div class="row"><h2>${esc(task.title)}</h2><button class="btn secondary" onclick="page('tasks')">Zurück</button></div>
+  <span class="tag orange">${esc(task.platformName||task.platform)}</span>
+  <p>${esc(task.description||"Kein Arbeitsauftrag angegeben.")}</p>
+  <p class="small muted">Abgabe: ${esc(task.dueDate||"Kein Termin")}</p>
+  ${task.link?`<p><a href="${esc(task.link)}" target="_blank" rel="noopener">Lernplattform öffnen ↗</a></p>`:""}
+  ${!teacher?`
+   <h3>Deine Einreichung</h3>
+   <div class="field"><label>Deine Antwort / dein Ergebnis</label><textarea id="submissionText" placeholder="Beschreibe, was du erledigt hast...">${esc(own?.text||"")}</textarea></div>
+   <button class="btn primary" onclick="submitTask('${classId}','${taskId}')">Aufgabe einreichen</button>
+   ${own?`<div class="notice">Status: ${esc(own.status||"Eingereicht")} · Bewertung: ${own.score==null?"Noch nicht bewertet":esc(own.score+"/100")}<br>${esc(own.feedback||"Noch kein Feedback.")}</div>`:""}
+  `:""}
+ </section>
+ ${teacher?`<section class="panel">${submissionsHTML}</section>`:""}`;
+};
+
+window.submitTask=async(classId,taskId)=>{
+ const text=$("submissionText").value.trim();
+ if(!text){toast("Bitte schreibe eine kurze Antwort.");return}
+ try{
+  const existing=await get(dbref(`school/submissions/${classId}/${taskId}/${user.uid}`));
+  await set(dbref(`school/submissions/${classId}/${taskId}/${user.uid}`),{
+   text,status:"submitted",submittedAt:Date.now(),
+   score:existing.val()?.score??null,
+   feedback:existing.val()?.feedback??""
+  });
+  toast("Aufgabe eingereicht!");
+  openTask(classId,taskId);
+ }catch(e){toast("Einreichen fehlgeschlagen: "+e.message)}
+};
+
+window.gradeSubmission=async(classId,taskId,uid)=>{
+ const score=Math.max(0,Math.min(100,Number($(`score_${uid}`).value)||0));
+ const feedback=$(`feedback_${uid}`).value.trim();
+ try{
+  await update(dbref(`school/submissions/${classId}/${taskId}/${uid}`),{
+   score,feedback,status:"reviewed",reviewedAt:Date.now(),reviewedBy:user.uid
+  });
+  toast("Bewertung gespeichert.");openTask(classId,taskId);
+ }catch(e){toast("Fehler: "+e.message)}
+};
+
+function progressPage(){
+ if(role==="student"){
+  return `<section class="panel"><h2>Mein Lernfortschritt</h2><div class="item"><strong>${xp} XP</strong><span class="muted small">Gemeinsame LearnlamaHub-XP</span></div>
+  <p class="muted small">Deine eingereichten Aufgaben und Bewertungen findest du direkt in der jeweiligen Aufgabe.</p></section>`;
+ }
+ return `<section class="panel"><h2>Klassenfortschritt</h2>
+ ${myClasses().map(([id,c])=>`
+  <div class="item">
+   <strong>${esc(c.name)}</strong>
+   <span class="muted small">${Object.keys(c.members||{}).length} Schüler · ${Object.keys(tasks[id]||{}).length} Aufgaben</span>
+   <button class="btn secondary" onclick="classReport('${id}')">Bericht öffnen</button>
+  </div>`).join("")||'<div class="empty">Noch keine Klassen.</div>'}
+ </section>`;
+}
+
+window.classReport=async classId=>{
+ const c=classes[classId];
+ const taskList=Object.entries(tasks[classId]||{});
+ let rows=[];
+ for(const [taskId,t] of taskList){
+  const snap=await get(dbref(`school/submissions/${classId}/${taskId}`));
+  const entries=snap.val()||{};
+  for(const [uid,s] of Object.entries(entries)){
+   rows.push({name:c.members?.[uid]?.name||uid,task:t.title,status:s.status,score:s.score});
+  }
+ }
+ $("content").innerHTML=`
+ <section class="panel">
+  <div class="row"><h2>${esc(c.name)} – Lernbericht</h2><button class="btn secondary" onclick="page('progress')">Zurück</button></div>
+  <div class="tablewrap"><table>
+   <thead><tr><th>Schüler</th><th>Aufgabe</th><th>Status</th><th>Bewertung</th></tr></thead>
+   <tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.task)}</td><td>${esc(r.status)}</td><td>${r.score==null?"–":esc(r.score+"/100")}</td></tr>`).join("")||'<tr><td colspan="4">Noch keine Einreichungen.</td></tr>'}</tbody>
+  </table></div>
+  <button class="btn secondary" onclick="exportReport('${classId}')">CSV exportieren</button>
+ </section>`;
+};
+
+window.exportReport=async classId=>{
+ const c=classes[classId],rows=[["Schüler","Aufgabe","Status","Bewertung"]];
+ for(const [taskId,t] of Object.entries(tasks[classId]||{})){
+  const snap=await get(dbref(`school/submissions/${classId}/${taskId}`));
+  for(const [uid,s] of Object.entries(snap.val()||{})){
+   rows.push([c.members?.[uid]?.name||uid,t.title,s.status,s.score??""]);
+  }
+ }
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="learnlamahub-school-bericht.csv";a.click();URL.revokeObjectURL(url);
+};
+
+function announcementsPage(){
+ const cls=myClasses();
+ return `
+ ${isTeacher()?`
+ <section class="panel">
+  <h2>Ankündigung veröffentlichen</h2>
+  <div class="field"><label>Klasse</label><select id="announcementClass">${cls.filter(([id,c])=>canManage(c)).map(([id,c])=>`<option value="${id}">${esc(c.name)}</option>`).join("")}</select></div>
+  <div class="field"><label>Nachricht</label><textarea id="announcementText" placeholder="Nachricht an deine Klasse..."></textarea></div>
+  <button class="btn primary" onclick="postAnnouncement()">Veröffentlichen</button>
+ </section>`:""}
+ ${cls.map(([id,c])=>`
+  <section class="panel"><h2>${esc(c.name)}</h2>
+   ${Object.values(announcements[id]||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(a=>`
+    <div class="item"><strong>${esc(a.author)}</strong><p>${esc(a.message)}</p><span class="small muted">${new Date(a.createdAt).toLocaleString("de-DE")}</span></div>
+   `).join("")||'<div class="empty">Keine Ankündigungen.</div>'}
+  </section>`).join("")}`;
+}
+
+window.postAnnouncement=async()=>{
+ const classId=$("announcementClass").value;
+ const message=$("announcementText").value.trim();
+ const c=classes[classId];
+ if(!message||!c||!canManage(c)){toast("Bitte eine Nachricht und eine eigene Klasse auswählen.");return}
+ const id=push(dbref(`school/classes/${classId}/announcements`)).key;
+ try{
+  await set(dbref(`school/classes/${classId}/announcements/${id}`),{
+   message,author:profile.name,createdAt:Date.now()
+  });
+  await loadData();toast("Ankündigung veröffentlicht.");render();
+ }catch(e){toast("Fehler: "+e.message)}
+};
+
+function adminPage(){
+ if(!isAdmin())return '<section class="panel">Kein Zugriff.</section>';
+ return `
+ <section class="panel">
+  <h2>Lehrkräfte freischalten</h2>
+  <p class="muted">Die Lehrkraft muss zuerst ein eigenes Schülerkonto registrieren. Danach kannst du ihre UID hier zur Lehrerrolle hochstufen.</p>
+  <div class="field"><label>Firebase UID</label><input id="teacherUID" placeholder="UID der Lehrkraft"></div>
+  <button class="btn primary" onclick="promoteTeacher()">Als Lehrer freischalten</button>
+ </section>
+ <section class="panel">
+  <h2>Systemübersicht</h2>
+  <div class="grid2">
+   <div class="item"><strong>${Object.keys(classes).length}</strong><span class="muted small">Klassen</span></div>
+   <div class="item"><strong>${allTasks().length}</strong><span class="muted small">Aufgaben</span></div>
+  </div>
+ </section>`;
+}
+
+window.promoteTeacher=async()=>{
+ const uid=$("teacherUID").value.trim();
+ if(!uid){toast("Bitte eine UID eingeben.");return}
+ try{
+  const snap=await get(dbref(`school/profiles/${uid}`));
+  if(!snap.exists()){toast("Dieses Konto hat sich noch nicht registriert.");return}
+  await update(dbref(`school/profiles/${uid}`),{role:"teacher"});
+  toast("Lehrkraft freigeschaltet.");
+ }catch(e){toast("Freischaltung fehlgeschlagen: "+e.message)}
+};
+
+function accountPage(){
+ return `<section class="panel">
+  <h2>Mein Konto</h2>
+  <div class="item"><strong>${esc(profile?.name)}</strong><span class="muted small">${esc(user.email)}</span></div>
+  <div class="item"><strong>Kontotyp</strong><span class="muted small">${esc(role)}</span></div>
+  <div class="item"><strong>Firebase UID</strong><span class="muted small">${esc(user.uid)}</span></div>
+  <div class="item"><strong>Globale LearnlamaHub-XP</strong><span class="muted small">${xp} XP</span></div>
+ </section>`;
+}
+</script>
+</body>
+</html>
